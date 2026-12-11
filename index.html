@@ -66,24 +66,102 @@
         body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
         .scroller { overflow-x: auto; scrollbar-width: none; }
         .scroller::-webkit-scrollbar { display: none; }
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px); z-index: 100; display: none;
-            align-items: flex-end; justify-content: center;
+        :root {
+            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .modal-overlay.open { display: flex; }
+
+        /* Fluid Native-Like Sheet & Modal Transitions (Open + Close) */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            z-index: 100; display: flex;
+            align-items: flex-end; justify-content: center;
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.24s var(--ease-fluid), visibility 0.24s var(--ease-fluid);
+        }
+        .modal-overlay.open {
+            opacity: 1; visibility: visible; pointer-events: auto;
+        }
         .modal-box {
             width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
-            border-radius: 24px 24px 0 0; animation: slideUp 0.2s ease-out;
+            border-radius: 24px 24px 0 0;
+            transform: translate3d(0, 46px, 0);
+            opacity: 0;
+            transition: transform 0.34s var(--ease-fluid), opacity 0.22s ease;
+            will-change: transform, opacity;
+        }
+        .modal-overlay.open .modal-box {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
         }
         .modal-box-lg { max-width: 780px; }
         @media (min-width: 768px) {
             .modal-overlay { align-items: center; }
-            .modal-box { border-radius: 20px; }
+            .modal-box {
+                border-radius: 20px;
+                transform: translate3d(0, 14px, 0) scale(0.95);
+            }
+            .modal-overlay.open .modal-box {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
         }
-        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Telegram-Style Fluid View, Card & Micro-Interaction Motion */
+        button {
+            transition: transform 0.18s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+        }
+        button:active:not(:disabled) { transform: scale(0.96); }
+        #daily-progress-bar { transition: width 0.45s var(--ease-fluid), background-color 0.3s ease; }
+
+        .anim-glide-right { animation: glideRight 0.28s var(--ease-fluid); }
+        .anim-glide-left { animation: glideLeft 0.28s var(--ease-fluid); }
+        .anim-pop-soft { animation: popSoft 0.28s var(--ease-fluid); }
+        .anim-sub-pop { animation: subPop 0.24s var(--ease-fluid); }
+        .anim-nav-pop i { animation: navPop 0.34s var(--ease-spring); }
+
+        .vr-stagger { animation: fluidFadeUp 0.32s var(--ease-fluid) backwards; }
+        #vr-content > .vr-stagger:nth-child(2) { animation-delay: 35ms; }
+        #vr-content > .vr-stagger:nth-child(3) { animation-delay: 70ms; }
+        #vr-content > .vr-stagger:nth-child(4) { animation-delay: 105ms; }
+
+        @keyframes glideRight {
+            from { opacity: 0; transform: translate3d(18px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes glideLeft {
+            from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes fluidFadeUp {
+            from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes popSoft {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes subPop {
+            from { opacity: 0; transform: translate3d(0, 5px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes navPop {
+            0% { transform: scale(0.84); }
+            60% { transform: scale(1.16); }
+            100% { transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
         .radial-cell { transition: opacity 0.15s ease, transform 0.15s ease; transform-origin: center; }
         .radial-cell:hover { opacity: 0.82; }
+
+        /* Long-Term Goal Pinned Beacon */
+        @keyframes goalBeacon {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.45; }
+        }
+        .goal-beacon { animation: goalBeacon 1.9s ease-in-out infinite; }
 
         .desktop-streak-pill { display: none; }
         @media (min-width: 1024px) {
@@ -138,7 +216,7 @@
             body:not(.force-phone) .app-shell { flex-direction: row; align-items: flex-start; }
             body:not(.force-phone) .side-rail {
                 display: flex; flex-direction: column; width: 220px; flex-shrink: 0;
-                position: sticky; top: 57px; height: calc(100vh - 57px);
+                position: sticky; top: var(--header-h, 57px); height: calc(100vh - var(--header-h, 57px));
                 padding: 18px 14px; border-right: 1px solid rgba(148,163,184,0.18);
             }
             body:not(.force-phone) .bottom-nav { display: none; }
@@ -160,6 +238,8 @@
             body:not(.force-phone) .vr-side { grid-column: span 5; }
             body:not(.force-phone) .vr-prio-mobile { display: none; }
             body:not(.force-phone) .vr-prio-desktop { display: block; }
+            body:not(.force-phone) .vr-empty { grid-column: span 7; }
+            body:not(.force-phone) .vr-empty-full { grid-column: 1 / -1; }
 
             /* Desktop Bento: Detailed Stats */
             body:not(.force-phone) #stats-panel-detailed:not(.hidden) {
@@ -224,7 +304,7 @@
         body.force-desktop .app-shell { flex-direction: row; align-items: flex-start; }
         body.force-desktop .side-rail {
             display: flex; flex-direction: column; width: 220px; flex-shrink: 0;
-            position: sticky; top: 57px; height: calc(100vh - 57px);
+            position: sticky; top: var(--header-h, 57px); height: calc(100vh - var(--header-h, 57px));
             padding: 18px 14px; border-right: 1px solid rgba(148,163,184,0.18);
         }
         body.force-desktop .bottom-nav { display: none; }
@@ -237,8 +317,36 @@
         body.force-desktop .vr-side { grid-column: span 5; }
         body.force-desktop .vr-prio-mobile { display: none; }
         body.force-desktop .vr-prio-desktop { display: block; }
-        body.force-desktop #plan-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-        body.force-desktop #plan-list > * { margin-top: 0 !important; }
+        body.force-desktop .vr-empty { grid-column: span 7; }
+        body.force-desktop .vr-empty-full { grid-column: 1 / -1; }
+        body.force-desktop #view-stats > div:first-child,
+        body.force-desktop #view-log > div:first-child { max-width: 420px; }
+        body.force-desktop #stats-panel-detailed:not(.hidden) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+        body.force-desktop #stats-panel-detailed > * { margin-top: 0 !important; }
+        body.force-desktop #stats-panel-detailed > :nth-child(1) { grid-column: span 4; grid-template-columns: 1fr; }
+        body.force-desktop #stats-panel-detailed > :nth-child(2) { grid-column: span 8; }
+        body.force-desktop #stats-panel-detailed > :nth-child(3) { grid-column: span 8; }
+        body.force-desktop #stats-panel-detailed > :nth-child(3) .h-56 { height: 19rem; }
+        body.force-desktop #stats-panel-detailed > :nth-child(4) { grid-column: span 4; display: flex; flex-direction: column; }
+        body.force-desktop #graveyard-list { max-height: 19rem; flex: 1; }
+        body.force-desktop #vision-planner-card { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        body.force-desktop #vision-planner-card > * { margin-top: 0 !important; }
+        body.force-desktop #vision-planner-card > :nth-child(1) { grid-column: 1 / -1; }
+        body.force-desktop #vision-planner-card > :nth-child(2) { grid-column: 1 / span 5; grid-row: 2; }
+        body.force-desktop #vision-planner-card > :nth-child(3) { grid-column: 1 / span 5; grid-row: 3; }
+        body.force-desktop #vision-planner-card > :nth-child(4) { grid-column: 6 / span 7; grid-row: 2 / span 2; border-top: 0; padding-top: 0; }
+        body.force-desktop #log-panel-history:not(.hidden) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+        body.force-desktop #log-panel-history > * { margin-top: 0 !important; }
+        body.force-desktop #log-panel-history > :nth-child(1) { grid-column: span 8; }
+        body.force-desktop #log-panel-history > :nth-child(2) { grid-column: span 4; grid-template-columns: 1fr; gap: 14px; }
+        body.force-desktop #log-panel-journal > :nth-child(2) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > * { margin-top: 0 !important; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(1) { grid-column: 1 / -1; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(2) { grid-column: 7 / span 6; grid-row: 2 / span 2; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(3),
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(4),
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 1 / span 6; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 4 / span 2; border-top: 0; padding-top: 0; }
         body.force-desktop #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
         body.force-desktop #schedule-list > * { margin-top: 0 !important; }
 
@@ -469,6 +577,10 @@
                     <i class="fas fa-dumbbell text-[11px]"></i>
                     <span id="streak-exercise-count">0</span>
                 </button>
+                <button onclick="app.openGoalsModal()" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+                    <i class="fas fa-bullseye text-xs"></i>
+                    <span id="header-goals-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-950"></span>
+                </button>
                 <button onclick="app.syncGCal()" id="header-gcal-btn" title="Sync Google Calendar" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                     <i id="header-gcal-icon" class="fas fa-sync-alt text-xs"></i>
                 </button>
@@ -480,6 +592,7 @@
         <div class="w-full h-1 bg-slate-200 dark:bg-zinc-900">
             <div id="daily-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
         </div>
+        <div id="lt-goal-banner" class="hidden"></div>
     </header>
 
     <div class="app-shell max-w-6xl mx-auto w-full">
@@ -1264,6 +1377,51 @@
         </div>
     </div>
 
+    <!-- MODAL: LONG-TERM GOALS -->
+    <div id="goals-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('goals-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bullseye text-amber-500"></i>Long-Term Goals</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Pinned to top bar across every tab</p>
+                </div>
+                <button onclick="app.closeModal('goals-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
+            </div>
+
+            <!-- Add / Edit Goal Form -->
+            <form onsubmit="app.saveGoal(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <input type="hidden" id="g-id">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div class="sm:col-span-7">
+                        <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Goal</label>
+                        <input type="text" id="g-title" required placeholder="e.g., 99+ Percentile / Build & Launch App" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Target Date</label>
+                        <input type="date" id="g-deadline" required class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-bold outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Stakes / Why It Matters (Optional)</label>
+                    <input type="text" id="g-why" placeholder="e.g., Non-negotiable — decides the next 4 years" class="w-full p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-0.5">
+                    <label class="flex items-center gap-2 cursor-pointer text-[11px] font-bold text-slate-600 dark:text-zinc-300">
+                        <input type="checkbox" id="g-pinned" checked class="w-3.5 h-3.5 accent-amber-500">
+                        <span>Pin as Primary</span>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="g-cancel-btn" onclick="app.cancelEditGoal()" class="hidden px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-xs font-bold">Cancel</button>
+                        <button type="submit" id="g-submit-btn" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black uppercase tracking-wider">Add Goal</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Active & Completed Goals List -->
+            <div id="lt-goals-list" class="space-y-2.5 max-h-[45vh] overflow-y-auto pr-0.5"></div>
+        </div>
+    </div>
+
     <!-- MODAL: SETTINGS -->
     <div id="settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('settings-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
@@ -1375,12 +1533,22 @@
             logs: {},
             markers: [],
             visions: {},
+            goals: [],
+            editingGoalId: null,
             currentTab: 'stats',
             statsSubTab: 'vision', // 'vision' | 'detailed'
             vrDate: '',
             detailedChartFilter: 'all',
             habitStackIdx: 0,
             habitStackJustSwiped: false,
+            lastVRAlignment: 0,
+            skipVRAnim: false,
+            animateEl: (el, cls) => {
+                if (!el || !cls) return;
+                el.classList.remove('anim-glide-right', 'anim-glide-left', 'anim-pop-soft', 'anim-sub-pop', 'anim-nav-pop');
+                void el.offsetWidth;
+                el.classList.add(cls);
+            },
             planSubTab: 'targets', // 'targets' | 'vision'
             planFilter: 'active',
             currentLogDate: '',
@@ -1461,6 +1629,14 @@
             addDaysISO: (iso, days) => {
                 const [y, m, d] = iso.split('-').map(Number);
                 return app.formatISO(new Date(y, m - 1, d + days));
+            },
+            normISO: (val) => String(val || '').slice(0, 10),
+            normalizeTasks: () => {
+                if (!Array.isArray(app.tasks)) app.tasks = [];
+                app.tasks.forEach(t => {
+                    if (t && t.deadline) t.deadline = app.normISO(t.deadline);
+                    if (t && t.completedAt) t.completedAt = app.normISO(t.completedAt);
+                });
             },
 
             updateDateIndicator: (dateStr, { inputId, barId, badgeId, todayBtnId, showDateInBadge = false }) => {
@@ -1546,16 +1722,18 @@
                     app.logs = JSON.parse(localStorage.getItem('strict_logs')) || {};
                     app.markers = JSON.parse(localStorage.getItem('strict_markers')) || [];
                     app.visions = JSON.parse(localStorage.getItem('strict_visions')) || {};
+                    app.goals = JSON.parse(localStorage.getItem('strict_goals')) || [];
                     app.trash = JSON.parse(localStorage.getItem('strict_trash')) || [];
                     app.pendingDeletes = JSON.parse(localStorage.getItem('strict_pending_deletes')) || [];
                     app.pendingRestores = JSON.parse(localStorage.getItem('strict_pending_restores')) || [];
                     app.pendingPurges = JSON.parse(localStorage.getItem('strict_pending_purges')) || [];
                     app.markersUpdatedAt = parseInt(localStorage.getItem('strict_markers_ts'), 10) || 0;
                 } catch (e) {
-                    app.tasks = []; app.trash = []; app.logs = {}; app.markers = []; app.visions = {};
+                    app.tasks = []; app.trash = []; app.logs = {}; app.markers = []; app.visions = {}; app.goals = [];
                     app.pendingDeletes = []; app.pendingRestores = []; app.pendingPurges = [];
                 }
 
+                app.normalizeTasks();
                 app.processRecurring();
                 app.lastActiveDate = app.getTodayISO();
                 app.currentLogDate = app.lastActiveDate;
@@ -1581,6 +1759,7 @@
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
                 app.updateHeaderMetrics();
+                app.renderGoalBanner();
                 app.switchTab('stats');
 
                 // Auto-sync on launch, reconnect, and flush immediately on exit/minimize
@@ -1601,6 +1780,7 @@
                             app.lastActiveDate = nowToday;
                             app.processRecurring();
                             app.updateHeaderMetrics();
+                            app.renderGoalBanner();
                             if (app.currentTab === 'stats') app.renderStats();
                             if (app.currentTab === 'plan') app.setPlanSubTab(app.planSubTab);
                             if (app.currentTab === 'log' && !app.journalDirty) app.setLogSubTab(app.logSubTab);
@@ -1624,25 +1804,29 @@
             },
 
             save: (skipAutoSync = false) => {
-                localStorage.setItem('strict_tasks', JSON.stringify(app.tasks));
-                localStorage.setItem('strict_logs', JSON.stringify(app.logs));
-                localStorage.setItem('strict_markers', JSON.stringify(app.markers));
-                localStorage.setItem('strict_visions', JSON.stringify(app.visions));
-                localStorage.setItem('strict_trash', JSON.stringify(app.trash));
-                localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
-                localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
-                localStorage.setItem('strict_pending_purges', JSON.stringify(app.pendingPurges));
-                localStorage.setItem('strict_markers_ts', String(app.markersUpdatedAt));
+                try {
+                    localStorage.setItem('strict_tasks', JSON.stringify(app.tasks));
+                    localStorage.setItem('strict_logs', JSON.stringify(app.logs));
+                    localStorage.setItem('strict_markers', JSON.stringify(app.markers));
+                    localStorage.setItem('strict_visions', JSON.stringify(app.visions));
+                    localStorage.setItem('strict_goals', JSON.stringify(app.goals));
+                    localStorage.setItem('strict_trash', JSON.stringify(app.trash));
+                    localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
+                    localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
+                    localStorage.setItem('strict_pending_purges', JSON.stringify(app.pendingPurges));
+                    localStorage.setItem('strict_markers_ts', String(app.markersUpdatedAt));
+                } catch (e) {}
                 const tc = app.trash.length;
                 const sc = document.getElementById('sched-trash-count');
                 const stc = document.getElementById('settings-trash-count');
                 if (sc) sc.innerText = tc;
                 if (stc) stc.innerText = tc;
                 app.updateHeaderMetrics();
+                app.renderGoalBanner();
                 if (!skipAutoSync) {
                     app.syncVersion++;
                     if (app.isGCalConnected()) {
-                        localStorage.setItem('strict_pending_sync', '1');
+                        try { localStorage.setItem('strict_pending_sync', '1'); } catch (e) {}
                         app.updateGCalStatusUI(app.isSyncing);
                         app.scheduleAutoSync();
                     }
@@ -1678,6 +1862,7 @@
                         failed: false,
                         failReason: '',
                         completedAt: null,
+                        dirty: true,
                         updatedAt: Date.now()
                     });
                     changed = true;
@@ -1691,14 +1876,25 @@
                     if (!confirm('You have unsaved changes in Journal. Leave without saving?')) return;
                     app.journalDirty = false;
                 }
+                const prevTab = app.currentTab;
+                const order = ['stats', 'log', 'schedule', 'plan'];
+                const dir = order.indexOf(tab) >= order.indexOf(prevTab) ? 1 : -1;
                 app.currentTab = tab;
+
                 const titles = { stats: 'Audit', plan: 'Execution', log: 'Log', schedule: 'Agenda' };
-                document.getElementById('header-subtitle').innerText = titles[tab];
+                const subEl = document.getElementById('header-subtitle');
+                subEl.innerText = titles[tab];
+                if (prevTab !== tab) app.animateEl(subEl, 'anim-sub-pop');
 
                 ['stats', 'plan', 'log', 'schedule'].forEach(t => {
-                    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+                    const viewEl = document.getElementById('view-' + t);
+                    viewEl.classList.toggle('hidden', t !== tab);
                     const nav = document.getElementById('nav-' + t);
                     nav.className = `flex flex-col items-center gap-1 px-4 py-1 ${t === tab ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-zinc-500'}`;
+                    if (t === tab && prevTab !== tab) {
+                        app.animateEl(viewEl, dir > 0 ? 'anim-glide-right' : 'anim-glide-left');
+                        app.animateEl(nav, 'anim-nav-pop');
+                    }
                     const rail = document.getElementById('rail-' + t);
                     if (rail) {
                         rail.className = `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-colors ${t === tab ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900'}`;
@@ -1728,6 +1924,7 @@
                     if (!confirm('You have unsaved changes in Journal. Leave without saving?')) return;
                     app.journalDirty = false;
                 }
+                const prevSub = app.logSubTab;
                 app.logSubTab = sub;
                 ['history', 'journal'].forEach(s => {
                     const btn = document.getElementById('subtab-' + s);
@@ -1735,6 +1932,9 @@
                     const active = s === sub;
                     btn.className = `flex-1 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
                     panel.classList.toggle('hidden', !active);
+                    if (active && prevSub !== sub) {
+                        app.animateEl(panel, sub === 'journal' ? 'anim-glide-right' : 'anim-glide-left');
+                    }
                 });
 
                 if (sub === 'history') {
@@ -1867,6 +2067,7 @@
             setLogHmScope: (scope) => {
                 app.logHmScope = scope;
                 app.renderCircularHeatmap();
+                app.animateEl(document.getElementById('circular-heatmap-wrap'), 'anim-pop-soft');
             },
 
             shiftLogHm: (delta) => {
@@ -1876,6 +2077,7 @@
                 else d.setFullYear(d.getFullYear() + delta);
                 app.logHmCursor = d;
                 app.renderCircularHeatmap();
+                app.animateEl(document.getElementById('circular-heatmap-wrap'), delta > 0 ? 'anim-glide-right' : 'anim-glide-left');
             },
 
             resetLogHmDate: () => {
@@ -2960,8 +3162,10 @@
 
             // --- FULL SCHEDULE ENGINE ---
             setScheduleMode: (mode) => {
+                const changed = app.scheduleMode !== mode;
                 app.scheduleMode = mode;
                 app.renderSchedule();
+                if (changed) app.animateEl(document.getElementById('schedule-list'), mode === 'all' ? 'anim-glide-right' : 'anim-glide-left');
             },
 
             showPastCurrentMonth: false,
@@ -2978,6 +3182,7 @@
                 app.scheduleCursor = d;
                 app.showPastCurrentMonth = false;
                 app.renderSchedule();
+                app.animateEl(document.getElementById('schedule-list'), delta > 0 ? 'anim-glide-right' : 'anim-glide-left');
             },
 
             resetScheduleMonth: () => {
@@ -3180,12 +3385,12 @@
             getSleepHoursForDate: (dateStr) => {
                 const todayLog = app.logs[dateStr];
                 if (!todayLog || !todayLog.wake) return null;
+                if (todayLog.sleep && todayLog.sleep < todayLog.wake) {
+                    return app.calcSleepHours(todayLog.sleep, todayLog.wake);
+                }
                 const prevLog = app.logs[app.addDaysISO(dateStr, -1)];
                 if (prevLog && prevLog.sleep) {
                     return app.calcSleepHours(prevLog.sleep, todayLog.wake);
-                }
-                if (todayLog.sleep && todayLog.sleep < todayLog.wake) {
-                    return app.calcSleepHours(todayLog.sleep, todayLog.wake);
                 }
                 return null;
             },
@@ -3195,6 +3400,7 @@
             },
 
             setStatsSubTab: (sub) => {
+                const prevSub = app.statsSubTab;
                 app.statsSubTab = sub;
                 ['vision', 'detailed'].forEach(s => {
                     const btn = document.getElementById('stats-subtab-' + s);
@@ -3202,6 +3408,9 @@
                     const active = s === sub;
                     btn.className = `py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
                     panel.classList.toggle('hidden', !active);
+                    if (active && prevSub !== sub) {
+                        app.animateEl(panel, sub === 'detailed' ? 'anim-glide-right' : 'anim-glide-left');
+                    }
                 });
 
                 if (sub === 'vision') app.renderVisionVsReality();
@@ -3304,6 +3513,7 @@
                 v.priorities[idx].done = !v.priorities[idx].done;
                 app.markVisionDirty(dateStr, v);
                 app.save();
+                app.skipVRAnim = true;
                 app.renderVisionVsReality();
             },
 
@@ -3316,6 +3526,7 @@
                 t.dirty = true;
                 t.updatedAt = Date.now();
                 app.save();
+                app.skipVRAnim = true;
                 app.renderVisionVsReality();
             },
 
@@ -3328,6 +3539,7 @@
                 blk.status = blk.status === status ? 'pending' : status;
                 app.markVisionDirty(dateStr, v);
                 app.save();
+                app.skipVRAnim = true;
                 app.renderVisionVsReality();
             },
 
@@ -3575,11 +3787,15 @@
                 const alignment = totalPlanned > 0 ? Math.round((totalExecuted / totalPlanned) * 100) : 0;
                 const gap = totalPlanned > 0 ? 100 - alignment : 0;
 
-                const ringColor = alignment >= 80 ? '#10b981' : alignment >= 50 ? '#f59e0b' : '#f43f5e';
-                const verdictText = totalPlanned === 0 ? 'NO VISION SET' : alignment >= 80 ? 'LOCKED IN' : alignment >= 50 ? 'DRIFTING' : 'REALITY GAP';
-                const verdictCls = totalPlanned === 0 ? 'text-slate-400 bg-slate-800' : alignment >= 80 ? 'text-emerald-400 bg-emerald-500/15' : alignment >= 50 ? 'text-amber-400 bg-amber-500/15' : 'text-rose-400 bg-rose-500/15';
+                const hasPlan = totalPlanned > 0;
+                const ringColor = !hasPlan ? '#52525b' : alignment >= 80 ? '#10b981' : alignment >= 50 ? '#f59e0b' : '#f43f5e';
+                const verdictText = !hasPlan ? 'NO PLAN' : alignment >= 80 ? 'LOCKED IN' : alignment >= 50 ? 'DRIFTING' : 'REALITY GAP';
+                const verdictCls = !hasPlan ? 'text-slate-400 bg-slate-800' : alignment >= 80 ? 'text-emerald-400 bg-emerald-500/15' : alignment >= 50 ? 'text-amber-400 bg-amber-500/15' : 'text-rose-400 bg-rose-500/15';
                 const circ = 2 * Math.PI * 38;
+                const prevAlignment = typeof app.lastVRAlignment === 'number' ? app.lastVRAlignment : 0;
+                const prevDashOffset = circ - (prevAlignment / 100) * circ;
                 const dashOffset = circ - (alignment / 100) * circ;
+                app.lastVRAlignment = alignment;
 
                 // 1. Hero Alignment HUD
                 const heroHtml = `
@@ -3589,7 +3805,7 @@
                             <div class="relative w-16 h-16 sm:w-24 sm:h-24 shrink-0">
                                 <svg viewBox="0 0 96 96" class="w-full h-full -rotate-90">
                                     <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
-                                    <circle cx="48" cy="48" r="38" fill="none" stroke="${ringColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" style="transition: stroke-dashoffset 0.5s ease;"/>
+                                    <circle id="vr-ring-progress" cx="48" cy="48" r="38" fill="none" stroke="${ringColor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${prevDashOffset.toFixed(1)}" style="transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;"/>
                                 </svg>
                                 <div class="absolute inset-0 flex flex-col items-center justify-center">
                                     <span class="text-sm sm:text-xl font-black font-mono leading-none">${alignment}%</span>
@@ -3602,13 +3818,14 @@
                                     ${dateStr !== app.getTodayISO() ? `<button onclick="app.setVRDate(app.getTodayISO())" title="Tap to return to Today" class="text-[8px] sm:text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠ ${dateStr}</button>` : ''}
                                 </div>
                                 <h2 class="text-sm sm:text-base font-black tracking-tight mt-1 truncate">Vision vs Reality</h2>
-                                <p class="text-[10px] sm:text-[11px] text-slate-400 font-mono mt-0.5 truncate">${totalPlanned > 0 ? `Gap: <span class="text-rose-400 font-bold">${gap}%</span> (${totalExecutedDisplay}/${totalPlanned} hit)` : 'Plan your day to measure the gap'}</p>
+                                <p class="text-[10px] sm:text-[11px] text-slate-400 font-mono mt-0.5 truncate">${hasPlan ? `Gap: <span class="text-rose-400 font-bold">${gap}%</span> (${totalExecutedDisplay}/${totalPlanned} hit)` : (dateStr === app.getTodayISO() ? 'No plan for today' : `No plan · ${dateStr}`)}</p>
                             </div>
                         </div>
                         <button onclick="app.openVRHistoryModal()" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors flex items-center gap-1">
                             <i class="fas fa-history text-[10px]"></i><span>History</span>
                         </button>
                     </div>
+                    ${hasPlan ? `
                     <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-white/10 text-center">
                         <div>
                             <div class="text-[9px] font-mono uppercase text-slate-400">Priorities</div>
@@ -3622,10 +3839,10 @@
                             <div class="text-[9px] font-mono uppercase text-slate-400">Intervals</div>
                             <div class="text-sm font-black font-mono mt-0.5">${blockDone}/${blockTotal}</div>
                         </div>
-                    </div>
+                    </div>` : ''}
                 </div>`;
 
-                // 2. Top 2 Priorities Comparison (Non-Negotiable Priority Card)
+                // 2. Top 2 Priorities Comparison (Only if planned)
                 let prioHtml = '';
                 if (priorities.length > 0) {
                     const allPrioHit = prioDone === prioTotal;
@@ -3642,7 +3859,7 @@
                             ${v.priorities.map((p, idx) => {
                                 if (!p.text || !p.text.trim()) return '';
                                 return `
-                                <button onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-all flex items-center justify-between gap-2.5 active:scale-[0.99] ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
+                                <button onclick="app.toggleVRPriority('${dateStr}', ${idx})" class="w-full text-left px-3 py-2 rounded-xl border-l-4 border transition-all flex items-center justify-between gap-2.5 ${p.done ? 'border-l-emerald-500 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30' : 'border-l-amber-500 border-amber-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-amber-400 dark:hover:border-amber-600'}">
                                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                         <span class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center text-[9px] font-mono font-black ${p.done ? 'bg-emerald-500 text-white' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'}">
                                             ${p.done ? '<i class="fas fa-check text-[9px]"></i>' : `P${idx + 1}`}
@@ -3656,19 +3873,18 @@
                     </div>`;
                 }
 
-                // 3. Planned Tasks vs Execution
-                const tasksHtml = `
+                // 3. Planned Tasks vs Execution (Only if tasks exist)
+                const tasksHtml = dayTasks.length === 0 ? '' : `
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Targets · Vision vs Executed</h3>
                         <span class="text-[10px] font-mono font-bold text-slate-400">${taskDone}/${taskTotal}</span>
                     </div>
-                    ${dayTasks.length === 0 ? `<p class="text-xs font-mono text-slate-400">No tasks assigned for ${dateStr}.</p>` : `
                     <div class="space-y-2">
                         ${dayTasks.map(t => `
-                            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
+                            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl border transition-colors ${t.completed ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40' : t.failed ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800'}">
                                 <button onclick="app.toggleVRTask('${t.id}')" class="flex items-center gap-2.5 flex-1 min-w-0 text-left">
-                                    <span class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : t.failed ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 dark:border-zinc-700'}">
+                                    <span class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${t.completed ? 'bg-emerald-500 border-emerald-500 text-white' : t.failed ? 'bg-rose-500 border-rose-500 text-white' : 'border-slate-300 dark:border-zinc-700'}">
                                         ${t.completed ? '<i class="fas fa-check text-[8px]"></i>' : t.failed ? '<i class="fas fa-times text-[8px]"></i>' : ''}
                                     </span>
                                     <span class="text-xs font-semibold truncate ${t.completed || t.failed ? 'line-through opacity-70' : ''}">${escapeHTML(t.title)}</span>
@@ -3676,10 +3892,10 @@
                                 <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded shrink-0 ${t.completed ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : t.failed ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}">${t.completed ? 'Hit' : t.failed ? 'Failed' : 'Gap'}</span>
                             </div>
                         `).join('')}
-                    </div>`}
+                    </div>
                 </div>`;
 
-                // 4. Time-Interval Blueprint Vision vs Reality
+                // 4. Time-Interval Blueprint (Only if intervals exist)
                 const typeBadgeCls = {
                     study: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
                     practice: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
@@ -3698,19 +3914,13 @@
                         return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border ${ok ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-500'}">${k.toUpperCase()}: ${l}h / ${p}h</span>`;
                     }).join('');
 
-                const intervalsHtml = `
+                const intervalsHtml = evalBlocks.length === 0 ? '' : `
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Today's schedule</h3>
                         <button onclick="app.openVisionPlannerFor('${dateStr}')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase">+ Edit Blocks</button>
                     </div>
                     ${summaryChips ? `<div class="flex flex-wrap gap-1.5 mb-3">${summaryChips}</div>` : ''}
-                    ${evalBlocks.length === 0 ? `
-                        <div class="text-center py-6 space-y-2">
-                            <p class="text-xs font-mono text-slate-400">No time intervals planned for ${dateStr}.</p>
-                            <button onclick="app.openVisionPlannerFor('${dateStr}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Build Vision Schedule</button>
-                        </div>
-                    ` : `
                     <div class="space-y-2">
                         ${evalBlocks.map(({ slot, type, dur, state, detail }) => {
                             const isDone = state === 'done';
@@ -3728,7 +3938,7 @@
 
                             if (type === 'other') {
                                 return `
-                                <div class="p-3 rounded-xl border ${rowBorder} grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                                <div class="p-3 rounded-xl border transition-colors ${rowBorder} grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                                     <div class="sm:col-span-5 flex items-center gap-2 min-w-0">
                                         <span class="text-[10px] font-mono font-black px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shrink-0">${escapeHTML(timeLabel)}</span>
                                         <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ${badgeCls}">Other</span>
@@ -3754,7 +3964,7 @@
                             const statusIcon = isDone ? 'fa-check-circle' : isPartial ? 'fa-adjust' : isMissed ? 'fa-times-circle' : 'fa-clock';
 
                             return `
-                            <div class="p-2.5 sm:p-3 rounded-xl border ${rowBorder} space-y-2">
+                            <div class="p-2.5 sm:p-3 rounded-xl border transition-colors ${rowBorder} space-y-2">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shrink-0">${escapeHTML(timeLabel)}</span>
                                     <span class="text-xs font-bold break-words leading-snug ${isDone ? 'text-emerald-700 dark:text-emerald-400' : ''}">${escapeHTML(slot.plan)}</span>
@@ -3767,18 +3977,26 @@
                                 </div>
                             </div>`;
                         }).join('')}
-                    </div>`}
+                    </div>
                 </div>`;
 
-                // 5. Logged Reality Snapshot (Daily Output + Minimal Diet Meals)
+                // 5. Logged Reality Snapshot (Only if actual data was logged for this date)
                 const sleepHrs = app.getSleepHoursForDate(dateStr);
+                const hasLoggedReality = sleepHrs !== null
+                    || (parseFloat(log.study) || 0) > 0
+                    || (parseFloat(log.practice) || 0) > 0
+                    || (parseFloat(log.revision) || 0) > 0
+                    || log.exercise === 'Yes'
+                    || Boolean(log.diet)
+                    || (Array.isArray(log.dietMeals) && log.dietMeals.length > 0);
+
                 const mealsStrip = Array.isArray(log.dietMeals) && log.dietMeals.length > 0
                     ? `<div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800 flex flex-wrap gap-1.5">
                         ${log.dietMeals.map(dm => `<span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/30 text-[10px] text-teal-700 dark:text-teal-300"><span class="font-bold uppercase text-[8.5px] mr-1 opacity-75">${escapeHTML(dm.meal)}:</span>${escapeHTML(dm.items)}</span>`).join('')}
                        </div>`
                     : '';
 
-                const realityStripHtml = `
+                const realityStripHtml = !hasLoggedReality ? '' : `
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Logged Reality · ${dateStr}</h3>
@@ -3795,115 +4013,139 @@
                     ${mealsStrip}
                 </div>`;
 
-                // 6. Yearly Habit Consistency Heatmap (Moved directly into Vision vs Reality)
-                const hmYear = parseInt(dateStr.split('-')[0], 10) || new Date().getFullYear();
-                const jan1 = new Date(hmYear, 0, 1);
-                const dec31 = new Date(hmYear, 11, 31);
-                const totalYearDays = Math.round((dec31 - jan1) / 86400000) + 1;
-                const startPad = jan1.getDay();
-                const allYearSlots = [];
-                for (let p = 0; p < startPad; p++) allYearSlots.push(null);
-                const yCur = new Date(hmYear, 0, 1);
-                while (yCur.getFullYear() === hmYear) {
-                    allYearSlots.push({ iso: app.formatISO(yCur), month: yCur.getMonth(), day: yCur.getDate() });
-                    yCur.setDate(yCur.getDate() + 1);
-                }
-                const totalWeeks = Math.ceil(allYearSlots.length / 7);
-                const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-                let monthHeaderRow = '';
-                let lastM = -1;
-                for (let w = 0; w < totalWeeks; w++) {
-                    const firstValid = allYearSlots.slice(w * 7, w * 7 + 7).find(Boolean);
-                    let mLbl = '';
-                    if (firstValid && firstValid.month !== lastM && (firstValid.day <= 7 || w === 0)) {
-                        mLbl = mNames[firstValid.month];
-                        lastM = firstValid.month;
+                // 6. Yearly Habit Consistency Heatmap (Only if habit markers exist)
+                const hasHabits = app.markers.length > 0;
+                let yearlyHabitHtml = '';
+                if (hasHabits) {
+                    const hmYear = parseInt(dateStr.split('-')[0], 10) || new Date().getFullYear();
+                    const jan1 = new Date(hmYear, 0, 1);
+                    const dec31 = new Date(hmYear, 11, 31);
+                    const totalYearDays = Math.round((dec31 - jan1) / 86400000) + 1;
+                    const startPad = jan1.getDay();
+                    const allYearSlots = [];
+                    for (let p = 0; p < startPad; p++) allYearSlots.push(null);
+                    const yCur = new Date(hmYear, 0, 1);
+                    while (yCur.getFullYear() === hmYear) {
+                        allYearSlots.push({ iso: app.formatISO(yCur), month: yCur.getMonth(), day: yCur.getDate() });
+                        yCur.setDate(yCur.getDate() + 1);
                     }
-                    monthHeaderRow += `<div data-hm-col="1" ${mLbl ? 'data-hm-month="1"' : ''} class="w-2.5 shrink-0 text-[7.5px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${mLbl}</div>`;
-                }
-                const todayISO = app.getTodayISO();
+                    const totalWeeks = Math.ceil(allYearSlots.length / 7);
+                    const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                    let monthHeaderRow = '';
+                    let lastM = -1;
+                    for (let w = 0; w < totalWeeks; w++) {
+                        const firstValid = allYearSlots.slice(w * 7, w * 7 + 7).find(Boolean);
+                        let mLbl = '';
+                        if (firstValid && firstValid.month !== lastM && (firstValid.day <= 7 || w === 0)) {
+                            mLbl = mNames[firstValid.month];
+                            lastM = firstValid.month;
+                        }
+                        monthHeaderRow += `<div data-hm-col="1" ${mLbl ? 'data-hm-month="1"' : ''} class="w-2.5 shrink-0 text-[7.5px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${mLbl}</div>`;
+                    }
+                    const todayISO = app.getTodayISO();
+                    const hasStack = app.markers.length > 1;
+                    if (app.habitStackIdx >= app.markers.length) app.habitStackIdx = 0;
 
-                const hasStack = app.markers.length > 1;
-                if (app.habitStackIdx >= app.markers.length) app.habitStackIdx = 0;
-
-                const yearlyHabitHtml = `
-                <div>
-                    <div onclick="if(!app.habitStackJustSwiped) app.openHeatmapModal()" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-4 cursor-pointer transition-colors group relative z-10">
-                        <div class="flex justify-between items-center mb-3 gap-2">
-                            <div class="min-w-0">
-                                <h3 class="font-bold text-sm flex items-center gap-2">
-                                    History of habits
-                                    <i class="fas fa-expand-alt text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors"></i>
-                                </h3>
+                    yearlyHabitHtml = `
+                    <div>
+                        <div onclick="if(!app.habitStackJustSwiped) app.openHeatmapModal()" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-4 cursor-pointer transition-colors group relative z-10">
+                            <div class="flex justify-between items-center mb-3 gap-2">
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-sm flex items-center gap-2">
+                                        History of habits
+                                        <i class="fas fa-expand-alt text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors"></i>
+                                    </h3>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${app.markers.length}</span>` : ''}
+                                    <button onclick="event.stopPropagation(); app.openLogSubTab('journal')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${app.markers.length}</span>` : ''}
-                                <button onclick="event.stopPropagation(); app.openLogSubTab('journal')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
+                            <div class="flex items-center gap-2.5">
+                                <div id="habit-stack-stage" class="hs-stage flex-1 min-w-0 ${hasStack ? 'hs-swipeable' : ''}">
+                                    ${app.markers.map((m, idx) => {
+                                        let hits = 0;
+                                        let colsHtml = '';
+                                        for (let w = 0; w < totalWeeks; w++) {
+                                            let colCells = '';
+                                            let hasFocus = false;
+                                            for (let r = 0; r < 7; r++) {
+                                                const slot = allYearSlots[w * 7 + r];
+                                                if (!slot) {
+                                                    colCells += `<div class="w-2.5 h-2.5"></div>`;
+                                                } else {
+                                                    const { state, val } = app.evalMarkerStatus(m, slot.iso);
+                                                    const isFuture = slot.iso > todayISO;
+                                                    if (state === 'hit') hits++;
+                                                    if (slot.iso === dateStr) hasFocus = true;
+                                                    const bg = state === 'hit' ? 'bg-emerald-500'
+                                                        : state === 'fail' ? 'bg-red-500'
+                                                        : isFuture ? 'bg-slate-100/60 dark:bg-zinc-900/60'
+                                                        : 'bg-slate-200 dark:bg-zinc-800';
+                                                    const ring = slot.iso === dateStr ? 'ring-1 ring-blue-500' : '';
+                                                    colCells += `<div title="${slot.iso}: ${val || 'Unlogged'}" class="w-2.5 h-2.5 rounded-[2px] ${bg} ${ring}"></div>`;
+                                                }
+                                            }
+                                            colsHtml += `<div ${hasFocus ? 'data-hm-focus="1"' : ''} class="flex flex-col gap-[3px] shrink-0">${colCells}</div>`;
+                                        }
+                                        const pct = Math.round((hits / totalYearDays) * 100);
+                                        return `
+                                        <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
+                                            <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
+                                                <span class="font-bold truncate">${escapeHTML(m.label)}</span>
+                                                <span class="font-mono text-[10px] text-slate-400 shrink-0">${hits}/${totalYearDays} (${pct}%)</span>
+                                            </div>
+                                            <div class="overflow-x-auto scroller hm-scroller pb-1">
+                                                <div class="inline-block pr-20 lg:pr-0">
+                                                    <div class="flex gap-[3px] mb-1">${monthHeaderRow}</div>
+                                                    <div class="flex gap-[3px]">${colsHtml}</div>
+                                                </div>
+                                            </div>
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                                ${hasStack ? `
+                                <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
+                                    ${app.markers.map((m, idx) => `
+                                        <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
+                                    `).join('')}
+                                </div>` : ''}
                             </div>
                         </div>
-                        ${app.markers.length === 0 ? `<p class="text-xs text-slate-400 font-mono">Add custom habit markers in Log → Journal to see your yearly heatmap.</p>` : `
-                        <div class="flex items-center gap-2.5">
-                            <div id="habit-stack-stage" class="hs-stage flex-1 min-w-0 ${hasStack ? 'hs-swipeable' : ''}">
-                                ${app.markers.map((m, idx) => {
-                                    let hits = 0;
-                                    let colsHtml = '';
-                                    for (let w = 0; w < totalWeeks; w++) {
-                                        let colCells = '';
-                                        let hasFocus = false;
-                                        for (let r = 0; r < 7; r++) {
-                                            const slot = allYearSlots[w * 7 + r];
-                                            if (!slot) {
-                                                colCells += `<div class="w-2.5 h-2.5"></div>`;
-                                            } else {
-                                                const { state, val } = app.evalMarkerStatus(m, slot.iso);
-                                                const isFuture = slot.iso > todayISO;
-                                                if (state === 'hit') hits++;
-                                                if (slot.iso === dateStr) hasFocus = true;
-                                                const bg = state === 'hit' ? 'bg-emerald-500'
-                                                    : state === 'fail' ? 'bg-red-500'
-                                                    : isFuture ? 'bg-slate-100/60 dark:bg-zinc-900/60'
-                                                    : 'bg-slate-200 dark:bg-zinc-800';
-                                                const ring = slot.iso === dateStr ? 'ring-1 ring-blue-500' : '';
-                                                colCells += `<div title="${slot.iso}: ${val || 'Unlogged'}" class="w-2.5 h-2.5 rounded-[2px] ${bg} ${ring}"></div>`;
-                                            }
-                                        }
-                                        colsHtml += `<div ${hasFocus ? 'data-hm-focus="1"' : ''} class="flex flex-col gap-[3px] shrink-0">${colCells}</div>`;
-                                    }
-                                    const pct = Math.round((hits / totalYearDays) * 100);
-                                    return `
-                                    <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
-                                        <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
-                                            <span class="font-bold truncate">${escapeHTML(m.label)}</span>
-                                            <span class="font-mono text-[10px] text-slate-400 shrink-0">${hits}/${totalYearDays} (${pct}%)</span>
-                                        </div>
-                                        <div class="overflow-x-auto scroller hm-scroller pb-1">
-                                            <div class="inline-block pr-20 lg:pr-0">
-                                                <div class="flex gap-[3px] mb-1">${monthHeaderRow}</div>
-                                                <div class="flex gap-[3px]">${colsHtml}</div>
-                                            </div>
-                                        </div>
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                            ${hasStack ? `
-                            <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
-                                ${app.markers.map((m, idx) => `
-                                    <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
-                                `).join('')}
-                            </div>` : ''}
-                        </div>`}
-                    </div>
-                    ${hasStack ? `<div class="mx-4 h-1.5 rounded-b-xl bg-slate-200/70 dark:bg-zinc-800/80 border-x border-b border-slate-200 dark:border-zinc-800/90 -mt-px"></div>` : ''}
-                </div>`;
+                        ${hasStack ? `<div class="mx-4 h-1.5 rounded-b-xl bg-slate-200/70 dark:bg-zinc-800/80 border-x border-b border-slate-200 dark:border-zinc-800/90 -mt-px"></div>` : ''}
+                    </div>`;
+                }
+
+                const animCls = app.skipVRAnim ? '' : 'vr-stagger';
+                app.skipVRAnim = false;
+                const sideDesktopParts = `${prioHtml ? `<div class="vr-prio-desktop">${prioHtml}</div>` : ''}${tasksHtml}${realityStripHtml}`;
+                const emptySpanCls = (!hasHabits || sideDesktopParts) ? 'vr-empty' : 'vr-empty-full';
+                const emptyCardHtml = !hasPlan ? `
+                    <div class="${emptySpanCls} ${animCls}">
+                        <div class="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800/90 bg-white/50 dark:bg-zinc-900/40 px-4 py-7 text-center">
+                            <p class="text-xs font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-500">No Plan</p>
+                        </div>
+                    </div>` : '';
 
                 container.innerHTML = `
-                    <div class="vr-hero space-y-3">${heroHtml}${prioHtml ? `<div class="vr-prio-mobile">${prioHtml}</div>` : ''}</div>
-                    <div class="vr-habit">${yearlyHabitHtml}</div>
-                    <div class="vr-intervals">${intervalsHtml}</div>
-                    <div class="vr-side space-y-4">${prioHtml ? `<div class="vr-prio-desktop">${prioHtml}</div>` : ''}${tasksHtml}${realityStripHtml}</div>
+                    <div class="vr-hero space-y-3 ${animCls}">${heroHtml}${prioHtml ? `<div class="vr-prio-mobile">${prioHtml}</div>` : ''}</div>
+                    ${yearlyHabitHtml ? `<div class="vr-habit ${animCls}">${yearlyHabitHtml}</div>` : ''}
+                    ${emptyCardHtml}
+                    ${intervalsHtml ? `<div class="vr-intervals ${animCls}">${intervalsHtml}</div>` : ''}
+                    ${sideDesktopParts ? `<div class="vr-side space-y-4 ${animCls}">${sideDesktopParts}</div>` : ''}
                 `;
-                app.bindHabitStack();
-                app.scrollHeatmapsToCurrent(document.getElementById('habit-stack-stage'));
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        const ring = document.getElementById('vr-ring-progress');
+                        if (ring) ring.style.strokeDashoffset = dashOffset.toFixed(1);
+                    });
+                });
+
+                if (hasHabits) {
+                    app.bindHabitStack();
+                    app.scrollHeatmapsToCurrent(document.getElementById('habit-stack-stage'));
+                }
             },
 
             // --- VISION PLANNER (IN PLAN TAB · CUSTOM TIME INTERVALS) ---
@@ -4538,6 +4780,7 @@
                         markers: app.markers,
                         markersUpdatedAt: app.markersUpdatedAt,
                         visions: app.visions,
+                        goals: app.goals,
                         pendingDeletes: app.pendingDeletes,
                         pendingRestores: app.pendingRestores,
                         pendingPurges: app.pendingPurges
@@ -4554,10 +4797,12 @@
 
                     if (reqVersion === app.syncVersion) {
                         app.tasks = data.tasks || [];
+                        app.normalizeTasks();
                         app.trash = data.trash || [];
                         app.logs = data.logs || {};
                         app.markers = data.markers || [];
                         app.markersUpdatedAt = data.markersUpdatedAt || app.markersUpdatedAt;
+                        if (Array.isArray(data.goals)) app.goals = data.goals;
                         const serverVisions = data.visions || {};
                         const mergedVisions = { ...serverVisions };
                         (app.dirtyVisionDates || []).forEach(d => {
@@ -4671,6 +4916,11 @@
                 document.body.classList.toggle('frame-iphone', activeFrame === 'iphone');
                 document.body.classList.toggle('frame-samsung', activeFrame === 'samsung');
                 document.documentElement.style.setProperty('--frame-bg', color);
+                const tc = document.querySelector('meta[name="theme-color"]');
+                if (tc) {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    tc.setAttribute('content', activeFrame !== 'normal' ? color : (isDark ? '#09090b' : '#f8fafc'));
+                }
 
                 const lbl = document.getElementById('phone-frame-label');
                 if (lbl) lbl.innerText = valid === 'iphone' ? 'iPhone' : valid === 'samsung' ? 'Samsung' : 'Normal';
@@ -4712,6 +4962,279 @@
                 app.applyPhoneFrame(app.phoneFrame, hex);
             },
 
+            // --- LONG-TERM GOALS (HARD-TO-IGNORE NORTH STAR BAR) ---
+            getGoalDaysLeft: (deadlineISO) => {
+                if (!deadlineISO) return null;
+                const [ty, tm, td] = app.getTodayISO().split('-').map(Number);
+                const [gy, gm, gd] = String(deadlineISO).slice(0, 10).split('-').map(Number);
+                if (!gy || !gm || !gd) return null;
+                const todayMs = new Date(ty, tm - 1, td).getTime();
+                const goalMs = new Date(gy, gm - 1, gd).getTime();
+                return Math.round((goalMs - todayMs) / 86400000);
+            },
+
+            getActiveGoalsSorted: () => {
+                return (app.goals || [])
+                    .filter(g => !g.completed)
+                    .slice()
+                    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
+            },
+
+            syncHeaderHeightVar: () => {
+                requestAnimationFrame(() => {
+                    const hdr = document.querySelector('header');
+                    if (hdr) document.documentElement.style.setProperty('--header-h', hdr.offsetHeight + 'px');
+                });
+            },
+
+            renderGoalBanner: () => {
+                const banner = document.getElementById('lt-goal-banner');
+                const dot = document.getElementById('header-goals-dot');
+                const active = app.getActiveGoalsSorted();
+
+                if (dot) dot.classList.toggle('hidden', active.length === 0);
+                if (!banner) return;
+
+                if (active.length === 0) {
+                    banner.className = 'hidden';
+                    banner.innerHTML = '';
+                    app.syncHeaderHeightVar();
+                    return;
+                }
+
+                const g = active[0];
+                const daysLeft = app.getGoalDaysLeft(g.deadline);
+                const prog = Math.max(0, Math.min(100, parseInt(g.progress, 10) || 0));
+
+                const isOverdue = daysLeft !== null && daysLeft < 0;
+                const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
+                const isSoon = daysLeft !== null && daysLeft > 14 && daysLeft <= 45;
+
+                const countText = daysLeft === null ? '--'
+                    : isOverdue ? `${Math.abs(daysLeft)}D OVERDUE`
+                    : daysLeft === 0 ? 'TODAY'
+                    : `${daysLeft}D LEFT`;
+
+                const stripCls = isOverdue || isUrgent
+                    ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent dark:from-rose-950/60 dark:via-zinc-950 dark:to-zinc-950 border-b border-rose-500/30'
+                    : isSoon
+                        ? 'bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent dark:from-amber-950/50 dark:via-zinc-950 dark:to-zinc-950 border-b border-amber-500/30'
+                        : 'bg-gradient-to-r from-amber-500/10 via-blue-500/5 to-transparent dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 border-b border-amber-500/25 dark:border-amber-500/20';
+
+                const beaconCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
+                const pillCls = isOverdue || isUrgent
+                    ? 'bg-rose-500 text-white'
+                    : isSoon
+                        ? 'bg-amber-500 text-zinc-950'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35';
+                const barFillCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
+
+                banner.className = `relative cursor-pointer select-none ${stripCls}`;
+                banner.onclick = () => app.openGoalsModal();
+                banner.innerHTML = `
+                    <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2.5 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="relative flex h-2 w-2 shrink-0">
+                                <span class="goal-beacon absolute inline-flex h-full w-full rounded-full ${beaconCls}"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 ${beaconCls}"></span>
+                            </span>
+                            <span class="text-[11px] sm:text-xs font-black tracking-tight text-slate-900 dark:text-white truncate">${escapeHTML(g.title)}</span>
+                            ${g.why ? `<span class="hidden md:inline text-[11px] text-slate-500 dark:text-zinc-400 truncate italic">— ${escapeHTML(g.why)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="hidden sm:inline text-[10px] font-mono font-bold text-slate-500 dark:text-zinc-400">${prog}%</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-black tracking-wider ${pillCls}">${countText}</span>
+                            ${active.length > 1 ? `<button type="button" onclick="event.stopPropagation(); app.cyclePinnedGoal();" title="Switch Pinned Goal (${active.length} active)" class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-[9px] font-mono font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-300 dark:hover:bg-zinc-700">+${active.length - 1} <i class="fas fa-chevron-right text-[8px] ml-0.5"></i></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="w-full h-[2px] bg-slate-200/70 dark:bg-zinc-800/80">
+                        <div class="h-full ${barFillCls} transition-all duration-500" style="width:${prog}%"></div>
+                    </div>
+                `;
+                app.syncHeaderHeightVar();
+            },
+
+            cyclePinnedGoal: () => {
+                const active = app.getActiveGoalsSorted();
+                if (active.length <= 1) return;
+                const next = active[1];
+                app.goals.forEach(g => { g.pinned = (g.id === next.id); });
+                app.save();
+                app.animateEl(document.getElementById('lt-goal-banner'), 'anim-sub-pop');
+            },
+
+            openGoalsModal: () => {
+                app.cancelEditGoal();
+                const dEl = document.getElementById('g-deadline');
+                if (dEl && !dEl.value) dEl.value = app.addDaysISO(app.getTodayISO(), 90);
+                app.renderGoalsModalList();
+                document.getElementById('goals-modal').classList.add('open');
+            },
+
+            renderGoalsModalList: () => {
+                const list = document.getElementById('lt-goals-list');
+                if (!list) return;
+                const sorted = (app.goals || []).slice().sort((a, b) =>
+                    (a.completed ? 1 : 0) - (b.completed ? 1 : 0) ||
+                    (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+                    String(a.deadline || '9999').localeCompare(String(b.deadline || '9999'))
+                );
+
+                if (sorted.length === 0) {
+                    list.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No long-term goals set yet.</div>`;
+                    return;
+                }
+
+                list.innerHTML = sorted.map(g => {
+                    const daysLeft = app.getGoalDaysLeft(g.deadline);
+                    const prog = Math.max(0, Math.min(100, parseInt(g.progress, 10) || 0));
+                    const isOverdue = !g.completed && daysLeft !== null && daysLeft < 0;
+                    const isUrgent = !g.completed && daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
+                    const countText = g.completed ? 'ACHIEVED'
+                        : daysLeft === null ? '--'
+                        : isOverdue ? `${Math.abs(daysLeft)}d overdue`
+                        : daysLeft === 0 ? 'TODAY'
+                        : `${daysLeft} days left`;
+
+                    const badgeCls = g.completed
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                        : isOverdue || isUrgent
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
+
+                    const cardBorder = g.completed
+                        ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/15'
+                        : g.pinned
+                            ? 'border-amber-400/80 dark:border-amber-600/70 bg-amber-50/40 dark:bg-amber-950/20'
+                            : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950';
+
+                    return `
+                    <div class="p-3.5 rounded-2xl border space-y-2.5 ${cardBorder}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    ${g.pinned && !g.completed ? '<span class="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950">Pinned</span>' : ''}
+                                    <span class="text-[10px] font-mono font-black uppercase px-1.5 py-0.5 rounded ${badgeCls}">${countText}</span>
+                                    <span class="text-[10px] font-mono text-slate-400">${escapeHTML(g.deadline || '')}</span>
+                                </div>
+                                <div class="text-sm font-black leading-snug break-words ${g.completed ? 'line-through opacity-70' : ''}">${escapeHTML(g.title)}</div>
+                                ${g.why ? `<div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 italic break-words">${escapeHTML(g.why)}</div>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${!g.completed ? `<button type="button" onclick="app.pinGoal('${g.id}')" title="${g.pinned ? 'Pinned Primary' : 'Pin to Top Bar'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.pinned ? 'bg-amber-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-amber-500'}"><i class="fas fa-thumbtack text-[10px]"></i></button>` : ''}
+                                <button type="button" onclick="app.toggleGoalDone('${g.id}')" title="${g.completed ? 'Reopen Goal' : 'Mark Achieved'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.completed ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check text-[10px]"></i></button>
+                                <button type="button" onclick="app.editGoal('${g.id}')" title="Edit" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                <button type="button" onclick="app.deleteGoal('${g.id}')" title="Delete" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-rose-500 flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <input type="range" min="0" max="100" step="5" value="${prog}" oninput="document.getElementById('gpct_${g.id}').innerText = this.value + '%'" onchange="app.setGoalProgress('${g.id}', this.value)" class="flex-1 accent-amber-500 h-1.5 cursor-pointer">
+                            <span id="gpct_${g.id}" class="text-[11px] font-mono font-black w-9 text-right shrink-0">${prog}%</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            },
+
+            saveGoal: (e) => {
+                e.preventDefault();
+                const id = document.getElementById('g-id').value;
+                const title = document.getElementById('g-title').value.trim();
+                const deadline = document.getElementById('g-deadline').value;
+                const why = document.getElementById('g-why').value.trim();
+                const pinned = document.getElementById('g-pinned').checked;
+                if (!title || !deadline) return;
+
+                if (pinned) app.goals.forEach(g => { g.pinned = false; });
+
+                if (id) {
+                    const idx = app.goals.findIndex(g => g.id === id);
+                    if (idx > -1) {
+                        app.goals[idx] = { ...app.goals[idx], title, deadline, why, pinned, updatedAt: Date.now() };
+                    }
+                } else {
+                    app.goals.push({
+                        id: 'g_' + Date.now(),
+                        title,
+                        deadline,
+                        why,
+                        progress: 0,
+                        pinned: pinned || app.goals.filter(g => !g.completed).length === 0,
+                        completed: false,
+                        updatedAt: Date.now()
+                    });
+                }
+
+                app.cancelEditGoal();
+                app.save();
+                app.renderGoalsModalList();
+            },
+
+            editGoal: (id) => {
+                const g = app.goals.find(x => x.id === id);
+                if (!g) return;
+                app.editingGoalId = id;
+                document.getElementById('g-id').value = g.id;
+                document.getElementById('g-title').value = g.title || '';
+                document.getElementById('g-deadline').value = g.deadline || '';
+                document.getElementById('g-why').value = g.why || '';
+                document.getElementById('g-pinned').checked = Boolean(g.pinned);
+                document.getElementById('g-submit-btn').innerText = 'Update Goal';
+                document.getElementById('g-cancel-btn').classList.remove('hidden');
+                document.getElementById('g-title').focus();
+            },
+
+            cancelEditGoal: () => {
+                app.editingGoalId = null;
+                const idEl = document.getElementById('g-id');
+                if (idEl) idEl.value = '';
+                const tEl = document.getElementById('g-title');
+                if (tEl) tEl.value = '';
+                const wEl = document.getElementById('g-why');
+                if (wEl) wEl.value = '';
+                const pEl = document.getElementById('g-pinned');
+                if (pEl) pEl.checked = true;
+                const sEl = document.getElementById('g-submit-btn');
+                if (sEl) sEl.innerText = 'Add Goal';
+                const cEl = document.getElementById('g-cancel-btn');
+                if (cEl) cEl.classList.add('hidden');
+            },
+
+            setGoalProgress: (id, val) => {
+                const g = app.goals.find(x => x.id === id);
+                if (!g) return;
+                g.progress = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+                if (g.progress === 100 && !g.completed) g.completed = true;
+                else if (g.progress < 100 && g.completed) g.completed = false;
+                g.updatedAt = Date.now();
+                app.save();
+                app.renderGoalsModalList();
+            },
+
+            pinGoal: (id) => {
+                app.goals.forEach(g => { g.pinned = (g.id === id); });
+                app.save();
+                app.renderGoalsModalList();
+            },
+
+            toggleGoalDone: (id) => {
+                const g = app.goals.find(x => x.id === id);
+                if (!g) return;
+                g.completed = !g.completed;
+                if (g.completed) { g.progress = 100; g.pinned = false; }
+                g.updatedAt = Date.now();
+                app.save();
+                app.renderGoalsModalList();
+            },
+
+            deleteGoal: (id) => {
+                const g = app.goals.find(x => x.id === id);
+                if (!g || !confirm(`Delete goal "${g.title}"?`)) return;
+                app.goals = app.goals.filter(x => x.id !== id);
+                if (app.editingGoalId === id) app.cancelEditGoal();
+                app.save();
+                app.renderGoalsModalList();
+            },
+
             // --- SETTINGS & DATA ---
             openSettings: () => {
                 app.applyLayoutMode(app.layoutMode);
@@ -4734,7 +5257,9 @@
                 const isDark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('strict_theme', isDark ? 'dark' : 'light');
                 const tc = document.querySelector('meta[name="theme-color"]');
-                if (tc) tc.setAttribute('content', isDark ? '#09090b' : '#f8fafc');
+                if (tc && !document.body.classList.contains('phone-framed')) {
+                    tc.setAttribute('content', isDark ? '#09090b' : '#f8fafc');
+                }
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
             },
 
@@ -4745,6 +5270,7 @@
                     markers: app.markers,
                     markersUpdatedAt: app.markersUpdatedAt,
                     visions: app.visions,
+                    goals: app.goals,
                     trash: app.trash,
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
@@ -4781,10 +5307,12 @@
                             app.dirtyVisionDates = Object.keys(parsed.visions);
                             localStorage.setItem('strict_dirty_visions', JSON.stringify(app.dirtyVisionDates));
                         }
+                        if (Array.isArray(parsed.goals)) app.goals = parsed.goals;
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
                         if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
                         if (Array.isArray(parsed.pendingRestores)) app.pendingRestores = parsed.pendingRestores;
                         if (Array.isArray(parsed.pendingPurges)) app.pendingPurges = parsed.pendingPurges;
+                        app.normalizeTasks();
                         app.save();
                         app.closeModal('settings-modal');
                         app.switchTab(app.currentTab);
@@ -4798,13 +5326,14 @@
             },
 
             factoryReset: () => {
-                if (!confirm('Erase ALL tasks, habits, visions, and logs? This cannot be undone.')) return;
-                [
-                    'strict_tasks', 'strict_logs', 'strict_markers', 'strict_visions',
-                    'strict_trash', 'strict_pending_deletes', 'strict_pending_restores',
-                    'strict_pending_purges', 'strict_dirty_visions', 'strict_vision_plan_date',
-                    'strict_markers_ts', 'strict_pending_sync'
-                ].forEach(k => localStorage.removeItem(k));
+                if (!confirm('Erase ALL local data, settings, and disconnect Cloud Sync? This cannot be undone.')) return;
+                if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
+                app.needsResync = false;
+                app.syncUrl = '';
+                app.syncKey = '';
+                Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith('strict_')) localStorage.removeItem(k);
+                });
                 location.reload();
             }
         };
