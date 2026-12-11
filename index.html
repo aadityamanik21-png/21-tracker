@@ -330,10 +330,19 @@
         .bottom-nav { display: block; }
         .content-wrap { max-width: 36rem; width: 100%; margin: 0 auto; overflow-x: hidden; overflow-x: clip; }
         .vr-prio-desktop { display: none; }
+        #vr-content { display: flex; flex-direction: column; gap: 12px; }
+        #vr-content > * { margin-top: 0 !important; }
+        .vr-col-left, .vr-col-right { display: contents; }
+        .vr-hero { order: 1; }
+        .vr-habit { order: 2; }
+        .vr-empty, .vr-empty-full { order: 3; }
+        .vr-intervals { order: 4; }
+        .vr-side { order: 5; }
 
         @media (min-width: 1024px) {
-            body:not(.force-phone) { padding-bottom: 32px; }
+            body:not(.force-phone) { padding-bottom: 24px; }
             body:not(.force-phone) header > div,
+            body:not(.force-phone) #lt-goal-banner > div,
             body:not(.force-phone) .app-shell { max-width: 1600px !important; }
             body:not(.force-phone) .app-shell { flex-direction: row; align-items: flex-start; }
             body:not(.force-phone) .side-rail {
@@ -348,19 +357,21 @@
             body:not(.force-phone) #view-stats > div:first-child,
             body:not(.force-phone) #view-log > div:first-child { max-width: 420px; }
 
-            /* Desktop Bento: Vision vs Reality */
+            /* Desktop Bento: Vision vs Reality (Zero-Gap 2-Column Stack) */
             body:not(.force-phone) #vr-content {
                 display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
                 gap: 16px; align-items: start;
             }
             body:not(.force-phone) #vr-content > * { margin-top: 0 !important; }
-            body:not(.force-phone) .vr-hero { grid-column: span 5; }
-            body:not(.force-phone) .vr-habit { grid-column: span 7; }
-            body:not(.force-phone) .vr-intervals { grid-column: span 7; }
-            body:not(.force-phone) .vr-side { grid-column: span 5; }
+            body:not(.force-phone) .vr-col-left { display: flex; flex-direction: column; gap: 16px; grid-column: span 5; min-width: 0; }
+            body:not(.force-phone) .vr-col-right { display: flex; flex-direction: column; gap: 16px; grid-column: span 7; min-width: 0; }
+            body:not(.force-phone) .vr-hero,
+            body:not(.force-phone) .vr-habit,
+            body:not(.force-phone) .vr-intervals,
+            body:not(.force-phone) .vr-side,
+            body:not(.force-phone) .vr-empty { order: 0; }
             body:not(.force-phone) .vr-prio-mobile { display: none; }
             body:not(.force-phone) .vr-prio-desktop { display: block; }
-            body:not(.force-phone) .vr-empty { grid-column: span 7; }
             body:not(.force-phone) .vr-empty-full { grid-column: 1 / -1; }
 
             /* Desktop Bento: Detailed Stats */
@@ -406,22 +417,23 @@
             body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(2),
             body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(3),
             body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(4) { grid-column: 1 / span 6; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2 / span 2; }
-            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 4 / span 2; border-top: 0; padding-top: 0; }
+            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2; }
+            body:not(.force-phone) #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 3; border-top: 0; padding-top: 0; }
 
-            /* Desktop Bento: Schedule */
-            body:not(.force-phone) #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+            /* Desktop Bento: Schedule (Even Row Heights, Zero Ragged Voids) */
+            body:not(.force-phone) #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
             body:not(.force-phone) #schedule-list > * { margin-top: 0 !important; }
+            body:not(.force-phone) #schedule-list > div { align-items: flex-start; }
         }
 
         @media (min-width: 1400px) {
-            body:not(.force-phone) #plan-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             body:not(.force-phone) #schedule-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
         /* Manual Force Desktop (even on narrow windows) */
         body.force-desktop { padding-bottom: 32px; }
         body.force-desktop header > div,
+        body.force-desktop #lt-goal-banner > div,
         body.force-desktop .app-shell { max-width: 1600px !important; }
         body.force-desktop .app-shell { flex-direction: row; align-items: flex-start; }
         body.force-desktop .side-rail {
@@ -433,13 +445,15 @@
         body.force-desktop .content-wrap { max-width: none; flex: 1; padding: 20px 28px; min-width: 0; }
         body.force-desktop #vr-content { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
         body.force-desktop #vr-content > * { margin-top: 0 !important; }
-        body.force-desktop .vr-hero { grid-column: span 5; }
-        body.force-desktop .vr-habit { grid-column: span 7; }
-        body.force-desktop .vr-intervals { grid-column: span 7; }
-        body.force-desktop .vr-side { grid-column: span 5; }
+        body.force-desktop .vr-col-left { display: flex; flex-direction: column; gap: 16px; grid-column: span 5; min-width: 0; }
+        body.force-desktop .vr-col-right { display: flex; flex-direction: column; gap: 16px; grid-column: span 7; min-width: 0; }
+        body.force-desktop .vr-hero,
+        body.force-desktop .vr-habit,
+        body.force-desktop .vr-intervals,
+        body.force-desktop .vr-side,
+        body.force-desktop .vr-empty { order: 0; }
         body.force-desktop .vr-prio-mobile { display: none; }
         body.force-desktop .vr-prio-desktop { display: block; }
-        body.force-desktop .vr-empty { grid-column: span 7; }
         body.force-desktop .vr-empty-full { grid-column: 1 / -1; }
         body.force-desktop #view-stats > div:first-child,
         body.force-desktop #view-log > div:first-child { max-width: 420px; }
@@ -467,10 +481,11 @@
         body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(2),
         body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(3),
         body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(4) { grid-column: 1 / span 6; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2 / span 2; }
-        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 4 / span 2; border-top: 0; padding-top: 0; }
-        body.force-desktop #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(5) { grid-column: 7 / span 6; grid-row: 2; }
+        body.force-desktop #log-panel-journal > :nth-child(2) > :nth-child(6) { grid-column: 7 / span 6; grid-row: 3; border-top: 0; padding-top: 0; }
+        body.force-desktop #schedule-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
         body.force-desktop #schedule-list > * { margin-top: 0 !important; }
+        body.force-desktop #schedule-list > div { align-items: flex-start; }
 
         /* Manual Force Smartphone (even on wide screens) */
         body.force-phone { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
@@ -998,7 +1013,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div id="vp-blocks-list" class="space-y-2 pb-6"></div>
+                        <div id="vp-blocks-list" class="space-y-2 pb-1"></div>
                     </div>
                 </div>
             </div>
@@ -1036,7 +1051,7 @@
                     </div>
 
                     <!-- Circular SVG Heatmap -->
-                    <div class="py-4 flex justify-center items-center">
+                    <div class="py-1.5 sm:py-4 flex justify-center items-center">
                         <div id="circular-heatmap-wrap" class="w-full max-w-[390px] aspect-square flex items-center justify-center"></div>
                     </div>
 
@@ -1224,28 +1239,24 @@
 
         <!-- VIEW 4: SCHEDULE (FULL AGENDA) -->
         <section id="view-schedule" class="hidden space-y-2.5">
-            <!-- Minimal Control & Action Strip -->
-            <div class="flex flex-col gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2 overflow-hidden">
-                <div class="flex items-center justify-between gap-1.5 min-w-0">
-                    <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-xl text-[11px] font-bold shrink-0">
-                        <button onclick="app.setScheduleMode('month')" id="sched-mode-month" class="px-2 py-1 rounded-lg whitespace-nowrap">Month</button>
-                        <button onclick="app.setScheduleMode('all')" id="sched-mode-all" class="px-2 py-1 rounded-lg whitespace-nowrap">Timeline</button>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="app.openTaskModal(null, 'event')" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 text-[11px] font-bold whitespace-nowrap active:scale-95 transition-all">+ Event</button>
-                        <button onclick="app.openTaskModal(null, 'task')" class="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap active:scale-95 transition-all">+ Target</button>
-                    </div>
+            <!-- Compact Responsive Control & Action Strip -->
+            <div class="sched-toolbar flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2 overflow-hidden">
+                <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-xl text-[11px] font-bold shrink-0 order-1">
+                    <button onclick="app.setScheduleMode('month')" id="sched-mode-month" class="px-2.5 py-1 rounded-lg whitespace-nowrap">Month</button>
+                    <button onclick="app.setScheduleMode('all')" id="sched-mode-all" class="px-2.5 py-1 rounded-lg whitespace-nowrap">Timeline</button>
                 </div>
-                <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80 min-w-0">
-                    <div id="sched-month-nav" class="flex items-center gap-1 min-w-0 flex-1">
-                        <button onclick="app.shiftScheduleMonth(-1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
-                        <span id="sched-month-label" class="text-[11px] font-mono font-bold flex-1 sm:flex-none sm:min-w-[110px] text-center truncate px-1">--</span>
-                        <button onclick="app.shiftScheduleMonth(1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
-                        <button onclick="app.resetScheduleMonth()" class="px-2 h-7 shrink-0 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase">Today</button>
-                    </div>
-                    <button onclick="app.openRecycleBin()" title="Recycle Bin" class="ml-auto px-2 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-rose-500 border border-slate-200 dark:border-zinc-700 text-[11px] font-bold active:scale-95 transition-all flex items-center gap-1 shrink-0">
+                <div id="sched-month-nav" class="flex items-center gap-1 min-w-0 w-full sm:w-auto sm:flex-initial order-3 sm:order-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-zinc-800/80">
+                    <button onclick="app.shiftScheduleMonth(-1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
+                    <span id="sched-month-label" class="text-[11px] font-mono font-bold flex-1 sm:flex-none sm:min-w-[120px] text-center truncate px-1">--</span>
+                    <button onclick="app.shiftScheduleMonth(1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
+                    <button onclick="app.resetScheduleMonth()" class="px-2 h-7 shrink-0 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase">Today</button>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 order-2 sm:order-3">
+                    <button onclick="app.openRecycleBin()" title="Recycle Bin" class="px-2 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-rose-500 border border-slate-200 dark:border-zinc-700 text-[11px] font-bold flex items-center gap-1 shrink-0">
                         <i class="fas fa-trash-restore text-[10px]"></i><span id="sched-trash-count" class="font-mono text-[10px]">0</span>
                     </button>
+                    <button onclick="app.openTaskModal(null, 'event')" class="px-2.5 h-7 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 text-[11px] font-bold whitespace-nowrap">+ Event</button>
+                    <button onclick="app.openTaskModal(null, 'task')" class="px-2.5 h-7 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap">+ Target</button>
                 </div>
             </div>
 
@@ -1743,6 +1754,8 @@
             markers: [],
             visions: {},
             goals: [],
+            goalsUpdatedAt: 0,
+            pendingGoalDeletes: [],
             editingGoalId: null,
             currentTab: 'stats',
             statsSubTab: 'vision', // 'vision' | 'detailed'
@@ -1933,6 +1946,8 @@
                     app.markers = JSON.parse(localStorage.getItem('strict_markers')) || [];
                     app.visions = JSON.parse(localStorage.getItem('strict_visions')) || {};
                     app.goals = JSON.parse(localStorage.getItem('strict_goals')) || [];
+                    app.goalsUpdatedAt = parseInt(localStorage.getItem('strict_goals_ts'), 10) || 0;
+                    app.pendingGoalDeletes = JSON.parse(localStorage.getItem('strict_pending_goal_deletes')) || [];
                     app.trash = JSON.parse(localStorage.getItem('strict_trash')) || [];
                     app.pendingDeletes = JSON.parse(localStorage.getItem('strict_pending_deletes')) || [];
                     app.pendingRestores = JSON.parse(localStorage.getItem('strict_pending_restores')) || [];
@@ -1940,7 +1955,7 @@
                     app.markersUpdatedAt = parseInt(localStorage.getItem('strict_markers_ts'), 10) || 0;
                 } catch (e) {
                     app.tasks = []; app.trash = []; app.logs = {}; app.markers = []; app.visions = {}; app.goals = [];
-                    app.pendingDeletes = []; app.pendingRestores = []; app.pendingPurges = [];
+                    app.pendingDeletes = []; app.pendingRestores = []; app.pendingPurges = []; app.pendingGoalDeletes = [];
                 }
 
                 app.normalizeTasks();
@@ -2036,6 +2051,8 @@
                     localStorage.setItem('strict_markers', JSON.stringify(app.markers));
                     localStorage.setItem('strict_visions', JSON.stringify(app.visions));
                     localStorage.setItem('strict_goals', JSON.stringify(app.goals));
+                    localStorage.setItem('strict_goals_ts', String(app.goalsUpdatedAt));
+                    localStorage.setItem('strict_pending_goal_deletes', JSON.stringify(app.pendingGoalDeletes));
                     localStorage.setItem('strict_trash', JSON.stringify(app.trash));
                     localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
                     localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
@@ -4585,20 +4602,26 @@
                 const animCls = app.skipVRAnim ? '' : 'vr-stagger';
                 app.skipVRAnim = false;
                 const sideDesktopParts = `${prioHtml ? `<div class="vr-prio-desktop">${prioHtml}</div>` : ''}${tasksHtml}${realityStripHtml}`;
-                const emptySpanCls = (!hasHabits || sideDesktopParts) ? 'vr-empty' : 'vr-empty-full';
                 const emptyCardHtml = !hasPlan ? `
-                    <div class="${emptySpanCls} ${animCls}">
+                    <div class="vr-empty ${animCls}">
                         <div class="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800/90 bg-white/50 dark:bg-zinc-900/40 px-4 py-7 text-center">
                             <p class="text-xs font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-500">No Plan</p>
                         </div>
                     </div>` : '';
 
-                container.innerHTML = `
+                const leftColInner = `
                     <div class="vr-hero space-y-3 ${animCls}">${heroHtml}${prioHtml ? `<div class="vr-prio-mobile">${prioHtml}</div>` : ''}</div>
+                    ${sideDesktopParts ? `<div class="vr-side space-y-3 sm:space-y-4 ${animCls}">${sideDesktopParts}</div>` : ''}
+                `;
+                const rightColInner = `
                     ${yearlyHabitHtml ? `<div class="vr-habit ${animCls}">${yearlyHabitHtml}</div>` : ''}
                     ${emptyCardHtml}
                     ${intervalsHtml ? `<div class="vr-intervals ${animCls}">${intervalsHtml}</div>` : ''}
-                    ${sideDesktopParts ? `<div class="vr-side space-y-4 ${animCls}">${sideDesktopParts}</div>` : ''}
+                `;
+
+                container.innerHTML = `
+                    <div class="vr-col-left">${leftColInner}</div>
+                    <div class="vr-col-right">${rightColInner}</div>
                 `;
 
                 requestAnimationFrame(() => {
@@ -5247,6 +5270,8 @@
                         markersUpdatedAt: app.markersUpdatedAt,
                         visions: app.visions,
                         goals: app.goals,
+                        goalsUpdatedAt: app.goalsUpdatedAt,
+                        pendingGoalDeletes: app.pendingGoalDeletes,
                         pendingDeletes: app.pendingDeletes,
                         pendingRestores: app.pendingRestores,
                         pendingPurges: app.pendingPurges
@@ -5265,10 +5290,35 @@
                         app.tasks = data.tasks || [];
                         app.normalizeTasks();
                         app.trash = data.trash || [];
-                        app.logs = data.logs || {};
-                        app.markers = data.markers || [];
-                        app.markersUpdatedAt = data.markersUpdatedAt || app.markersUpdatedAt;
-                        if (Array.isArray(data.goals)) app.goals = data.goals;
+
+                        // Timestamp-safe Logs merge (prevents newer local edits from being clobbered)
+                        const serverLogs = data.logs || {};
+                        const mergedLogs = { ...serverLogs };
+                        Object.keys(app.logs || {}).forEach(d => {
+                            const loc = app.logs[d];
+                            const srv = serverLogs[d];
+                            if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
+                                mergedLogs[d] = loc;
+                            }
+                        });
+                        app.logs = mergedLogs;
+
+                        // Timestamp-safe Markers merge
+                        const srvMarkersTs = parseInt(data.markersUpdatedAt, 10) || 0;
+                        if (Array.isArray(data.markers) && srvMarkersTs >= (app.markersUpdatedAt || 0)) {
+                            app.markers = data.markers;
+                            app.markersUpdatedAt = srvMarkersTs;
+                        }
+
+                        if (Array.isArray(data.goals)) {
+                            app.goals = data.goals;
+                            app.goalsUpdatedAt = parseInt(data.goalsUpdatedAt, 10) || app.goalsUpdatedAt;
+                            app.pendingGoalDeletes = [];
+                        }
+                        const gModal = document.getElementById('goals-modal');
+                        if (gModal && gModal.classList.contains('open') && !app.editingGoalId) {
+                            app.renderGoalsModalList();
+                        }
                         const serverVisions = data.visions || {};
                         const mergedVisions = { ...serverVisions };
                         (app.dirtyVisionDates || []).forEach(d => {
@@ -5513,7 +5563,9 @@
                 const active = app.getActiveGoalsSorted();
                 if (active.length <= 1) return;
                 const next = active[1];
-                app.goals.forEach(g => { g.pinned = (g.id === next.id); });
+                const nowMs = Date.now();
+                app.goals.forEach(g => { g.pinned = (g.id === next.id); g.updatedAt = nowMs; });
+                app.goalsUpdatedAt = nowMs;
                 app.save();
                 app.animateEl(document.getElementById('lt-goal-banner'), 'anim-sub-pop');
             },
@@ -5625,26 +5677,28 @@
                 const pinned = document.getElementById('g-pinned').checked;
                 if (!title || !deadline) return;
 
-                if (pinned) app.goals.forEach(g => { g.pinned = false; });
+                const nowMs = Date.now();
+                if (pinned) app.goals.forEach(g => { g.pinned = false; g.updatedAt = nowMs; });
 
                 if (id) {
                     const idx = app.goals.findIndex(g => g.id === id);
                     if (idx > -1) {
-                        app.goals[idx] = { ...app.goals[idx], title, deadline, why, pinned, updatedAt: Date.now() };
+                        app.goals[idx] = { ...app.goals[idx], title, deadline, why, pinned, updatedAt: nowMs };
                     }
                 } else {
                     app.goals.push({
-                        id: 'g_' + Date.now(),
+                        id: 'g_' + nowMs,
                         title,
                         deadline,
                         why,
                         progress: 0,
                         pinned: pinned || app.goals.filter(g => !g.completed).length === 0,
                         completed: false,
-                        updatedAt: Date.now()
+                        updatedAt: nowMs
                     });
                 }
 
+                app.goalsUpdatedAt = nowMs;
                 app.cancelEditGoal();
                 app.save();
                 app.renderGoalsModalList();
@@ -5683,16 +5737,20 @@
             setGoalProgress: (id, val) => {
                 const g = app.goals.find(x => x.id === id);
                 if (!g) return;
+                const nowMs = Date.now();
                 g.progress = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
                 if (g.progress === 100 && !g.completed) g.completed = true;
                 else if (g.progress < 100 && g.completed) g.completed = false;
-                g.updatedAt = Date.now();
+                g.updatedAt = nowMs;
+                app.goalsUpdatedAt = nowMs;
                 app.save();
                 app.renderGoalsModalList();
             },
 
             pinGoal: (id) => {
-                app.goals.forEach(g => { g.pinned = (g.id === id); });
+                const nowMs = Date.now();
+                app.goals.forEach(g => { g.pinned = (g.id === id); g.updatedAt = nowMs; });
+                app.goalsUpdatedAt = nowMs;
                 app.save();
                 app.renderGoalsModalList();
             },
@@ -5700,9 +5758,11 @@
             toggleGoalDone: (id) => {
                 const g = app.goals.find(x => x.id === id);
                 if (!g) return;
+                const nowMs = Date.now();
                 g.completed = !g.completed;
                 if (g.completed) { g.progress = 100; g.pinned = false; }
-                g.updatedAt = Date.now();
+                g.updatedAt = nowMs;
+                app.goalsUpdatedAt = nowMs;
                 app.save();
                 app.renderGoalsModalList();
             },
@@ -5711,6 +5771,8 @@
                 const g = app.goals.find(x => x.id === id);
                 if (!g || !confirm(`Delete goal "${g.title}"?`)) return;
                 app.goals = app.goals.filter(x => x.id !== id);
+                if (!app.pendingGoalDeletes.includes(id)) app.pendingGoalDeletes.push(id);
+                app.goalsUpdatedAt = Date.now();
                 if (app.editingGoalId === id) app.cancelEditGoal();
                 app.save();
                 app.renderGoalsModalList();
@@ -5817,7 +5879,10 @@
                             app.dirtyVisionDates = Object.keys(parsed.visions);
                             localStorage.setItem('strict_dirty_visions', JSON.stringify(app.dirtyVisionDates));
                         }
-                        if (Array.isArray(parsed.goals)) app.goals = parsed.goals;
+                        if (Array.isArray(parsed.goals)) {
+                            app.goals = parsed.goals.map(g => ({ ...g, updatedAt: nowMs }));
+                            app.goalsUpdatedAt = nowMs;
+                        }
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
                         if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
                         if (Array.isArray(parsed.pendingRestores)) app.pendingRestores = parsed.pendingRestores;
