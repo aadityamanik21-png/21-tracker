@@ -5076,11 +5076,6 @@
                 const isUrgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
                 const isSoon = daysLeft !== null && daysLeft > 14 && daysLeft <= 45;
 
-                const countText = daysLeft === null ? '--'
-                    : isOverdue ? `${Math.abs(daysLeft)}D OVERDUE`
-                    : daysLeft === 0 ? 'TODAY'
-                    : `${daysLeft}D LEFT`;
-
                 const stripCls = isOverdue || isUrgent
                     ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent dark:from-rose-950/60 dark:via-zinc-950 dark:to-zinc-950 border-b border-rose-500/30'
                     : isSoon
@@ -5088,11 +5083,6 @@
                         : 'bg-gradient-to-r from-amber-500/10 via-blue-500/5 to-transparent dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 border-b border-amber-500/25 dark:border-amber-500/20';
 
                 const beaconCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
-                const pillCls = isOverdue || isUrgent
-                    ? 'bg-rose-500 text-white'
-                    : isSoon
-                        ? 'bg-amber-500 text-zinc-950'
-                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35';
                 const barFillCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
 
                 banner.className = `relative cursor-pointer select-none ${stripCls}`;
@@ -5108,8 +5098,7 @@
                             ${g.why ? `<span class="hidden md:inline text-[11px] text-slate-500 dark:text-zinc-400 truncate italic">— ${escapeHTML(g.why)}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="hidden sm:inline text-[10px] font-mono font-bold text-slate-500 dark:text-zinc-400">${prog}%</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-black tracking-wider ${pillCls}">${countText}</span>
+                            <span class="text-[10px] font-mono font-bold text-slate-500 dark:text-zinc-400">${prog}%</span>
                             ${active.length > 1 ? `<button type="button" onclick="event.stopPropagation(); app.cyclePinnedGoal();" title="Switch Pinned Goal (${active.length} active)" class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-zinc-800 text-[9px] font-mono font-bold text-slate-600 dark:text-zinc-300 hover:bg-slate-300 dark:hover:bg-zinc-700">+${active.length - 1} <i class="fas fa-chevron-right text-[8px] ml-0.5"></i></button>` : ''}
                         </div>
                     </div>
