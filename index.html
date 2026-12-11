@@ -64,6 +64,15 @@
             cursor: pointer;
         }
         body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+        header {
+            padding-top: env(safe-area-inset-top);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        .bottom-nav {
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
         .scroller { overflow-x: auto; scrollbar-width: none; }
         .scroller::-webkit-scrollbar { display: none; }
         :root {
@@ -71,12 +80,15 @@
             --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* Fluid Native-Like Sheet & Modal Transitions (Open + Close) */
+        /* Independent Floating Glassmorphic Popups (Centered + Safe-Area Aware) */
         .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56);
-            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            position: fixed; inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
             z-index: 100; display: flex;
-            align-items: flex-end; justify-content: center;
+            align-items: center; justify-content: center;
+            padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
             opacity: 0; visibility: hidden; pointer-events: none;
             transition: opacity 0.24s var(--ease-fluid), visibility 0.24s var(--ease-fluid);
         }
@@ -84,26 +96,45 @@
             opacity: 1; visibility: visible; pointer-events: auto;
         }
         .modal-box {
-            width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
-            border-radius: 24px 24px 0 0;
-            transform: translate3d(0, 46px, 0);
+            width: 100%; max-width: 540px;
+            max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+            overflow-y: auto;
+            border-radius: 24px;
+            padding: 18px !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.1) !important;
+            box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 8px 24px -6px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            transform: translate3d(0, 14px, 0) scale(0.94);
             opacity: 0;
-            transition: transform 0.34s var(--ease-fluid), opacity 0.22s ease;
+            transition: transform 0.32s var(--ease-fluid), opacity 0.22s ease;
             will-change: transform, opacity;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+        }
+        html.dark .modal-box {
+            background: linear-gradient(180deg, rgba(28, 28, 34, 0.94) 0%, rgba(14, 14, 18, 0.97) 100%) !important;
+            border-color: rgba(255, 255, 255, 0.11) !important;
+            box-shadow: 0 28px 68px -12px rgba(0, 0, 0, 0.88), 0 10px 28px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+        .modal-box input:focus,
+        .modal-box select:focus,
+        .modal-box textarea:focus {
+            border-color: rgba(59, 130, 246, 0.65) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
         }
         .modal-overlay.open .modal-box {
-            transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0) scale(1);
             opacity: 1;
         }
         .modal-box-lg { max-width: 780px; }
         @media (min-width: 768px) {
-            .modal-overlay { align-items: center; }
-            .modal-box {
-                border-radius: 20px;
-                transform: translate3d(0, 14px, 0) scale(0.95);
+            .modal-overlay {
+                padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
             }
-            .modal-overlay.open .modal-box {
-                transform: translate3d(0, 0, 0) scale(1);
+            .modal-box {
+                padding: 22px !important;
             }
         }
 
@@ -360,7 +391,7 @@
         /* Compact Smartphone Ergonomics (Fit More At A Glance) */
         @media (max-width: 1023px) {
             body:not(.force-desktop) { font-size: 13px; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
-            body:not(.force-desktop) main.content-wrap { padding-top: 10px; padding-left: 10px; padding-right: 10px; }
+            body:not(.force-desktop) main.content-wrap { padding-top: 10px; padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
             body:not(.force-desktop) section,
             body:not(.force-desktop) #stats-panel-vision,
             body:not(.force-desktop) #stats-panel-detailed,
@@ -381,7 +412,7 @@
             body:not(.force-desktop) .text-sm { font-size: 0.8rem !important; }
             body:not(.force-desktop) .h-56 { height: 11.5rem !important; }
             body:not(.force-desktop) #circular-heatmap-wrap { max-width: 245px !important; }
-            body:not(.force-desktop) .modal-box { padding: 12px !important; }
+            body:not(.force-desktop) .modal-box { padding: 16px !important; }
             body:not(.force-desktop) .bottom-nav .max-w-md > button { padding-top: 2px; padding-bottom: 2px; }
             body:not(.force-desktop) .bottom-nav i { font-size: 0.875rem !important; }
             body:not(.force-desktop) select,
@@ -403,7 +434,7 @@
         body.force-phone .text-sm { font-size: 0.8rem !important; }
         body.force-phone .h-56 { height: 11.5rem !important; }
         body.force-phone #circular-heatmap-wrap { max-width: 245px !important; }
-        body.force-phone .modal-box { padding: 12px !important; }
+        body.force-phone .modal-box { padding: 16px !important; }
         body.force-phone select, body.force-phone input[type="date"], body.force-phone input[type="time"] { min-height: 30px; }
 
         /* Phone-in-Phone Visual Frame (Phone Only — Transparent on Desktop) */
@@ -450,12 +481,16 @@
             body:not(.force-desktop).phone-framed header {
                 position: relative;
                 top: auto;
+                padding-top: 0;
+                padding-left: 0;
+                padding-right: 0;
                 flex-shrink: 0;
                 z-index: 20;
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
                 background-color: #ffffff !important;
             }
+
             html.dark body:not(.force-desktop).phone-framed header {
                 background-color: #09090b !important;
             }
@@ -526,7 +561,7 @@
             display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; overflow: hidden; isolation: isolate; transform: translateZ(0); position: relative; background-color: #f8fafc;
         }
         html.dark body.force-phone.phone-framed #phone-screen { background-color: #09090b; }
-        body.force-phone.phone-framed header { position: relative; top: auto; flex-shrink: 0; z-index: 20; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: #ffffff !important; }
+        body.force-phone.phone-framed header { position: relative; top: auto; padding-top: 0; padding-left: 0; padding-right: 0; flex-shrink: 0; z-index: 20; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: #ffffff !important; }
         html.dark body.force-phone.phone-framed header { background-color: #09090b !important; }
         body.force-phone.phone-framed .app-shell { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         body.force-phone.phone-framed .app-shell::-webkit-scrollbar { display: none; }
@@ -1505,6 +1540,22 @@
         </div>
     </div>
 
+    <!-- MODAL: IN-APP NOTICE POPUP (REPLACES BROWSER ALERT) -->
+    <div id="ui-notice-modal" class="modal-overlay" style="z-index: 120;" onclick="if(event.target===this) app.closeModal('ui-notice-modal')">
+        <div class="modal-box max-w-sm space-y-4">
+            <div class="flex items-start gap-3">
+                <div id="ui-notice-icon" class="w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0">
+                    <i class="fas fa-bell text-sm"></i>
+                </div>
+                <div class="min-w-0 flex-1 pt-0.5">
+                    <h3 id="ui-notice-title" class="font-black text-sm tracking-tight">Notice</h3>
+                    <p id="ui-notice-msg" class="text-xs text-slate-600 dark:text-zinc-300 mt-1 leading-relaxed whitespace-pre-wrap break-words"></p>
+                </div>
+            </div>
+            <button type="button" onclick="app.closeModal('ui-notice-modal')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider">Got it</button>
+        </div>
+    </div>
+
     <script>
         const escapeHTML = (str) => String(str || '').replace(/[&<>'"]/g, t => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[t]));
 
@@ -1800,6 +1851,21 @@
                         if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
                         app.syncGCal(true, true);
                     }
+                });
+                window.alert = (msg) => app.showNotice(msg);
+                window.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Escape') return;
+                    const notice = document.getElementById('ui-notice-modal');
+                    if (notice && notice.classList.contains('open')) {
+                        app.closeModal('ui-notice-modal');
+                        return;
+                    }
+                    const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
+                    const topModal = openModals[openModals.length - 1];
+                    if (topModal && topModal.id) app.closeModal(topModal.id);
+                });
+                window.addEventListener('resize', () => {
+                    if (typeof app.syncHeaderHeightVar === 'function') app.syncHeaderHeightVar();
                 });
             },
 
@@ -5251,6 +5317,35 @@
             closeModal: (id) => {
                 if (id === 'schedule-day-modal') app.activeScheduleDayISO = null;
                 document.getElementById(id).classList.remove('open');
+            },
+
+            showNotice: (message) => {
+                const text = String(message ?? '');
+                const lower = text.toLowerCase();
+                const isDanger = lower.includes('failed') || lower.includes('invalid') || lower.includes('conflict') || lower.includes('penalties');
+                const isSuccess = lower.includes('synced') || lower.includes('restored');
+
+                const iconWrap = document.getElementById('ui-notice-icon');
+                const titleEl = document.getElementById('ui-notice-title');
+                const msgEl = document.getElementById('ui-notice-msg');
+                if (!iconWrap || !titleEl || !msgEl) return;
+
+                if (isDanger) {
+                    iconWrap.className = 'w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 bg-rose-500/15 border-rose-500/30 text-rose-500';
+                    iconWrap.innerHTML = '<i class="fas fa-exclamation-triangle text-sm"></i>';
+                    titleEl.innerText = lower.includes('penalties') ? 'Penalties Triggered' : 'Action Needed';
+                } else if (isSuccess) {
+                    iconWrap.className = 'w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 bg-emerald-500/15 border-emerald-500/30 text-emerald-500';
+                    iconWrap.innerHTML = '<i class="fas fa-check text-sm"></i>';
+                    titleEl.innerText = 'Done';
+                } else {
+                    iconWrap.className = 'w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 bg-blue-500/15 border-blue-500/30 text-blue-500';
+                    iconWrap.innerHTML = '<i class="fas fa-info text-sm"></i>';
+                    titleEl.innerText = 'Notice';
+                }
+
+                msgEl.innerText = text;
+                document.getElementById('ui-notice-modal').classList.add('open');
             },
 
             toggleTheme: () => {
