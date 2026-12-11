@@ -35,9 +35,11 @@
     </script>
 
     <style>
-        html { background-color: #f8fafc; color-scheme: light; }
+        html { background-color: #f8fafc; color-scheme: light; overflow-x: clip; max-width: 100%; }
         html.dark { background-color: #09090b; color-scheme: dark; }
+        body { overflow-x: clip; max-width: 100%; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        header button, .bottom-nav button { touch-action: manipulation; }
         input[type="date"] {
             max-width: 100%;
             flex-shrink: 0;
@@ -157,11 +159,11 @@
         #vr-content > .vr-stagger:nth-child(4) { animation-delay: 105ms; }
 
         @keyframes glideRight {
-            from { opacity: 0; transform: translate3d(18px, 0, 0); }
+            from { opacity: 0; transform: translate3d(12px, 0, 0); }
             to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         @keyframes glideLeft {
-            from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+            from { opacity: 0; transform: translate3d(-12px, 0, 0); }
             to { opacity: 1; transform: translate3d(0, 0, 0); }
         }
         @keyframes fluidFadeUp {
@@ -237,7 +239,7 @@
         .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
         .side-rail { display: none; }
         .bottom-nav { display: block; }
-        .content-wrap { max-width: 36rem; width: 100%; margin: 0 auto; }
+        .content-wrap { max-width: 36rem; width: 100%; margin: 0 auto; overflow-x: hidden; overflow-x: clip; }
         .vr-prio-desktop { display: none; }
 
         @media (min-width: 1024px) {
@@ -612,7 +614,7 @@
                     <i class="fas fa-dumbbell text-[11px]"></i>
                     <span id="streak-exercise-count">0</span>
                 </button>
-                <button onclick="app.openGoalsModal()" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
+                <button onclick="app.openGoalsModal(true)" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
                     <i class="fas fa-bullseye text-xs"></i>
                     <span id="header-goals-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-950"></span>
                 </button>
@@ -1418,13 +1420,13 @@
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div>
                     <h3 class="font-black text-base flex items-center gap-2"><i class="fas fa-bullseye text-amber-500"></i>Long-Term Goals</h3>
-                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Pinned to top bar across every tab</p>
+                    <p id="goals-modal-sub" class="text-[10px] uppercase tracking-widest text-slate-400">Active milestones & progress</p>
                 </div>
                 <button onclick="app.closeModal('goals-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
             </div>
 
             <!-- Add / Edit Goal Form -->
-            <form onsubmit="app.saveGoal(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+            <form id="lt-goal-form" onsubmit="app.saveGoal(event)" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
                 <input type="hidden" id="g-id">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <div class="sm:col-span-7">
@@ -5086,7 +5088,7 @@
                 const barFillCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
 
                 banner.className = `relative cursor-pointer select-none ${stripCls}`;
-                banner.onclick = () => app.openGoalsModal();
+                banner.onclick = () => app.openGoalsModal(false);
                 banner.innerHTML = `
                     <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2.5 min-w-0">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -5118,8 +5120,13 @@
                 app.animateEl(document.getElementById('lt-goal-banner'), 'anim-sub-pop');
             },
 
-            openGoalsModal: () => {
+            openGoalsModal: (showEditor = false) => {
+                app.goalsEditorOpen = Boolean(showEditor);
                 app.cancelEditGoal();
+                const form = document.getElementById('lt-goal-form');
+                const sub = document.getElementById('goals-modal-sub');
+                if (form) form.classList.toggle('hidden', !app.goalsEditorOpen);
+                if (sub) sub.innerText = app.goalsEditorOpen ? 'Create or edit your north-star goals' : 'Tap the bullseye icon anytime to add or edit';
                 const dEl = document.getElementById('g-deadline');
                 if (dEl && !dEl.value) dEl.value = app.addDaysISO(app.getTodayISO(), 90);
                 app.renderGoalsModalList();
@@ -5140,6 +5147,7 @@
                     return;
                 }
 
+                const showEditControls = Boolean(app.goalsEditorOpen);
                 list.innerHTML = sorted.map(g => {
                     const daysLeft = app.getGoalDaysLeft(g.deadline);
                     const prog = Math.max(0, Math.min(100, parseInt(g.progress, 10) || 0));
@@ -5149,42 +5157,62 @@
                         : daysLeft === null ? '--'
                         : isOverdue ? `${Math.abs(daysLeft)}d overdue`
                         : daysLeft === 0 ? 'TODAY'
-                        : `${daysLeft} days left`;
+                        : `${daysLeft}d left`;
+
+                    const accentBar = g.completed
+                        ? 'from-emerald-400 via-emerald-500 to-teal-500'
+                        : isOverdue || isUrgent
+                            ? 'from-rose-500 via-red-500 to-orange-500'
+                            : g.pinned
+                                ? 'from-amber-400 via-amber-500 to-orange-500'
+                                : 'from-blue-500 via-indigo-500 to-violet-500';
 
                     const badgeCls = g.completed
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                         : isOverdue || isUrgent
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30';
 
-                    const cardBorder = g.completed
-                        ? 'border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/15'
+                    const cardSurface = g.completed
+                        ? 'border-emerald-300/70 dark:border-emerald-900/60 bg-gradient-to-br from-emerald-50/70 via-white to-white dark:from-emerald-950/30 dark:via-zinc-900/90 dark:to-zinc-950'
                         : g.pinned
-                            ? 'border-amber-400/80 dark:border-amber-600/70 bg-amber-50/40 dark:bg-amber-950/20'
-                            : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950';
+                            ? 'border-amber-400/70 dark:border-amber-600/50 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/30 dark:from-amber-950/30 dark:via-zinc-900/95 dark:to-zinc-950 shadow-sm'
+                            : 'border-slate-200 dark:border-zinc-800/90 bg-gradient-to-br from-white to-slate-50/90 dark:from-zinc-900/90 dark:to-zinc-950';
+
+                    const whyBorder = g.completed ? 'border-emerald-500/40' : isOverdue || isUrgent ? 'border-rose-500/40' : 'border-amber-500/45';
 
                     return `
-                    <div class="p-3.5 rounded-2xl border space-y-2.5 ${cardBorder}">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                    ${g.pinned && !g.completed ? '<span class="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950">Pinned</span>' : ''}
-                                    <span class="text-[10px] font-mono font-black uppercase px-1.5 py-0.5 rounded ${badgeCls}">${countText}</span>
-                                    <span class="text-[10px] font-mono text-slate-400">${escapeHTML(g.deadline || '')}</span>
+                    <div class="relative overflow-hidden rounded-2xl border ${cardSurface} transition-all">
+                        <div class="h-1 w-full bg-gradient-to-r ${accentBar}"></div>
+                        <div class="p-3.5 space-y-3">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="min-w-0 flex-1 space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        ${g.pinned && !g.completed ? '<span class="inline-flex items-center gap-1 text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-amber-500 text-zinc-950"><i class="fas fa-thumbtack text-[8px]"></i>Primary</span>' : ''}
+                                        <span class="text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-md ${badgeCls}">${countText}</span>
+                                        ${g.deadline ? `<span class="text-[10px] font-mono text-slate-400 dark:text-zinc-500"><i class="far fa-calendar mr-1 opacity-75"></i>${escapeHTML(g.deadline)}</span>` : ''}
+                                    </div>
+                                    <div class="text-[15px] font-black tracking-tight leading-snug break-words ${g.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-white'}">${escapeHTML(g.title)}</div>
+                                    ${g.why ? `<div class="pl-2.5 border-l-2 ${whyBorder} text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400 break-words">${escapeHTML(g.why)}</div>` : ''}
                                 </div>
-                                <div class="text-sm font-black leading-snug break-words ${g.completed ? 'line-through opacity-70' : ''}">${escapeHTML(g.title)}</div>
-                                ${g.why ? `<div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 italic break-words">${escapeHTML(g.why)}</div>` : ''}
+                                <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100/90 dark:bg-zinc-950/90 border border-slate-200/80 dark:border-zinc-800 shrink-0">
+                                    ${!g.completed ? `<button type="button" onclick="app.pinGoal('${g.id}')" title="${g.pinned ? 'Pinned Primary' : 'Pin to Top Bar'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.pinned ? 'bg-amber-500 text-zinc-950 shadow-sm' : 'text-slate-400 hover:text-amber-500'}"><i class="fas fa-thumbtack text-[10px]"></i></button>` : ''}
+                                    <button type="button" onclick="app.toggleGoalDone('${g.id}')" title="${g.completed ? 'Reopen Goal' : 'Mark Achieved'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.completed ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check text-[10px]"></i></button>
+                                    ${showEditControls ? `
+                                    <button type="button" onclick="app.editGoal('${g.id}')" title="Edit" class="w-7 h-7 rounded-lg text-slate-400 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                    <button type="button" onclick="app.deleteGoal('${g.id}')" title="Delete" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>` : ''}
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${!g.completed ? `<button type="button" onclick="app.pinGoal('${g.id}')" title="${g.pinned ? 'Pinned Primary' : 'Pin to Top Bar'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.pinned ? 'bg-amber-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-amber-500'}"><i class="fas fa-thumbtack text-[10px]"></i></button>` : ''}
-                                <button type="button" onclick="app.toggleGoalDone('${g.id}')" title="${g.completed ? 'Reopen Goal' : 'Mark Achieved'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.completed ? 'bg-emerald-500 text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check text-[10px]"></i></button>
-                                <button type="button" onclick="app.editGoal('${g.id}')" title="Edit" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
-                                <button type="button" onclick="app.deleteGoal('${g.id}')" title="Delete" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-rose-500 flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>
+                            <div class="pt-2 border-t border-slate-200/60 dark:border-zinc-800/80 space-y-1.5">
+                                <div class="flex items-center justify-between text-[10px] font-mono">
+                                    <span class="uppercase tracking-widest text-slate-400 dark:text-zinc-500 font-bold">Progress</span>
+                                    <span id="gpct_${g.id}" class="font-black text-slate-800 dark:text-zinc-100">${prog}%</span>
+                                </div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-zinc-800 overflow-hidden">
+                                    <div id="gbar_${g.id}" class="h-full rounded-full bg-gradient-to-r ${accentBar} transition-all duration-200" style="width:${prog}%"></div>
+                                </div>
+                                <input type="range" min="0" max="100" step="5" value="${prog}" oninput="document.getElementById('gpct_${g.id}').innerText = this.value + '%'; document.getElementById('gbar_${g.id}').style.width = this.value + '%';" onchange="app.setGoalProgress('${g.id}', this.value)" class="w-full accent-amber-500 h-1.5 cursor-pointer">
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <input type="range" min="0" max="100" step="5" value="${prog}" oninput="document.getElementById('gpct_${g.id}').innerText = this.value + '%'" onchange="app.setGoalProgress('${g.id}', this.value)" class="flex-1 accent-amber-500 h-1.5 cursor-pointer">
-                            <span id="gpct_${g.id}" class="text-[11px] font-mono font-black w-9 text-right shrink-0">${prog}%</span>
                         </div>
                     </div>`;
                 }).join('');
