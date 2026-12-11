@@ -5570,13 +5570,30 @@
                 app.animateEl(document.getElementById('lt-goal-banner'), 'anim-sub-pop');
             },
 
+            openGoalProgId: null,
+
+            stepGoalProgress: (id, delta) => {
+                const g = (app.goals || []).find(x => x.id === id);
+                if (!g) return;
+                const next = Math.max(0, Math.min(100, (parseInt(g.progress, 10) || 0) + delta));
+                app.setGoalProgress(id, next);
+            },
+
+            toggleGoalQuickProg: (id) => {
+                app.openGoalProgId = app.openGoalProgId === id ? null : id;
+                app.renderGoalsModalList();
+            },
+
             openGoalsModal: (showEditor = false) => {
                 app.goalsEditorOpen = Boolean(showEditor);
+                app.openGoalProgId = null;
                 app.cancelEditGoal();
                 const form = document.getElementById('lt-goal-form');
                 const sub = document.getElementById('goals-modal-sub');
+                const listEl = document.getElementById('lt-goals-list');
                 if (form) form.classList.toggle('hidden', !app.goalsEditorOpen);
-                if (sub) sub.innerText = app.goalsEditorOpen ? 'Create or edit your north-star goals' : 'Tap the bullseye icon anytime to add or edit';
+                if (sub) sub.innerText = app.goalsEditorOpen ? 'Create or edit your long-term goals' : 'Tap % to jump · Tap bullseye to edit';
+                if (listEl) listEl.className = app.goalsEditorOpen ? 'space-y-2.5 max-h-[42vh] overflow-y-auto pr-0.5' : 'space-y-2.5 max-h-[64vh] overflow-y-auto pr-0.5';
                 const dEl = document.getElementById('g-deadline');
                 if (dEl && !dEl.value) dEl.value = app.addDaysISO(app.getTodayISO(), 90);
                 app.renderGoalsModalList();
@@ -5586,86 +5603,121 @@
             renderGoalsModalList: () => {
                 const list = document.getElementById('lt-goals-list');
                 if (!list) return;
-                const sorted = (app.goals || []).slice().sort((a, b) =>
-                    (a.completed ? 1 : 0) - (b.completed ? 1 : 0) ||
-                    (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
-                    String(a.deadline || '9999').localeCompare(String(b.deadline || '9999'))
-                );
-
-                if (sorted.length === 0) {
-                    list.innerHTML = `<div class="text-center py-6 text-xs font-mono text-slate-400">No long-term goals set yet.</div>`;
+                const all = (app.goals || []).slice();
+                if (all.length === 0) {
+                    list.innerHTML = `<div class="text-center py-8 text-xs font-mono text-slate-400">No long-term goals set yet.</div>`;
                     return;
                 }
 
+                const byOrder = (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(a.deadline || '9999').localeCompare(String(b.deadline || '9999'));
+                const activeGoals = all.filter(g => !g.completed).sort(byOrder);
+                const doneGoals = all.filter(g => g.completed).sort(byOrder);
                 const showEditControls = Boolean(app.goalsEditorOpen);
-                list.innerHTML = sorted.map(g => {
+                const curYear = new Date().getFullYear();
+
+                const fmtShortDate = (iso) => {
+                    if (!iso) return '';
+                    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+                    if (!y || !m || !d) return iso;
+                    const dt = new Date(y, m - 1, d);
+                    return dt.toLocaleDateString('en-US', y === curYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: '2-digit' });
+                };
+
+                const renderCard = (g) => {
                     const daysLeft = app.getGoalDaysLeft(g.deadline);
                     const prog = Math.max(0, Math.min(100, parseInt(g.progress, 10) || 0));
                     const isOverdue = !g.completed && daysLeft !== null && daysLeft < 0;
                     const isUrgent = !g.completed && daysLeft !== null && daysLeft >= 0 && daysLeft <= 14;
-                    const countText = g.completed ? 'ACHIEVED'
+                    const isQuickOpen = app.openGoalProgId === g.id;
+
+                    const leftRail = g.completed
+                        ? 'border-l-emerald-500'
+                        : isOverdue || isUrgent
+                            ? 'border-l-rose-500'
+                            : g.pinned
+                                ? 'border-l-amber-500'
+                                : 'border-l-slate-300 dark:border-l-zinc-700';
+
+                    const barFill = g.completed
+                        ? 'bg-emerald-500'
+                        : isOverdue || isUrgent
+                            ? 'bg-rose-500'
+                            : g.pinned
+                                ? 'bg-amber-500'
+                                : 'bg-blue-500';
+
+                    const timeNum = g.completed
+                        ? 'DONE'
                         : daysLeft === null ? '--'
-                        : isOverdue ? `${Math.abs(daysLeft)}d overdue`
+                        : isOverdue ? `${Math.abs(daysLeft)}d late`
                         : daysLeft === 0 ? 'TODAY'
                         : `${daysLeft}d left`;
 
-                    const accentBar = g.completed
-                        ? 'from-emerald-400 via-emerald-500 to-teal-500'
+                    const timeCls = g.completed
+                        ? 'text-emerald-600 dark:text-emerald-400'
                         : isOverdue || isUrgent
-                            ? 'from-rose-500 via-red-500 to-orange-500'
+                            ? 'text-rose-600 dark:text-rose-400'
                             : g.pinned
-                                ? 'from-amber-400 via-amber-500 to-orange-500'
-                                : 'from-blue-500 via-indigo-500 to-violet-500';
-
-                    const badgeCls = g.completed
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                        : isOverdue || isUrgent
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30';
-
-                    const cardSurface = g.completed
-                        ? 'border-emerald-300/70 dark:border-emerald-900/60 bg-gradient-to-br from-emerald-50/70 via-white to-white dark:from-emerald-950/30 dark:via-zinc-900/90 dark:to-zinc-950'
-                        : g.pinned
-                            ? 'border-amber-400/70 dark:border-amber-600/50 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/30 dark:from-amber-950/30 dark:via-zinc-900/95 dark:to-zinc-950 shadow-sm'
-                            : 'border-slate-200 dark:border-zinc-800/90 bg-gradient-to-br from-white to-slate-50/90 dark:from-zinc-900/90 dark:to-zinc-950';
-
-                    const whyBorder = g.completed ? 'border-emerald-500/40' : isOverdue || isUrgent ? 'border-rose-500/40' : 'border-amber-500/45';
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-slate-700 dark:text-zinc-200';
 
                     return `
-                    <div class="relative overflow-hidden rounded-2xl border ${cardSurface} transition-all">
-                        <div class="h-1 w-full bg-gradient-to-r ${accentBar}"></div>
-                        <div class="p-3.5 space-y-3">
-                            <div class="flex items-start justify-between gap-2.5">
-                                <div class="min-w-0 flex-1 space-y-1.5">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        ${g.pinned && !g.completed ? '<span class="inline-flex items-center gap-1 text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-md bg-amber-500 text-zinc-950"><i class="fas fa-thumbtack text-[8px]"></i>Primary</span>' : ''}
-                                        <span class="text-[9.5px] font-mono font-black uppercase px-2 py-0.5 rounded-md ${badgeCls}">${countText}</span>
-                                        ${g.deadline ? `<span class="text-[10px] font-mono text-slate-400 dark:text-zinc-500"><i class="far fa-calendar mr-1 opacity-75"></i>${escapeHTML(g.deadline)}</span>` : ''}
-                                    </div>
-                                    <div class="text-[15px] font-black tracking-tight leading-snug break-words ${g.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-white'}">${escapeHTML(g.title)}</div>
-                                    ${g.why ? `<div class="pl-2.5 border-l-2 ${whyBorder} text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400 break-words">${escapeHTML(g.why)}</div>` : ''}
+                    <div class="rounded-2xl border border-slate-200/90 dark:border-zinc-800 border-l-[3px] ${leftRail} ${g.completed ? 'bg-slate-50/70 dark:bg-zinc-950/60 opacity-80' : 'bg-white dark:bg-zinc-900/90'} p-3.5 space-y-3 transition-colors">
+                        <!-- Top: Goal + Countdown (Instant Scan) -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    ${g.pinned && !g.completed ? '<i class="fas fa-thumbtack text-[10px] text-amber-500 shrink-0" title="Pinned Primary"></i>' : ''}
+                                    <h4 class="text-sm font-extrabold tracking-tight leading-snug break-words ${g.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-zinc-100'}">${escapeHTML(g.title)}</h4>
                                 </div>
-                                <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100/90 dark:bg-zinc-950/90 border border-slate-200/80 dark:border-zinc-800 shrink-0">
-                                    ${!g.completed ? `<button type="button" onclick="app.pinGoal('${g.id}')" title="${g.pinned ? 'Pinned Primary' : 'Pin to Top Bar'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.pinned ? 'bg-amber-500 text-zinc-950 shadow-sm' : 'text-slate-400 hover:text-amber-500'}"><i class="fas fa-thumbtack text-[10px]"></i></button>` : ''}
-                                    <button type="button" onclick="app.toggleGoalDone('${g.id}')" title="${g.completed ? 'Reopen Goal' : 'Mark Achieved'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.completed ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check text-[10px]"></i></button>
-                                    ${showEditControls ? `
-                                    <button type="button" onclick="app.editGoal('${g.id}')" title="Edit" class="w-7 h-7 rounded-lg text-slate-400 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
-                                    <button type="button" onclick="app.deleteGoal('${g.id}')" title="Delete" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>` : ''}
-                                </div>
+                                ${g.why ? `<p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed break-words">${escapeHTML(g.why)}</p>` : ''}
                             </div>
-                            <div class="pt-2 border-t border-slate-200/60 dark:border-zinc-800/80 space-y-1.5">
-                                <div class="flex items-center justify-between text-[10px] font-mono">
-                                    <span class="uppercase tracking-widest text-slate-400 dark:text-zinc-500 font-bold">Progress</span>
-                                    <span id="gpct_${g.id}" class="font-black text-slate-800 dark:text-zinc-100">${prog}%</span>
-                                </div>
-                                <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-zinc-800 overflow-hidden">
-                                    <div id="gbar_${g.id}" class="h-full rounded-full bg-gradient-to-r ${accentBar} transition-all duration-200" style="width:${prog}%"></div>
-                                </div>
-                                <input type="range" min="0" max="100" step="5" value="${prog}" oninput="document.getElementById('gpct_${g.id}').innerText = this.value + '%'; document.getElementById('gbar_${g.id}').style.width = this.value + '%';" onchange="app.setGoalProgress('${g.id}', this.value)" class="w-full accent-amber-500 h-1.5 cursor-pointer">
+                            <div class="text-right shrink-0 pl-2">
+                                <div class="text-xs font-mono font-black leading-none ${timeCls}">${timeNum}</div>
+                                ${g.deadline ? `<div class="text-[10px] font-mono text-slate-400 dark:text-zinc-500 mt-1">${escapeHTML(fmtShortDate(g.deadline))}</div>` : ''}
                             </div>
                         </div>
+
+                        <!-- Bottom: Scroll-Safe Progress & Actions -->
+                        <div class="flex items-center gap-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                            <div class="flex-1 min-w-0 flex items-center gap-2">
+                                <div class="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-zinc-800 overflow-hidden">
+                                    <div class="h-full rounded-full ${barFill} transition-all duration-300" style="width:${prog}%"></div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="app.stepGoalProgress('${g.id}', -5)" title="Decrease 5%" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 flex items-center justify-center text-[10px] font-black">−</button>
+                                    <button type="button" onclick="app.toggleGoalQuickProg('${g.id}')" title="Quick-set progress" class="min-w-[38px] h-6 px-1.5 rounded-lg text-[10.5px] font-mono font-black text-center transition-colors ${isQuickOpen ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700'}">${prog}%</button>
+                                    <button type="button" onclick="app.stepGoalProgress('${g.id}', 5)" title="Increase 5%" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 flex items-center justify-center text-[10px] font-black">+</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-0.5 pl-2 border-l border-slate-100 dark:border-zinc-800 shrink-0">
+                                ${!g.completed ? `<button type="button" onclick="app.pinGoal('${g.id}')" title="${g.pinned ? 'Pinned Primary' : 'Pin to Top Bar'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.pinned ? 'text-amber-500 bg-amber-500/10' : 'text-slate-400 hover:text-amber-500'}"><i class="fas fa-thumbtack text-[10px]"></i></button>` : ''}
+                                <button type="button" onclick="app.toggleGoalDone('${g.id}')" title="${g.completed ? 'Reopen Goal' : 'Mark Achieved'}" class="w-7 h-7 rounded-lg flex items-center justify-center ${g.completed ? 'text-emerald-500 bg-emerald-500/10' : 'text-slate-400 hover:text-emerald-500'}"><i class="fas fa-check text-[10px]"></i></button>
+                                ${showEditControls ? `
+                                <button type="button" onclick="app.editGoal('${g.id}')" title="Edit" class="w-7 h-7 rounded-lg text-slate-400 hover:text-blue-500 flex items-center justify-center"><i class="fas fa-pen text-[10px]"></i></button>
+                                <button type="button" onclick="app.deleteGoal('${g.id}')" title="Delete" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 flex items-center justify-center"><i class="fas fa-trash text-[10px]"></i></button>` : ''}
+                            </div>
+                        </div>
+
+                        ${isQuickOpen ? `
+                        <div class="grid grid-cols-5 gap-1 pt-0.5">
+                            ${[0, 25, 50, 75, 100].map(v => `
+                                <button type="button" onclick="app.openGoalProgId=null; app.setGoalProgress('${g.id}', ${v});" class="py-1 rounded-lg text-[10px] font-mono font-bold transition-colors ${prog === v ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700'}">${v}%</button>
+                            `).join('')}
+                        </div>` : ''}
                     </div>`;
-                }).join('');
+                };
+
+                let html = activeGoals.map(renderCard).join('');
+                if (doneGoals.length > 0) {
+                    html += `
+                    <div class="flex items-center gap-2 pt-2">
+                        <span class="text-[9.5px] font-mono font-bold uppercase tracking-widest text-slate-400">Achieved (${doneGoals.length})</span>
+                        <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-800"></div>
+                    </div>` + doneGoals.map(renderCard).join('');
+                }
+                list.innerHTML = html;
             },
 
             saveGoal: (e) => {
