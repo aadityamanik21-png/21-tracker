@@ -613,24 +613,6 @@
             .tri-wing-btn span, .tri-node span { font-size: 7px; }
         }
 
-        /* Advanced Settings Preference Overrides */
-        body.no-nav-backdrop .tri-nav-dock::before { display: none !important; }
-        body.no-nav-glow .tri-shell-svg,
-        body.no-nav-glow .tri-seg,
-        body.no-nav-glow .tri-node.tri-active i,
-        body.no-nav-glow .tri-restore-pill { filter: none !important; box-shadow: none !important; }
-        body.no-nav-glow .tri-node.tri-active { text-shadow: none !important; }
-        body.no-nav-glow .tri-wing-btn.tri-active { box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.2) !important; }
-        body.no-nav-glow .tri-restore-dot { box-shadow: none !important; }
-        html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
-            animation-duration: 0.01ms !important;
-            transition-duration: 0.01ms !important;
-            scroll-behavior: auto !important;
-        }
-        body.compact-ui .p-5 { padding: 13px !important; }
-        body.compact-ui .p-4 { padding: 10px !important; }
-        body.compact-ui .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 8px !important; }
-
         /* Ergonomic Mode System */
         .app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
         .side-rail { display: none; }
@@ -1102,10 +1084,6 @@
             const splash = document.getElementById('app-splash');
             const numEl = document.getElementById('sp-num');
             if (!splash || !numEl) return;
-            try {
-                const _sp = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
-                if (_sp.showSplash === false) { splash.remove(); return; }
-            } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const startAt = performance.now();
@@ -1816,15 +1794,11 @@
                         </label>
                     </div>
 
-                    <!-- Focus History (Today · 7D · All Time) -->
+                    <!-- Today's Focus Audit -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 id="fc-hist-title" class="text-xs font-black uppercase tracking-widest text-slate-500">Focus History</h3>
-                            <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-800 text-[10px] font-bold">
-                                <button type="button" onclick="app.setFocusHistoryScope('today')" id="fc-hs-today" class="px-2 py-0.5 rounded-md transition-colors">Today</button>
-                                <button type="button" onclick="app.setFocusHistoryScope('7d')" id="fc-hs-7d" class="px-2 py-0.5 rounded-md transition-colors">7D</button>
-                                <button type="button" onclick="app.setFocusHistoryScope('all')" id="fc-hs-all" class="px-2 py-0.5 rounded-md transition-colors">All</button>
-                            </div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Today's Focus</h3>
+                            <span class="text-[10px] font-mono text-slate-400">Auto-synced</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center">
                             <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
@@ -1840,7 +1814,7 @@
                                 <div id="fc-stat-slips" class="text-sm font-black font-mono mt-0.5">0</div>
                             </div>
                         </div>
-                        <div id="fc-sessions-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                        <div id="fc-sessions-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
                     </div>
                 </div>
             </div>
@@ -2443,7 +2417,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ADVANCED SETTINGS (FULL APP CONTROL) -->
+    <!-- MODAL: ADVANCED SETTINGS -->
     <div id="advanced-settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('advanced-settings-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
@@ -2451,104 +2425,22 @@
                     <button type="button" onclick="app.closeModal('advanced-settings-modal'); app.openSettings();" title="Back to Settings" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-arrow-left text-[10px]"></i></button>
                     <div>
                         <h3 class="font-bold text-base leading-tight">Advanced Settings</h3>
-                        <p class="text-[10px] uppercase tracking-widest text-slate-400">Navigation · Display · Sync · Focus</p>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400">Layout & display overrides</p>
                     </div>
                 </div>
                 <button type="button" onclick="app.closeModal('advanced-settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <!-- 1. Navigation & Immersion -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="text-[10px] font-black uppercase tracking-widest text-blue-500 flex items-center gap-1.5"><i class="fas fa-compass"></i>Navigation & Immersion</div>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Auto-Hide Bottom Nav</span><span class="text-[10px] text-slate-400">Minimize dock on tap or scroll</span></div>
-                    <input type="checkbox" id="pref-navAutoHide" onchange="app.setPref('navAutoHide', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Nav Dark Backdrop</span><span class="text-[10px] text-slate-400">Dim bottom area behind expanded nav</span></div>
-                    <input type="checkbox" id="pref-navDarkBackdrop" onchange="app.setPref('navDarkBackdrop', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Nav Glow Effects</span><span class="text-[10px] text-slate-400">Luminous highlights on triangle & wings</span></div>
-                    <input type="checkbox" id="pref-navGlow" onchange="app.setPref('navGlow', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Always Show Productivity Wings</span><span class="text-[10px] text-slate-400">Keep Stats/Log/Schedule/Plan open when active</span></div>
-                    <input type="checkbox" id="pref-navAlwaysWings" onchange="app.setPref('navAlwaysWings', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
-                </label>
-            </div>
-
-            <!-- 2. Sync & Cross-Device Continuity -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="text-[10px] font-black uppercase tracking-widest text-emerald-500 flex items-center gap-1.5"><i class="fas fa-sync-alt"></i>Sync & Continuity</div>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Cross-Device State Handoff</span><span class="text-[10px] text-slate-400">Sync live Focus timer, active tab, dates & prefs</span></div>
-                    <input type="checkbox" id="pref-stateHandoff" onchange="app.setPref('stateHandoff', this.checked)" class="w-4 h-4 accent-emerald-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Resume Last Tab on Launch</span><span class="text-[10px] text-slate-400">Reopen exact tab you left off on</span></div>
-                    <input type="checkbox" id="pref-resumeLastTab" onchange="app.setPref('resumeLastTab', this.checked)" class="w-4 h-4 accent-emerald-600 shrink-0">
-                </label>
-                <div class="pt-1 space-y-1.5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span>Live Background Auto-Poll</span>
-                        <span id="pref-poll-label" class="text-[10px] font-mono uppercase text-slate-400">Off</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
-                        <button type="button" onclick="app.setPref('autoPollSec', 0)" id="pref-poll-0" class="py-1.5 rounded-lg transition-colors">Off</button>
-                        <button type="button" onclick="app.setPref('autoPollSec', 30)" id="pref-poll-30" class="py-1.5 rounded-lg transition-colors">30s</button>
-                        <button type="button" onclick="app.setPref('autoPollSec', 60)" id="pref-poll-60" class="py-1.5 rounded-lg transition-colors">60s</button>
-                    </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span><i class="fas fa-mobile-alt mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
+                    <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
                 </div>
-            </div>
-
-            <!-- 3. Focus & Behavior -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="text-[10px] font-black uppercase tracking-widest text-violet-500 flex items-center gap-1.5"><i class="fas fa-stopwatch"></i>Focus & Behavior</div>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Focus Completion Chime</span><span class="text-[10px] text-slate-400">Sound alerts on session end & slip warning</span></div>
-                    <input type="checkbox" id="pref-focusChime" onchange="app.setPref('focusChime', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Auto-Open Lock-In Fullscreen</span><span class="text-[10px] text-slate-400">Enter fullscreen when starting Strict Mode</span></div>
-                    <input type="checkbox" id="pref-focusAutoFullscreen" onchange="app.setPref('focusAutoFullscreen', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Confirm Cross-Tab Jumps</span><span class="text-[10px] text-slate-400">Ask before jumping to Journal / Plan</span></div>
-                    <input type="checkbox" id="pref-confirmTabJumps" onchange="app.setPref('confirmTabJumps', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
-                </label>
-            </div>
-
-            <!-- 4. Display, Motion & Layout -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="text-[10px] font-black uppercase tracking-widest text-amber-500 flex items-center gap-1.5"><i class="fas fa-sliders-h"></i>Display & Motion</div>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Show Pinned Goal Banner</span><span class="text-[10px] text-slate-400">North Star bar below top header</span></div>
-                    <input type="checkbox" id="pref-showGoalBanner" onchange="app.setPref('showGoalBanner', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Startup Splash Screen</span><span class="text-[10px] text-slate-400">Animated "21" lock-in dial on launch</span></div>
-                    <input type="checkbox" id="pref-showSplash" onchange="app.setPref('showSplash', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Reduced Motion (Fast Mode)</span><span class="text-[10px] text-slate-400">Instant tab switches without animations</span></div>
-                    <input type="checkbox" id="pref-reducedMotion" onchange="app.setPref('reducedMotion', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
-                </label>
-                <label class="flex items-center justify-between gap-3 cursor-pointer">
-                    <div><span class="text-xs font-bold block leading-tight">Compact Card Density</span><span class="text-[10px] text-slate-400">Tighter spacing to fit more at a glance</span></div>
-                    <input type="checkbox" id="pref-compactUI" onchange="app.setPref('compactUI', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
-                </label>
-
-                <div class="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span><i class="fas fa-mobile-alt mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
-                        <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
-                        <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
-                        <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
-                    </div>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                    <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
+                    <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
                 </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Auto adapts natively to any screen size. Phone locks the compact mobile layout.</p>
             </div>
 
             <div id="phone-frame-settings-card" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
@@ -2575,8 +2467,6 @@
                     </div>
                 </div>
             </div>
-
-            <button type="button" onclick="app.resetPrefs()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold uppercase tracking-wider">Reset Preferences to Default</button>
         </div>
     </div>
 
@@ -3094,12 +2984,6 @@
             goalsEditorOpen: false,
             finance: null,
             pendingFinanceDeletes: [],
-            pendingFocusDeletes: [],
-            prefs: null,
-            uiStateUpdatedAt: 0,
-            focusStateUpdatedAt: 0,
-            autoPollTimer: null,
-            _triImmersionBound: false,
             financeCursor: new Date(),
             financeTypeFilter: 'all',
             financeCatFilter: 'all',
@@ -3120,7 +3004,6 @@
                 app.skipVRAnim = true;
                 app.renderVisionVsReality();
                 app.animateEl(document.getElementById('habit-stack-stage'), 'anim-pop-soft');
-                if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
             lastVRAlignment: 0,
             skipVRAnim: false,
@@ -3340,9 +3223,6 @@
                     jPanel.addEventListener('change', markJDirty);
                 }
 
-                try { app.pendingFocusDeletes = JSON.parse(localStorage.getItem('strict_pending_focus_deletes')) || []; } catch (e) { app.pendingFocusDeletes = []; }
-                app.initPrefs();
-                app.restoreUIStateLocal();
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
                 window.alert = (msg) => app.showNotice(msg);
@@ -3352,8 +3232,7 @@
                 app.initFinance();
                 app.initCustomTimePickers();
                 app.initTriNavImmersion();
-                const startTab = (app.prefs && app.prefs.resumeLastTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(app.currentTab)) ? app.currentTab : 'stats';
-                app.switchTab(startTab, true);
+                app.switchTab('stats');
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
                 // Auto-sync on launch, reconnect, and flush immediately on exit/minimize
@@ -3385,20 +3264,17 @@
                         }
                     }
                     if (!app.isGCalConnected()) return;
-                    const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
-                    if (document.visibilityState === 'hidden' && hasDirty) {
+                    if (document.visibilityState === 'hidden' && (app.syncTimer || app.needsResync)) {
                         if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
-                        app.flushSyncOnExit();
+                        app.syncGCal(true, true);
                     } else if (document.visibilityState === 'visible') {
                         app.syncGCal(true, false);
                     }
                 });
                 window.addEventListener('pagehide', () => {
-                    if (!app.isGCalConnected()) return;
-                    const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
-                    if (hasDirty) {
+                    if (app.isGCalConnected() && (app.syncTimer || app.needsResync)) {
                         if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
-                        app.flushSyncOnExit();
+                        app.syncGCal(true, true);
                     }
                 });
                 window.addEventListener('keydown', (e) => {
@@ -3445,7 +3321,6 @@
                     localStorage.setItem('strict_pending_goal_deletes', JSON.stringify(app.pendingGoalDeletes));
                     if (app.finance) localStorage.setItem('strict_finance', JSON.stringify(app.finance));
                     localStorage.setItem('strict_pending_finance_deletes', JSON.stringify(app.pendingFinanceDeletes || []));
-                    localStorage.setItem('strict_pending_focus_deletes', JSON.stringify(app.pendingFocusDeletes || []));
                     localStorage.setItem('strict_trash', JSON.stringify(app.trash));
                     localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
                     localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
@@ -3507,7 +3382,7 @@
                 if (changed) app.save();
             },
 
-            switchTab: async (tab, silentState = false) => {
+            switchTab: async (tab) => {
                 if (app.currentTab === 'log' && app.logSubTab === 'journal' && tab !== 'log' && app.journalDirty) {
                     if (!(await app.askConfirm('You have unsaved changes in Journal. Leave without saving?', 'Leave'))) return;
                     app.journalDirty = false;
@@ -3543,12 +3418,10 @@
 
                 app._triLockUntil = Date.now() + 350;
                 const triNav = document.getElementById('tri-nav');
-                const keepWings = !app.prefs || app.prefs.navAlwaysWings !== false;
                 if (triNav) {
-                    triNav.classList.toggle('tri-open', isProd && keepWings);
+                    triNav.classList.toggle('tri-open', isProd);
                     triNav.dataset.triTab = isProd ? 'prod' : tab;
                 }
-                if (!silentState && typeof app.saveUIState === 'function') app.saveUIState(true);
                 const pillLbl = document.getElementById('tri-restore-label');
                 const tabNames = { stats: 'Stats', log: 'Log', schedule: 'Schedule', plan: 'Plan', finance: 'Finance', focus: 'Focus' };
                 if (pillLbl) pillLbl.innerText = tabNames[tab] || 'Menu';
@@ -3577,7 +3450,6 @@
             _triLockUntil: 0,
 
             minimizeTriNav: () => {
-                if (app.prefs && app.prefs.navAutoHide === false) return;
                 if (Date.now() < app._triLockUntil) return;
                 const nav = document.getElementById('tri-nav');
                 if (nav && !nav.classList.contains('tri-minimized')) {
@@ -3627,20 +3499,12 @@
 
             openProdTab: () => {
                 const prodTabs = ['stats', 'log', 'schedule', 'plan'];
-                const keepWings = !app.prefs || app.prefs.navAlwaysWings !== false;
                 if (!prodTabs.includes(app.currentTab)) {
                     app.switchTab(app.lastProdTab || 'stats');
-                    if (!keepWings) {
-                        const nav = document.getElementById('tri-nav');
-                        if (nav) nav.classList.add('tri-open');
-                    }
                 } else {
                     app._triLockUntil = Date.now() + 550;
                     const nav = document.getElementById('tri-nav');
-                    if (nav) {
-                        if (keepWings) nav.classList.add('tri-open');
-                        else nav.classList.toggle('tri-open');
-                    }
+                    if (nav) nav.classList.add('tri-open');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     const shell = document.querySelector('.app-shell');
                     if (shell) shell.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3654,7 +3518,7 @@
 
             openLogSubTab: async (subTab) => {
                 const label = subTab === 'journal' ? 'Log → Journal' : 'Log → History';
-                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to ${label}?`, 'Switch'))) return;
+                if (!(await app.askConfirm(`Switch to ${label}?`, 'Switch'))) return;
                 app.logSubTab = subTab;
                 app.switchTab('log');
             },
@@ -3691,7 +3555,7 @@
             jumpToLogDate: async (dateStr) => {
                 if (dateStr > app.getTodayISO()) return;
                 const label = dateStr === app.getTodayISO() ? 'Today' : dateStr;
-                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to Log → Journal for ${label}?`, 'Switch'))) return;
+                if (!(await app.askConfirm(`Switch to Log → Journal for ${label}?`, 'Switch'))) return;
                 app.closeModal('heatmap-modal');
                 app.closeModal('log-detail-modal');
                 app.currentLogDate = dateStr;
@@ -4805,11 +4669,10 @@
                 };
 
                 const prevLog = app.logs[dateStr] || {};
-                const nextTs = Math.max(Date.now(), (prevLog.updatedAt || 0) + 1000);
+                const prevLogTs = prevLog.updatedAt || 0;
                 app.logs[dateStr] = {
                     date: dateStr,
-                    updatedAt: nextTs,
-                    journalUpdatedAt: nextTs,
+                    updatedAt: Math.max(Date.now(), prevLogTs + 1000),
                     focusSessions: Array.isArray(prevLog.focusSessions) ? prevLog.focusSessions : [],
                     mistakes: JSON.parse(JSON.stringify(app.tempMistakes)),
                     dietMeals: JSON.parse(JSON.stringify(app.tempMeals)),
@@ -5283,7 +5146,8 @@
                 const taskDates = app.tasks.filter(t => t.itemType !== 'event' && t.deadline && t.deadline <= today).map(t => t.deadline);
                 const dates = Array.from(new Set([today, ...Object.keys(app.visions || {}), ...taskDates]))
                     .filter(Boolean)
-                    .sort((a, b) => b.localeCompare(a));
+                    .sort((a, b) => b.localeCompare(a))
+                    .slice(0, 30);
 
                 list.innerHTML = dates.map(d => {
                     const m = app.calcVRMetrics(d);
@@ -5346,7 +5210,7 @@
 
             openVisionPlannerFor: async (dateStr) => {
                 const label = dateStr === app.getTodayISO() ? 'Today' : dateStr;
-                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to Plan tab for ${label}?`, 'Switch'))) return;
+                if (!(await app.askConfirm(`Switch to Plan tab for ${label}?`, 'Switch'))) return;
                 app.visionPlanDate = dateStr;
                 app.planSubTab = 'vision';
                 app.switchTab('plan');
@@ -6870,7 +6734,26 @@
                 try {
                     app.processRecurring();
                     const reqVersion = app.syncVersion;
-                    const bodyStr = app.buildSyncPayload(silent, quickPush);
+                    const bodyStr = JSON.stringify({
+                        secret: app.syncKey,
+                        manual: !silent,
+                        quickPush: Boolean(quickPush),
+                        today: app.getTodayISO(),
+                        tasks: app.tasks,
+                        trash: app.trash,
+                        logs: app.logs,
+                        markers: app.markers,
+                        markersUpdatedAt: app.markersUpdatedAt,
+                        visions: app.visions,
+                        goals: app.goals,
+                        goalsUpdatedAt: app.goalsUpdatedAt,
+                        pendingGoalDeletes: app.pendingGoalDeletes,
+                        finance: app.finance,
+                        pendingFinanceDeletes: app.pendingFinanceDeletes,
+                        pendingDeletes: app.pendingDeletes,
+                        pendingRestores: app.pendingRestores,
+                        pendingPurges: app.pendingPurges
+                    });
 
                     const res = await fetch(app.syncUrl, {
                         method: 'POST',
@@ -6886,34 +6769,17 @@
                         app.normalizeTasks();
                         app.trash = data.trash || [];
 
-                        // Per-field & per-focus-session Logs merge (never clobbers same-day Journal or Focus history)
-                        const srvDelFocus = new Set([...(data.deletedFocusIds || []), ...(app.pendingFocusDeletes || [])]);
+                        // Timestamp-safe Logs merge (prevents newer local edits from being clobbered)
                         const serverLogs = data.logs || {};
                         const mergedLogs = { ...serverLogs };
                         Object.keys(app.logs || {}).forEach(d => {
                             const loc = app.logs[d];
                             const srv = serverLogs[d];
-                            if (!loc) return;
-                            if (!srv) { mergedLogs[d] = loc; return; }
-                            const locJ = loc.journalUpdatedAt || loc.updatedAt || 0;
-                            const srvJ = srv.journalUpdatedAt || srv.updatedAt || 0;
-                            const base = JSON.parse(JSON.stringify(locJ > srvJ ? loc : srv));
-                            const other = locJ > srvJ ? srv : loc;
-                            const seen = new Set();
-                            const sess = [];
-                            [...(base.focusSessions || []), ...(other.focusSessions || [])].forEach(s => {
-                                if (s && s.id && !srvDelFocus.has(s.id) && !seen.has(s.id)) {
-                                    seen.add(s.id);
-                                    sess.push(s);
-                                }
-                            });
-                            base.focusSessions = sess;
-                            base.updatedAt = Math.max(loc.updatedAt || 0, srv.updatedAt || 0);
-                            base.journalUpdatedAt = Math.max(locJ, srvJ);
-                            mergedLogs[d] = base;
+                            if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
+                                mergedLogs[d] = loc;
+                            }
                         });
                         app.logs = mergedLogs;
-                        app.pendingFocusDeletes = [];
 
                         // Timestamp-safe Markers merge
                         const srvMarkersTs = parseInt(data.markersUpdatedAt, 10) || 0;
@@ -6937,7 +6803,7 @@
                         }
                         const serverVisions = data.visions || {};
                         const mergedVisions = { ...serverVisions };
-                        Object.keys(app.visions || {}).forEach(d => {
+                        (app.dirtyVisionDates || []).forEach(d => {
                             const loc = app.visions[d];
                             const srv = serverVisions[d];
                             if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
@@ -6952,11 +6818,6 @@
                         app.pendingPurges = [];
                         localStorage.removeItem('strict_pending_sync');
                         app.lastSyncOk = true;
-
-                        if (!app.prefs || app.prefs.stateHandoff !== false) {
-                            if (data.focusState && typeof data.focusState === 'object') app.applyRemoteFocusState(data.focusState);
-                            if (data.uiState && typeof data.uiState === 'object') app.applyRemoteUIState(data.uiState);
-                        }
 
                         app.save(true);
                         app.updateGCalStatusUI(false);
@@ -7016,218 +6877,7 @@
                 }
             },
 
-            buildSyncPayload: (silent = true, quickPush = true) => {
-                const handoff = !app.prefs || app.prefs.stateHandoff !== false;
-                return JSON.stringify({
-                    secret: app.syncKey,
-                    manual: !silent,
-                    quickPush: Boolean(quickPush),
-                    today: app.getTodayISO(),
-                    tasks: app.tasks,
-                    trash: app.trash,
-                    logs: app.logs,
-                    pendingFocusDeletes: app.pendingFocusDeletes || [],
-                    markers: app.markers,
-                    markersUpdatedAt: app.markersUpdatedAt,
-                    visions: app.visions,
-                    goals: app.goals,
-                    goalsUpdatedAt: app.goalsUpdatedAt,
-                    pendingGoalDeletes: app.pendingGoalDeletes,
-                    finance: app.finance,
-                    pendingFinanceDeletes: app.pendingFinanceDeletes,
-                    focusState: handoff ? app.getFocusStateSnapshot() : null,
-                    uiState: handoff ? app.getUIStateSnapshot() : null,
-                    pendingDeletes: app.pendingDeletes,
-                    pendingRestores: app.pendingRestores,
-                    pendingPurges: app.pendingPurges
-                });
-            },
-
-            flushSyncOnExit: () => {
-                if (!app.isGCalConnected()) return;
-                const bodyStr = app.buildSyncPayload(true, true);
-                if (navigator.sendBeacon && bodyStr.length < 62000) {
-                    try {
-                        const ok = navigator.sendBeacon(app.syncUrl, new Blob([bodyStr], { type: 'text/plain;charset=utf-8' }));
-                        if (ok) return;
-                    } catch (e) {}
-                }
-                app.syncGCal(true, true);
-            },
-
-            defaultPrefs: () => ({
-                navAutoHide: true,
-                navDarkBackdrop: true,
-                navGlow: true,
-                navAlwaysWings: true,
-                stateHandoff: true,
-                resumeLastTab: true,
-                autoPollSec: 0,
-                focusChime: true,
-                focusAutoFullscreen: true,
-                confirmTabJumps: true,
-                showGoalBanner: true,
-                showSplash: true,
-                reducedMotion: false,
-                compactUI: false
-            }),
-
-            initPrefs: () => {
-                try {
-                    const saved = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
-                    app.prefs = { ...app.defaultPrefs(), ...(saved && typeof saved === 'object' ? saved : {}) };
-                } catch (e) {
-                    app.prefs = app.defaultPrefs();
-                }
-                app.applyPrefs();
-            },
-
-            applyPrefs: () => {
-                const p = app.prefs || app.defaultPrefs();
-                document.body.classList.toggle('no-nav-backdrop', p.navDarkBackdrop === false);
-                document.body.classList.toggle('no-nav-glow', p.navGlow === false);
-                document.body.classList.toggle('compact-ui', Boolean(p.compactUI));
-                document.documentElement.classList.toggle('reduce-motion', Boolean(p.reducedMotion));
-
-                const triNav = document.getElementById('tri-nav');
-                if (triNav) {
-                    if (p.navAutoHide === false) triNav.classList.remove('tri-minimized');
-                    const prodTabs = ['stats', 'log', 'schedule', 'plan'];
-                    if (prodTabs.includes(app.currentTab)) {
-                        triNav.classList.toggle('tri-open', p.navAlwaysWings !== false);
-                    }
-                }
-                app.renderGoalBanner();
-                app.setupAutoPoll();
-                app.renderPrefsUI();
-            },
-
-            renderPrefsUI: () => {
-                const p = app.prefs || app.defaultPrefs();
-                ['navAutoHide', 'navDarkBackdrop', 'navGlow', 'navAlwaysWings', 'stateHandoff', 'resumeLastTab', 'focusChime', 'focusAutoFullscreen', 'confirmTabJumps', 'showGoalBanner', 'showSplash', 'reducedMotion', 'compactUI'].forEach(k => {
-                    const el = document.getElementById('pref-' + k);
-                    if (el) el.checked = Boolean(p[k]);
-                });
-                const sec = parseInt(p.autoPollSec, 10) || 0;
-                const lbl = document.getElementById('pref-poll-label');
-                if (lbl) lbl.innerText = sec > 0 ? `${sec}s` : 'Off';
-                [0, 30, 60].forEach(v => {
-                    const b = document.getElementById('pref-poll-' + v);
-                    if (b) b.className = `py-1.5 rounded-lg transition-colors ${sec === v ? 'bg-white dark:bg-zinc-800 shadow-sm text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'}`;
-                });
-            },
-
-            setPref: (key, val) => {
-                if (!app.prefs) app.prefs = app.defaultPrefs();
-                app.prefs[key] = val;
-                try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
-                app.applyPrefs();
-                app.saveUIState(true);
-            },
-
-            resetPrefs: async () => {
-                if (!(await app.askConfirm('Reset all Advanced Settings to default values?', 'Reset'))) return;
-                app.prefs = app.defaultPrefs();
-                try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
-                app.applyPrefs();
-                app.saveUIState(true);
-            },
-
-            setupAutoPoll: () => {
-                if (app.autoPollTimer) { clearInterval(app.autoPollTimer); app.autoPollTimer = null; }
-                const sec = parseInt((app.prefs && app.prefs.autoPollSec), 10) || 0;
-                if (sec > 0) {
-                    app.autoPollTimer = setInterval(() => {
-                        if (document.visibilityState === 'visible' && navigator.onLine !== false && app.isGCalConnected() && !app.isSyncing) {
-                            app.syncGCal(true, true);
-                        }
-                    }, sec * 1000);
-                }
-            },
-
-            getUIStateSnapshot: () => ({
-                currentTab: app.currentTab,
-                lastProdTab: app.lastProdTab || 'stats',
-                statsSubTab: app.statsSubTab || 'vision',
-                logSubTab: app.logSubTab || 'history',
-                vrDate: app.vrDate || app.getTodayISO(),
-                currentLogDate: app.currentLogDate || app.getTodayISO(),
-                visionPlanDate: app.visionPlanDate || app.getTodayISO(),
-                vrHabitScope: app.vrHabitScope || 'year',
-                focusHistoryScope: app.focusHistoryScope || 'today',
-                theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-                prefs: app.prefs || app.defaultPrefs(),
-                updatedAt: app.uiStateUpdatedAt || 0
-            }),
-
-            saveUIState: (triggerSync = false) => {
-                app.uiStateUpdatedAt = Date.now();
-                const snap = app.getUIStateSnapshot();
-                try { localStorage.setItem('strict_ui_state', JSON.stringify(snap)); } catch (e) {}
-                if (triggerSync && app.isGCalConnected() && (!app.prefs || app.prefs.stateHandoff !== false)) {
-                    try { localStorage.setItem('strict_pending_sync', '1'); } catch (e) {}
-                    app.scheduleAutoSync();
-                }
-            },
-
-            restoreUIStateLocal: () => {
-                try {
-                    const s = JSON.parse(localStorage.getItem('strict_ui_state'));
-                    if (!s || typeof s !== 'object') return;
-                    app.uiStateUpdatedAt = parseInt(s.updatedAt, 10) || 0;
-                    if (['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(s.currentTab)) app.currentTab = s.currentTab;
-                    if (['stats', 'log', 'schedule', 'plan'].includes(s.lastProdTab)) app.lastProdTab = s.lastProdTab;
-                    if (['vision', 'detailed'].includes(s.statsSubTab)) app.statsSubTab = s.statsSubTab;
-                    if (['history', 'journal'].includes(s.logSubTab)) app.logSubTab = s.logSubTab;
-                    if (['today', '7d', 'all'].includes(s.focusHistoryScope)) app.focusHistoryScope = s.focusHistoryScope;
-                    if (s.vrDate) app.vrDate = s.vrDate;
-                    if (s.currentLogDate && s.currentLogDate <= app.getTodayISO()) app.currentLogDate = s.currentLogDate;
-                    if (s.visionPlanDate) app.visionPlanDate = s.visionPlanDate;
-                } catch (e) {}
-            },
-
-            applyRemoteUIState: (s) => {
-                const srvTs = parseInt(s.updatedAt, 10) || 0;
-                if (srvTs <= (app.uiStateUpdatedAt || 0)) return;
-                app.uiStateUpdatedAt = srvTs;
-
-                if (s.prefs && typeof s.prefs === 'object') {
-                    app.prefs = { ...app.defaultPrefs(), ...s.prefs };
-                    try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
-                    app.applyPrefs();
-                }
-                if (s.theme === 'dark' || s.theme === 'light') {
-                    const wantDark = s.theme === 'dark';
-                    document.documentElement.classList.toggle('dark', wantDark);
-                    localStorage.setItem('strict_theme', s.theme);
-                    const tc = document.querySelector('meta[name="theme-color"]');
-                    if (tc && !document.body.classList.contains('phone-framed')) tc.setAttribute('content', wantDark ? '#09090b' : '#f8fafc');
-                }
-                if (['week', 'month', 'year'].includes(s.vrHabitScope)) {
-                    app.vrHabitScope = s.vrHabitScope;
-                    try { localStorage.setItem('strict_vr_habit_scope', s.vrHabitScope); } catch (e) {}
-                }
-                if (['today', '7d', 'all'].includes(s.focusHistoryScope)) app.focusHistoryScope = s.focusHistoryScope;
-                if (['vision', 'detailed'].includes(s.statsSubTab)) app.statsSubTab = s.statsSubTab;
-                if (['history', 'journal'].includes(s.logSubTab) && !app.journalDirty) app.logSubTab = s.logSubTab;
-                if (['stats', 'log', 'schedule', 'plan'].includes(s.lastProdTab)) app.lastProdTab = s.lastProdTab;
-                if (s.vrDate) app.vrDate = s.vrDate;
-                if (s.currentLogDate && s.currentLogDate <= app.getTodayISO() && !app.journalDirty) app.currentLogDate = s.currentLogDate;
-                if (s.visionPlanDate) {
-                    app.visionPlanDate = s.visionPlanDate;
-                    localStorage.setItem('strict_vision_plan_date', s.visionPlanDate);
-                }
-                try { localStorage.setItem('strict_ui_state', JSON.stringify(app.getUIStateSnapshot())); } catch (e) {}
-
-                const isTyping = document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName);
-                const hasOpenModal = Boolean(document.querySelector('.modal-overlay.open'));
-                if (!isTyping && !hasOpenModal && !app.journalDirty && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(s.currentTab) && s.currentTab !== app.currentTab) {
-                    app.switchTab(s.currentTab, true);
-                }
-            },
-
             openAdvancedSettings: () => {
-                app.renderPrefsUI();
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
                 document.getElementById('advanced-settings-modal').classList.add('open');
@@ -7355,7 +7005,7 @@
                 if (dot) dot.classList.toggle('hidden', active.length === 0);
                 if (!banner) return;
 
-                if (active.length === 0 || (app.prefs && app.prefs.showGoalBanner === false)) {
+                if (active.length === 0) {
                     banner.className = 'hidden';
                     banner.innerHTML = '';
                     app.syncHeaderHeightVar();
@@ -7719,57 +7369,20 @@
                 audioGain: null
             },
 
-            getFocusStateSnapshot: () => {
+            saveFocusState: () => {
                 const f = app.focus;
-                const p = app.prime || {};
-                return {
-                    mode: f.mode, pomoPhase: 'focus', pomoRound: f.pomoRound,
-                    pomoFocusMin: f.pomoFocusMin, pomoShortMin: f.pomoShortMin, pomoLongMin: f.pomoLongMin,
-                    timerMin: f.timerMin, category: f.category, taskId: f.taskId,
-                    strictMode: f.strictMode, autoLog: f.autoLog, primePrompt: f.primePrompt, volume: f.volume,
-                    running: f.running, paused: f.paused, startedAt: f.startedAt,
-                    accumulatedMs: f.accumulatedMs, targetMs: f.targetMs, distractions: f.distractions,
-                    onBreak: f.onBreak, breakTargetMs: f.breakTargetMs, breakStartedAt: f.breakStartedAt, breakResumeAfter: f.breakResumeAfter,
-                    onPrime: f.onPrime, primePaused: f.primePaused, primeTargetMs: f.primeTargetMs, primeStartedAt: f.primeStartedAt, primeAccumulatedMs: f.primeAccumulatedMs,
-                    primeDurMin: p.durMin || 15,
-                    primeOnlineUrl: (p.source === 'youtube' || p.source === 'url') ? (p.onlineUrl || '') : '',
-                    sessionStartedAt: f.sessionStartedAt, curFocusBeginWall: f.curFocusBeginWall, curFocusStartAt: f.curFocusStartAt, curFocusAccMs: f.curFocusAccMs, segments: f.segments || [],
-                    updatedAt: app.focusStateUpdatedAt || 0
-                };
-            },
-
-            saveFocusState: (skipCloudSync = false) => {
-                if (!skipCloudSync) app.focusStateUpdatedAt = Date.now();
-                const snap = app.getFocusStateSnapshot();
-                try { localStorage.setItem('strict_focus_state', JSON.stringify(snap)); } catch (e) {}
-                if (!skipCloudSync && app.isGCalConnected() && (!app.prefs || app.prefs.stateHandoff !== false)) {
-                    try { localStorage.setItem('strict_pending_sync', '1'); } catch (e) {}
-                    app.scheduleAutoSync();
-                }
-            },
-
-            applyRemoteFocusState: (remote) => {
-                const srvTs = parseInt(remote.updatedAt, 10) || 0;
-                if (srvTs <= (app.focusStateUpdatedAt || 0)) return;
-                app.focusStateUpdatedAt = srvTs;
-                const f = app.focus;
-                if (f.tickTimer) { clearInterval(f.tickTimer); f.tickTimer = null; }
-                Object.assign(f, remote, { pomoPhase: 'focus', primeWaitingMedia: false, tickTimer: null, wakeLock: null, audioCtx: f.audioCtx, audioNodes: null, audioGain: null, leftAt: 0 });
-                if (remote.primeDurMin && app.prime) app.prime.durMin = remote.primeDurMin;
-                if (remote.primeOnlineUrl && app.prime && remote.primeOnlineUrl !== app.prime.onlineUrl) {
-                    const inp = document.getElementById('pm-yt-input');
-                    if (inp) inp.value = remote.primeOnlineUrl;
-                    app.loadPrimeOnlineLink(true);
-                }
-                f.targetMs = app.getFocusTargetMs();
-                app.saveFocusState(true);
-                if (f.running || f.onBreak || (f.onPrime && !f.primePaused)) {
-                    app.startFocusTicker();
-                    app.tickFocus();
-                } else {
-                    app.updateFocusClockUI();
-                }
-                if (app.currentTab === 'focus') app.renderFocus();
+                try {
+                    localStorage.setItem('strict_focus_state', JSON.stringify({
+                        mode: f.mode, pomoPhase: f.pomoPhase, pomoRound: f.pomoRound,
+                        pomoFocusMin: f.pomoFocusMin, pomoShortMin: f.pomoShortMin, pomoLongMin: f.pomoLongMin,
+                        timerMin: f.timerMin, category: f.category, taskId: f.taskId,
+                        strictMode: f.strictMode, autoLog: f.autoLog, primePrompt: f.primePrompt, sound: f.sound, volume: f.volume,
+                        running: f.running, paused: f.paused, startedAt: f.startedAt,
+                        accumulatedMs: f.accumulatedMs, targetMs: f.targetMs, distractions: f.distractions,
+                        onBreak: f.onBreak, breakTargetMs: f.breakTargetMs, breakStartedAt: f.breakStartedAt, breakResumeAfter: f.breakResumeAfter,
+                        sessionStartedAt: f.sessionStartedAt, curFocusBeginWall: f.curFocusBeginWall, curFocusStartAt: f.curFocusStartAt, curFocusAccMs: f.curFocusAccMs, segments: f.segments
+                    }));
+                } catch (e) {}
             },
 
             initFocus: () => {
@@ -7777,16 +7390,18 @@
                 try {
                     const saved = JSON.parse(localStorage.getItem('strict_focus_state'));
                     if (saved && typeof saved === 'object') {
-                        app.focusStateUpdatedAt = parseInt(saved.updatedAt, 10) || 0;
                         Object.assign(f, saved, { tickTimer: null, wakeLock: null, audioCtx: null, audioNodes: null, audioGain: null, leftAt: 0 });
-                        if (saved.primeDurMin && app.prime) app.prime.durMin = saved.primeDurMin;
                     }
                 } catch (e) {}
+                f.onPrime = false;
+                f.primePaused = false;
                 f.primeWaitingMedia = false;
+                f.primeStartedAt = 0;
+                f.primeAccumulatedMs = 0;
                 f.pomoPhase = 'focus';
                 if (typeof app.initPrimeAudio === 'function') app.initPrimeAudio();
                 f.targetMs = app.getFocusTargetMs();
-                if (f.running || f.onBreak || (f.onPrime && !f.primePaused)) {
+                if (f.running || f.onBreak) {
                     app.startFocusTicker();
                     app.tickFocus();
                 }
@@ -8124,7 +7739,6 @@
             },
 
             playFocusChime: (kind = 'done') => {
-                if (app.prefs && app.prefs.focusChime === false) return;
                 const ctx = app.ensureAudioCtx();
                 if (!ctx) return;
                 try {
@@ -8268,7 +7882,7 @@
                 app.saveFocusState();
                 app.renderFocus();
 
-                if (f.strictMode && !f.onBreak && (!app.prefs || app.prefs.focusAutoFullscreen !== false)) app.openStrictOverlay();
+                if (f.strictMode && !f.onBreak) app.openStrictOverlay();
             },
 
             resetFocus: async () => {
@@ -8464,12 +8078,12 @@
             },
 
 
-            deleteFocusSession: async (id, dateStr = null) => {
-                const targetDate = dateStr || app.getTodayISO();
-                const entry = app.logs[targetDate];
+            deleteFocusSession: async (id) => {
+                const today = app.getTodayISO();
+                const entry = app.logs[today];
                 if (!entry || !Array.isArray(entry.focusSessions)) return;
                 const sess = entry.focusSessions.find(s => s.id === id);
-                if (!sess || !(await app.askConfirm(`Remove "${sess.label}" (${sess.mins}m) from ${targetDate === app.getTodayISO() ? "today's" : targetDate} focus log?`, 'Remove'))) return;
+                if (!sess || !(await app.askConfirm(`Remove "${sess.label}" (${sess.mins}m) from today's focus log?`, 'Remove'))) return;
 
                 entry.focusSessions = entry.focusSessions.filter(s => s.id !== id);
                 if (sess.autoLogged && ['study', 'practice', 'revision'].includes(sess.category)) {
@@ -8478,8 +8092,6 @@
                     entry[sess.category] = next > 0 ? String(next) : '';
                 }
                 entry.updatedAt = Math.max(Date.now(), (entry.updatedAt || 0) + 1000);
-                if (!Array.isArray(app.pendingFocusDeletes)) app.pendingFocusDeletes = [];
-                if (!app.pendingFocusDeletes.includes(id)) app.pendingFocusDeletes.push(id);
                 app.save();
                 app.syncFocusToOpenViews();
                 app.renderFocusHistory();
@@ -8667,51 +8279,17 @@
                 if (f.running || isBreak || (isPrime && !f.primePaused)) document.title = `${timeStr} · ${statusTxt} — 21`;
             },
 
-            focusHistoryScope: 'today',
-
-            setFocusHistoryScope: (scope) => {
-                if (!['today', '7d', 'all'].includes(scope)) return;
-                app.focusHistoryScope = scope;
-                app.renderFocusHistory();
-                if (typeof app.saveUIState === 'function') app.saveUIState(true);
-            },
-
             renderFocusHistory: () => {
                 const today = app.getTodayISO();
-                const scope = ['today', '7d', 'all'].includes(app.focusHistoryScope) ? app.focusHistoryScope : 'today';
-                const min7d = app.addDaysISO(today, -6);
-
-                ['today', '7d', 'all'].forEach(s => {
-                    const b = document.getElementById('fc-hs-' + s);
-                    if (b) b.className = `px-2 py-0.5 rounded-md transition-colors ${scope === s ? 'bg-white dark:bg-zinc-800 shadow-sm text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'}`;
-                });
-                const titleEl = document.getElementById('fc-hist-title');
-                if (titleEl) titleEl.innerText = scope === 'today' ? "Today's Focus" : scope === '7d' ? 'Last 7 Days' : 'All Focus History';
-
-                const dates = Object.keys(app.logs || {})
-                    .filter(d => {
-                        const arr = app.logs[d] && app.logs[d].focusSessions;
-                        if (!Array.isArray(arr) || arr.length === 0) return false;
-                        if (scope === 'today') return d === today;
-                        if (scope === '7d') return d >= min7d && d <= today;
-                        return true;
-                    })
-                    .sort((a, b) => b.localeCompare(a));
-
-                let totalMins = 0, totalCount = 0, totalSlips = 0;
-                dates.forEach(d => {
-                    (app.logs[d].focusSessions || []).forEach(s => {
-                        totalMins += (parseInt(s.mins, 10) || 0);
-                        totalSlips += (parseInt(s.distractions, 10) || 0);
-                        totalCount++;
-                    });
-                });
+                const sessions = (app.logs[today] && Array.isArray(app.logs[today].focusSessions)) ? app.logs[today].focusSessions : [];
+                const totalMins = sessions.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0);
+                const totalSlips = sessions.reduce((a, s) => a + (parseInt(s.distractions, 10) || 0), 0);
 
                 const mEl = document.getElementById('fc-stat-mins');
                 const cEl = document.getElementById('fc-stat-count');
                 const sEl = document.getElementById('fc-stat-slips');
                 if (mEl) mEl.innerText = totalMins >= 60 ? `${Math.floor(totalMins / 60)}h ${totalMins % 60}m` : `${totalMins}m`;
-                if (cEl) cEl.innerText = totalCount;
+                if (cEl) cEl.innerText = sessions.length;
                 if (sEl) {
                     sEl.innerText = totalSlips;
                     sEl.className = `text-sm font-black font-mono mt-0.5 ${totalSlips > 0 ? 'text-rose-500' : 'text-emerald-500'}`;
@@ -8719,39 +8297,25 @@
 
                 const list = document.getElementById('fc-sessions-list');
                 if (!list) return;
-                if (totalCount === 0) {
-                    const emptyMsg = scope === 'today' ? 'No focus sessions completed today.' : scope === '7d' ? 'No focus sessions in the last 7 days.' : 'No focus sessions recorded yet.';
-                    list.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-4">${emptyMsg}</p>`;
+                if (sessions.length === 0) {
+                    list.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-4">No focus sessions completed today.</p>`;
                     return;
                 }
-
-                const fmtM = (m) => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
-                list.innerHTML = dates.map(d => {
-                    const daySess = app.logs[d].focusSessions || [];
-                    const dayMins = daySess.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0);
-                    const [yy, mm, dd] = d.split('-').map(Number);
-                    const dLbl = d === today ? 'Today' : (yy ? new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : d);
-                    const headerHtml = scope === 'today' ? '' : `
-                        <div class="flex items-center justify-between px-1 pt-1 text-[9.5px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                            <span class="${d === today ? 'text-emerald-500' : ''}">${dLbl} · ${d}</span>
-                            <span>${fmtM(dayMins)} (${daySess.length})</span>
-                        </div>`;
-                    const rowsHtml = daySess.map(s => `
-                        <div onclick="app.openFocusSessionModal('${d}', '${s.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${escapeHTML(s.label)}</div>
-                                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[9.5px] font-mono text-slate-400">
-                                    <span class="uppercase font-bold text-blue-500">${escapeHTML(s.category)}</span>
-                                    <span>· ${fmtM(parseInt(s.mins, 10) || 0)}</span>
-                                    ${s.breakCount > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">· ${s.breakCount} ${s.breakCount === 1 ? 'break' : 'breaks'}</span>` : ''}
-                                    ${s.endedAt ? `<span>· ${escapeHTML(s.endedAt)}</span>` : ''}
-                                    ${s.distractions > 0 ? `<span class="text-rose-500 font-bold">· ${s.distractions} slips</span>` : '<span class="text-emerald-500">· Clean</span>'}
-                                </div>
+                list.innerHTML = sessions.map(s => `
+                    <div onclick="app.openFocusSessionModal('${today}', '${s.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold truncate">${escapeHTML(s.label)}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[9.5px] font-mono text-slate-400">
+                                <span class="uppercase font-bold text-blue-500">${escapeHTML(s.category)}</span>
+                                <span>· ${s.mins >= 60 ? `${Math.floor(s.mins / 60)}h ${s.mins % 60}m` : `${s.mins}m`}</span>
+                                ${s.breakCount > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">· ${s.breakCount} ${s.breakCount === 1 ? 'break' : 'breaks'}</span>` : ''}
+                                ${s.endedAt ? `<span>· ${escapeHTML(s.endedAt)}</span>` : ''}
+                                ${s.distractions > 0 ? `<span class="text-rose-500 font-bold">· ${s.distractions} slips</span>` : '<span class="text-emerald-500">· Clean</span>'}
                             </div>
-                            <button type="button" onclick="event.stopPropagation(); app.deleteFocusSession('${s.id}', '${d}')" title="Remove Session" class="text-slate-400 hover:text-rose-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
-                        </div>`).join('');
-                    return `<div class="space-y-1.5">${headerHtml}${rowsHtml}</div>`;
-                }).join('');
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); app.deleteFocusSession('${s.id}')" title="Remove Session" class="text-slate-400 hover:text-rose-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
+                    </div>
+                `).join('');
             },
 
             openFocusSessionModal: (dateStr, sessionId) => {
@@ -9171,8 +8735,7 @@
                 ],
                 transactions: [],
                 debts: [],
-                updatedAt: 0,
-                settingsUpdatedAt: 0
+                updatedAt: 0
             }),
 
             normalizeFinanceData: (raw) => {
@@ -9185,8 +8748,7 @@
                     accounts: (Array.isArray(raw.accounts) && raw.accounts.length > 0) ? raw.accounts : def.accounts,
                     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
                     debts: Array.isArray(raw.debts) ? raw.debts : [],
-                    updatedAt: parseInt(raw.updatedAt, 10) || 0,
-                    settingsUpdatedAt: parseInt(raw.settingsUpdatedAt, 10) || parseInt(raw.updatedAt, 10) || 0
+                    updatedAt: parseInt(raw.updatedAt, 10) || 0
                 };
             },
 
@@ -9767,20 +9329,16 @@
             },
 
             setFinanceCurrency: (c) => {
-                const now = Date.now();
                 app.finance.currency = c;
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.updatedAt = Date.now();
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
             },
 
             saveFinanceBudget: () => {
-                const now = Date.now();
                 app.finance.monthlyBudget = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.updatedAt = Date.now();
                 app.save();
                 app.renderFinance();
                 alert(app.finance.monthlyBudget > 0 ? `Monthly budget set to ${app.fmtMoney(app.finance.monthlyBudget)}.` : 'Monthly budget disabled.');
@@ -9791,11 +9349,9 @@
                 const name = document.getElementById('fn-acc-name').value.trim();
                 const open = parseFloat(document.getElementById('fn-acc-open').value) || 0;
                 if (!name) return;
-                const now = Date.now();
                 const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f97316', '#06b6d4', '#ec4899'];
-                app.finance.accounts.push({ id: 'acc_' + now, name, openingBalance: open, color: colors[app.finance.accounts.length % colors.length] });
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.accounts.push({ id: 'acc_' + Date.now(), name, openingBalance: open, color: colors[app.finance.accounts.length % colors.length] });
+                app.finance.updatedAt = Date.now();
                 document.getElementById('fn-acc-name').value = '';
                 document.getElementById('fn-acc-open').value = '';
                 app.save();
@@ -9807,10 +9363,8 @@
                 if (app.finance.accounts.length <= 1) { alert('You must keep at least one wallet.'); return; }
                 const acc = app.finance.accounts.find(a => a.id === id);
                 if (!acc || !(await app.askConfirm(`Remove wallet "${acc.name}"?`, 'Remove'))) return;
-                const now = Date.now();
                 app.finance.accounts = app.finance.accounts.filter(a => a.id !== id);
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.updatedAt = Date.now();
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -9823,9 +9377,7 @@
                 if (amt > 0) app.finance.categoryBudgets[cat] = amt;
                 else delete app.finance.categoryBudgets[cat];
                 document.getElementById('fn-cb-amt').value = '';
-                const now = Date.now();
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.updatedAt = Date.now();
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -9833,9 +9385,7 @@
 
             removeCategoryBudget: (cat) => {
                 if (app.finance.categoryBudgets) delete app.finance.categoryBudgets[cat];
-                const now = Date.now();
-                app.finance.updatedAt = now;
-                app.finance.settingsUpdatedAt = now;
+                app.finance.updatedAt = Date.now();
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -10355,9 +9905,8 @@
                 } else {
                     app.setPrimeStatus('Silent Prime');
                 }
-                app.saveFocusState();
                 app.renderFocus();
-                if (f.strictMode && (!app.prefs || app.prefs.focusAutoFullscreen !== false)) app.openStrictOverlay();
+                if (f.strictMode) app.openStrictOverlay();
                 if (waitForMedia) app.playPrimeMedia();
             },
 
@@ -10369,7 +9918,6 @@
                 f.primePaused = true;
                 app.setPrimeStatus('Paused');
                 if (!fromMedia) app.pausePrimeMedia();
-                app.saveFocusState();
                 app.renderFocus();
             },
 
@@ -10382,7 +9930,6 @@
                 app.startFocusTicker();
                 app.requestFocusWakeLock();
                 if (!fromMedia && app.prime.source) app.playPrimeMedia();
-                app.saveFocusState();
                 app.renderFocus();
             },
 
@@ -10755,7 +10302,6 @@
                 }
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
                 if (app.currentTab === 'finance') app.renderFinance();
-                if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
             exportData: () => {
@@ -10767,7 +10313,6 @@
                     visions: app.visions,
                     goals: app.goals,
                     finance: app.finance,
-                    prefs: app.prefs,
                     trash: app.trash,
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
@@ -10791,10 +10336,7 @@
                         const nowMs = Date.now();
                         if (Array.isArray(parsed.tasks)) app.tasks = parsed.tasks.map(t => ({ ...t, dirty: true, updatedAt: nowMs }));
                         if (parsed.logs && typeof parsed.logs === 'object') {
-                            Object.keys(parsed.logs).forEach(d => {
-                                parsed.logs[d].updatedAt = nowMs;
-                                parsed.logs[d].journalUpdatedAt = nowMs;
-                            });
+                            Object.keys(parsed.logs).forEach(d => { parsed.logs[d].updatedAt = nowMs; });
                             app.logs = parsed.logs;
                         }
                         if (Array.isArray(parsed.markers)) {
@@ -10814,12 +10356,6 @@
                         if (parsed.finance && typeof parsed.finance === 'object') {
                             app.finance = app.normalizeFinanceData(parsed.finance);
                             app.finance.updatedAt = nowMs;
-                            app.finance.settingsUpdatedAt = nowMs;
-                        }
-                        if (parsed.prefs && typeof parsed.prefs === 'object') {
-                            app.prefs = { ...app.defaultPrefs(), ...parsed.prefs };
-                            try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
-                            app.applyPrefs();
                         }
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
                         if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
