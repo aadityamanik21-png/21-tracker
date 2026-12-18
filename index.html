@@ -1536,6 +1536,20 @@
                             <button type="button" onclick="app.setFocusSound('binaural')" id="fc-sound-binaural" class="py-2 rounded-xl border transition-colors">40Hz</button>
                         </div>
                     </div>
+
+                    <!-- Pre-Work Productivity Music Launcher -->
+                    <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0">
+                                <i class="fas fa-music text-xs"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-black uppercase tracking-wider truncate">Pre-Work Music Prime</div>
+                                <div id="fc-prime-cat-label" class="text-[10px] font-mono text-slate-400 truncate">Study Music · 10–30m warm-up</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="app.openPrimeModal(false)" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black uppercase tracking-wider shrink-0">Library</button>
+                    </div>
                 </div>
 
                 <!-- Right / Side: Session Config & Today's Focus Log -->
@@ -1575,6 +1589,13 @@
                                 <input type="checkbox" id="fc-autolog-toggle" onchange="app.setFocusConfig('autoLog', this.checked)" class="w-4 h-4 accent-emerald-600">
                             </label>
                         </div>
+                        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200/80 dark:border-violet-900/40 cursor-pointer">
+                            <div>
+                                <span class="text-[11px] font-bold block leading-tight text-violet-700 dark:text-violet-300">Pre-Work Music Prompt</span>
+                                <span class="text-[9.5px] text-slate-500 dark:text-zinc-400">Ask to prime 10–30m before starting work</span>
+                            </div>
+                            <input type="checkbox" id="fc-prime-toggle" onchange="app.setFocusConfig('primePrompt', this.checked)" class="w-4 h-4 accent-violet-600">
+                        </label>
                     </div>
 
                     <!-- Today's Focus Audit -->
@@ -1605,18 +1626,16 @@
 
         <!-- VIEW 6: FINANCE & MONEY TRACKER -->
         <section id="view-finance" class="hidden space-y-3 sm:space-y-4">
-            <!-- Compact Month Nav & Quick Actions Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
+            <!-- Single-Row Month Nav & Settings Bar -->
+            <div class="flex items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-2">
                 <div class="flex items-center gap-1 min-w-0">
-                    <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
-                    <span id="fn-month-label" class="text-[11px] font-mono font-black min-w-[104px] text-center truncate px-1">--</span>
-                    <button type="button" onclick="app.shiftFinanceMonth(1)" class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
-                    <button type="button" onclick="app.resetFinanceMonth()" class="px-2 h-7 shrink-0 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase">Now</button>
+                    <button type="button" onclick="app.shiftFinanceMonth(-1)" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-left"></i></button>
+                    <span id="fn-month-label" class="text-xs font-mono font-black min-w-[92px] text-center truncate px-1">--</span>
+                    <button type="button" onclick="app.shiftFinanceMonth(1)" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-[10px]"><i class="fas fa-chevron-right"></i></button>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                    <button type="button" onclick="app.openFinanceSetupModal()" title="Wallets, Budgets & Currency" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-sliders-h text-[10px]"></i></button>
-                    <button type="button" onclick="app.openFinanceTxModal(null, 'income')" class="px-2.5 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold whitespace-nowrap">+ Income</button>
-                    <button type="button" onclick="app.openFinanceTxModal(null, 'expense')" class="px-2.5 h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold whitespace-nowrap">+ Expense</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="app.resetFinanceMonth()" class="px-2.5 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/50 text-[10px] font-mono font-bold uppercase">Now</button>
+                    <button type="button" onclick="app.openFinanceSetupModal()" title="Wallets, Budgets & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-sliders-h text-xs"></i></button>
                 </div>
             </div>
 
@@ -1624,44 +1643,56 @@
                 <!-- Left Column: Balance Hero, Wallets & IOUs -->
                 <div class="fn-left space-y-3 sm:space-y-4">
                     <!-- Net Worth & Cashflow HUD -->
-                    <div class="rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 shadow-lg space-y-4">
-                        <div class="flex items-start justify-between gap-3">
+                    <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800/90 shadow-xl space-y-4">
+                        <div class="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full bg-blue-500/15 blur-3xl"></div>
+                        <div class="relative flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="text-[9.5px] font-mono font-bold uppercase tracking-[0.2em] text-slate-400">Total Balance</p>
-                                <h2 id="fn-total-balance" class="text-2xl sm:text-3xl font-black font-mono tracking-tight mt-1 tabular-nums">₹0</h2>
+                                <h2 id="fn-total-balance" class="text-3xl sm:text-4xl font-black font-mono tracking-tight mt-1 tabular-nums">₹0</h2>
                             </div>
                             <span id="fn-savings-pill" class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-black uppercase shrink-0">0% Saved</span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
-                            <div>
-                                <div class="text-[9px] font-mono uppercase text-slate-400">Income</div>
+                        <!-- Cashflow Summary Strip -->
+                        <div class="relative grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] py-2.5 px-1.5 text-center">
+                            <div class="min-w-0">
+                                <div class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-down text-[8px] text-emerald-400"></i>Income</div>
                                 <div id="fn-month-income" class="text-xs sm:text-sm font-black font-mono text-emerald-400 mt-0.5 truncate">₹0</div>
                             </div>
-                            <div class="border-x border-white/10">
-                                <div class="text-[9px] font-mono uppercase text-slate-400">Expense</div>
+                            <div class="border-x border-white/10 min-w-0 px-1">
+                                <div class="text-[8.5px] font-mono uppercase text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-arrow-up text-[8px] text-rose-400"></i>Expense</div>
                                 <div id="fn-month-expense" class="text-xs sm:text-sm font-black font-mono text-rose-400 mt-0.5 truncate">₹0</div>
                             </div>
-                            <div>
-                                <div class="text-[9px] font-mono uppercase text-slate-400">Net Flow</div>
+                            <div class="min-w-0">
+                                <div class="text-[8.5px] font-mono uppercase text-slate-400">Net Flow</div>
                                 <div id="fn-month-net" class="text-xs sm:text-sm font-black font-mono mt-0.5 truncate">₹0</div>
                             </div>
                         </div>
 
+                        <!-- Tactile Quick Actions Dock -->
+                        <div class="relative grid grid-cols-3 gap-2">
+                            <button type="button" onclick="app.openFinanceTxModal(null, 'expense')" class="py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black tracking-wide flex items-center justify-center gap-1.5 shadow-md shadow-rose-600/20">
+                                <i class="fas fa-minus text-[9px]"></i><span>Expense</span>
+                            </button>
+                            <button type="button" onclick="app.openFinanceTxModal(null, 'income')" class="py-2.5 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-black tracking-wide flex items-center justify-center gap-1.5">
+                                <i class="fas fa-plus text-[9px]"></i><span>Income</span>
+                            </button>
+                            <button type="button" onclick="app.openFinanceTxModal(null, 'transfer')" class="py-2.5 px-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-slate-200 border border-white/10 text-[11px] font-bold tracking-wide flex items-center justify-center gap-1.5">
+                                <i class="fas fa-exchange-alt text-[9px]"></i><span>Transfer</span>
+                            </button>
+                        </div>
+
                         <!-- Monthly Budget Tracker -->
-                        <div id="fn-budget-box" class="pt-3 border-t border-white/10 space-y-1.5"></div>
+                        <div id="fn-budget-box" class="relative pt-2.5 border-t border-white/10 space-y-1.5"></div>
                     </div>
 
                     <!-- Accounts / Wallets Card -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5"><i class="fas fa-landmark text-blue-500"></i>Wallets</h3>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="app.openFinanceTxModal(null, 'transfer')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-[10px] font-bold text-slate-600 dark:text-zinc-300"><i class="fas fa-exchange-alt mr-1"></i>Transfer</button>
-                                <button type="button" onclick="app.openFinanceSetupModal()" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase px-1.5 py-1">Manage</button>
-                            </div>
+                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5"><i class="fas fa-wallet text-blue-500"></i>Wallets</h3>
+                            <button type="button" onclick="app.openFinanceSetupModal()" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase px-1.5 py-0.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
                         </div>
-                        <div id="fn-accounts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                        <div id="fn-accounts-grid" class="grid grid-cols-2 gap-2"></div>
                     </div>
 
                     <!-- Lent & Borrowed (IOUs) Card -->
@@ -2116,41 +2147,10 @@
                 <span><i class="fas fa-mobile-alt mr-2"></i>Install App on Device</span>
                 <i class="fas fa-download"></i>
             </button>
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span><i class="fas fa-desktop mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
-                    <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
-                    <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
-                    <button type="button" onclick="app.setLayoutMode('desktop')" id="lmode-desktop" class="py-1.5 rounded-lg transition-colors">Desktop</button>
-                    <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
-                </div>
-            </div>
-            <div id="phone-frame-settings-card" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span><i class="fas fa-mobile-alt mr-2 text-indigo-500"></i>Phone Visual Frame</span>
-                    <span id="phone-frame-label" class="text-[10px] font-mono uppercase text-slate-400">Normal</span>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
-                    <button type="button" onclick="app.setPhoneFrame('iphone')" id="pframe-iphone" class="py-1.5 rounded-lg transition-colors">iPhone</button>
-                    <button type="button" onclick="app.setPhoneFrame('samsung')" id="pframe-samsung" class="py-1.5 rounded-lg transition-colors">Samsung</button>
-                    <button type="button" onclick="app.setPhoneFrame('normal')" id="pframe-normal" class="py-1.5 rounded-lg transition-colors">Normal</button>
-                </div>
-                <div id="phone-frame-bg-wrap" class="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
-                    <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <span>Outer Background</span>
-                        <span id="phone-frame-bg-hex" class="font-mono">#050507</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div id="phone-frame-bg-swatches" class="flex flex-wrap items-center gap-2"></div>
-                        <label title="Custom Background Color" class="w-7 h-7 rounded-full border-2 border-dashed border-slate-400 dark:border-zinc-600 flex items-center justify-center cursor-pointer overflow-hidden relative">
-                            <i class="fas fa-eye-dropper text-[10px] text-slate-500 dark:text-zinc-400 pointer-events-none"></i>
-                            <input type="color" id="phone-frame-bg-picker" oninput="app.setPhoneFrameBg(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
-                        </label>
-                    </div>
-                </div>
-            </div>
+            <button type="button" onclick="app.closeModal('settings-modal'); app.openAdvancedSettings();" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
+                <span><i class="fas fa-cogs mr-2 text-indigo-500"></i>Advanced Settings</span>
+                <i class="fas fa-chevron-right text-slate-400"></i>
+            </button>
             <button onclick="app.toggleTheme()" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-bold">
                 <span><i class="fas fa-adjust mr-2 text-blue-500"></i>Toggle Dark / Light Mode</span>
                 <i class="fas fa-chevron-right text-slate-400"></i>
@@ -2172,6 +2172,59 @@
                 <span><i class="fas fa-trash mr-2"></i>Factory Reset All Data</span>
                 <i class="fas fa-exclamation-triangle"></i>
             </button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADVANCED SETTINGS -->
+    <div id="advanced-settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('advanced-settings-modal')">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="app.closeModal('advanced-settings-modal'); app.openSettings();" title="Back to Settings" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-arrow-left text-[10px]"></i></button>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Advanced Settings</h3>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400">Layout & display overrides</p>
+                    </div>
+                </div>
+                <button type="button" onclick="app.closeModal('advanced-settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span><i class="fas fa-mobile-alt mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
+                    <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                    <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
+                    <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed">Auto adapts natively to any screen size. Phone locks the compact mobile layout.</p>
+            </div>
+
+            <div id="phone-frame-settings-card" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span><i class="fas fa-border-style mr-2 text-indigo-500"></i>Phone Visual Frame</span>
+                    <span id="phone-frame-label" class="text-[10px] font-mono uppercase text-slate-400">Normal</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                    <button type="button" onclick="app.setPhoneFrame('iphone')" id="pframe-iphone" class="py-1.5 rounded-lg transition-colors">iPhone</button>
+                    <button type="button" onclick="app.setPhoneFrame('samsung')" id="pframe-samsung" class="py-1.5 rounded-lg transition-colors">Samsung</button>
+                    <button type="button" onclick="app.setPhoneFrame('normal')" id="pframe-normal" class="py-1.5 rounded-lg transition-colors">Normal</button>
+                </div>
+                <div id="phone-frame-bg-wrap" class="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span>Outer Background</span>
+                        <span id="phone-frame-bg-hex" class="font-mono">#050507</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="phone-frame-bg-swatches" class="flex flex-wrap items-center gap-2"></div>
+                        <label title="Custom Background Color" class="w-7 h-7 rounded-full border-2 border-dashed border-slate-400 dark:border-zinc-600 flex items-center justify-center cursor-pointer overflow-hidden relative">
+                            <i class="fas fa-eye-dropper text-[10px] text-slate-500 dark:text-zinc-400 pointer-events-none"></i>
+                            <input type="color" id="phone-frame-bg-picker" oninput="app.setPhoneFrameBg(this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2438,6 +2491,152 @@
                 <input type="text" id="fn-debt-note" enterkeyhint="done" placeholder="Reason / Note (Optional)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                 <button type="submit" class="w-full py-2.5 bg-blue-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl">Save IOU</button>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TRANSACTION DETAILED LOG (VIEW ONLY · EDIT/DELETE ACTIONS) -->
+    <div id="finance-tx-detail-modal" class="modal-overlay" style="z-index: 112;" onclick="if(event.target===this) app.closeModal('finance-tx-detail-modal')">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="ftd-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"></span>
+                    <div class="min-w-0">
+                        <span id="ftd-type-pill" class="inline-block text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md">Expense</span>
+                        <h3 id="ftd-title" class="font-black text-base tracking-tight truncate mt-0.5">--</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="app.closeModal('finance-tx-detail-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
+            </div>
+            <div id="ftd-body" class="space-y-3"></div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="ftd-del-btn" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">Delete</button>
+                <button type="button" id="ftd-edit-btn" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"><i class="fas fa-pen text-[10px]"></i><span>Edit</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTLE IOU (ASK PAYMENT FORM: CASH · UPI · OTHER) -->
+    <div id="finance-settle-modal" class="modal-overlay" style="z-index: 112;" onclick="if(event.target===this) app.closeModal('finance-settle-modal')">
+        <div class="modal-box max-w-sm bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div>
+                    <h3 class="font-bold text-base">Settle IOU</h3>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Select how payment was made</p>
+                </div>
+                <button type="button" onclick="app.closeModal('finance-settle-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
+            </div>
+
+            <div id="fn-settle-summary" class="p-3 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1"></div>
+
+            <form onsubmit="app.confirmSettleDebt(event)" class="space-y-3">
+                <input type="hidden" id="fn-settle-id">
+                <input type="hidden" id="fn-settle-method" value="cash">
+
+                <div class="space-y-1.5">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400">Payment Form</label>
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+                        <button type="button" id="fn-sm-cash" onclick="app.setSettleMethod('cash')" class="py-2 rounded-lg transition-colors flex items-center justify-center gap-1"><i class="fas fa-money-bill-wave text-[10px]"></i><span>Cash</span></button>
+                        <button type="button" id="fn-sm-upi" onclick="app.setSettleMethod('upi')" class="py-2 rounded-lg transition-colors flex items-center justify-center gap-1"><i class="fas fa-mobile-alt text-[10px]"></i><span>UPI</span></button>
+                        <button type="button" id="fn-sm-other" onclick="app.setSettleMethod('other')" class="py-2 rounded-lg transition-colors flex items-center justify-center gap-1"><i class="fas fa-pen text-[9px]"></i><span>Other</span></button>
+                    </div>
+                </div>
+
+                <div id="fn-settle-other-wrap" class="hidden">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Specify Payment Form</label>
+                    <input type="text" id="fn-settle-other-input" enterkeyhint="done" placeholder="e.g., Bank Transfer, Card, Cheque..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold outline-none">
+                </div>
+
+                <div>
+                    <label id="fn-settle-acc-lbl" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Update Wallet</label>
+                    <select id="fn-settle-acc" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="app.closeModal('finance-settle-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-bold text-xs uppercase tracking-wider">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider">Confirm Settle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PRE-WORK PRODUCTIVITY MUSIC PRIMING PLAYER -->
+    <div id="prime-music-modal" class="modal-overlay" style="z-index: 114;" onclick="if(event.target===this) app.closePrimeModal()">
+        <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="pm-badge" class="px-2 py-0.5 rounded-md text-[9px] font-mono font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400">STUDY MUSIC</span>
+                        <span id="pm-prompt-tag" class="hidden px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-400">Pre-Work Prime</span>
+                    </div>
+                    <h3 id="pm-title" class="font-black text-base tracking-tight mt-1">Prime Your Brain First</h3>
+                    <p id="pm-subtitle" class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 leading-snug">Listen for 10–30 min to lock into flow before starting.</p>
+                </div>
+                <button type="button" onclick="app.closePrimeModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 shrink-0"><i class="fas fa-times text-xs"></i></button>
+            </div>
+
+            <!-- Use-Case Category Tabs -->
+            <div id="pm-cat-tabs" class="flex gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 overflow-x-auto scroller text-[10px] font-bold"></div>
+
+            <!-- Priming Countdown Bar (10m · 15m · 20m · 30m) -->
+            <div class="p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[9px] font-mono uppercase tracking-widest text-slate-400">Priming Timer</div>
+                        <div id="pm-timer-display" class="text-2xl font-black font-mono tabular-nums leading-tight mt-0.5">15:00</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="app.setPrimeDuration(10)" id="pm-dur-10" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">10m</button>
+                        <button type="button" onclick="app.setPrimeDuration(15)" id="pm-dur-15" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">15m</button>
+                        <button type="button" onclick="app.setPrimeDuration(20)" id="pm-dur-20" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">20m</button>
+                        <button type="button" onclick="app.setPrimeDuration(30)" id="pm-dur-30" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">30m</button>
+                    </div>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="pm-timer-bar" class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <button type="button" id="pm-synth-btn" onclick="app.togglePrimeSynth()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[10.5px] font-bold flex items-center gap-1.5">
+                        <i class="fas fa-play text-[9px]"></i><span>Play Offline Track</span>
+                    </button>
+                    <button type="button" id="pm-timer-btn" onclick="app.togglePrimeCountdown()" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fas fa-stopwatch text-[10px]"></i><span>Start Prime</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Curated Real Tracks for Selected Use Case -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    <span id="pm-list-heading">Real Study Music</span>
+                    <span id="pm-bpm-tag">--</span>
+                </div>
+                <div id="pm-tracks-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <!-- In-App Real Audio Player (Paste YouTube URL or Pick Local MP3) -->
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[9.5px] font-mono font-bold uppercase tracking-wider text-slate-400">Play In-App (YouTube Link or Local MP3)</span>
+                    <label class="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[9.5px] font-bold uppercase cursor-pointer shrink-0">
+                        <i class="fas fa-folder-open mr-1"></i>MP3
+                        <input type="file" accept="audio/*" onchange="app.loadPrimeLocalAudio(this)" class="hidden">
+                    </label>
+                </div>
+                <form class="flex gap-1.5" onsubmit="event.preventDefault(); app.loadPrimeYouTube();">
+                    <input type="text" id="pm-yt-input" enterkeyhint="done" placeholder="Paste YouTube video or playlist link..." class="flex-1 min-w-0 p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] outline-none">
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-[10.5px] font-bold shrink-0">Load</button>
+                </form>
+                <div id="pm-yt-embed-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-black aspect-video"></div>
+                <div id="pm-local-audio-wrap" class="hidden space-y-1">
+                    <div id="pm-local-audio-name" class="text-[10px] font-mono text-slate-400 truncate"></div>
+                    <audio id="pm-local-audio" controls class="w-full h-8"></audio>
+                </div>
+            </div>
+
+            <!-- Action Dock -->
+            <div class="flex items-center gap-2 pt-0.5">
+                <button type="button" id="pm-skip-btn" onclick="app.finishPrimeAndStartWork()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider">Skip · Start Work Now</button>
+            </div>
         </div>
     </div>
 
@@ -2798,7 +2997,8 @@
                     const openModals = Array.from(document.querySelectorAll('.modal-overlay.open'));
                     const topModal = openModals[openModals.length - 1];
                     if (topModal && topModal.id) {
-                        app.closeModal(topModal.id);
+                        if (topModal.id === 'prime-music-modal') app.closePrimeModal();
+                        else app.closeModal(topModal.id);
                         return;
                     }
                     const fso = document.getElementById('focus-strict-overlay');
@@ -6289,16 +6489,25 @@
                 }
             },
 
-             applyLayoutMode: (mode) => {
-                const valid = ['auto', 'desktop', 'phone'].includes(mode) ? mode : 'auto';
+            openAdvancedSettings: () => {
+                app.applyLayoutMode(app.layoutMode);
+                app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
+                document.getElementById('advanced-settings-modal').classList.add('open');
+            },
+
+            applyLayoutMode: (mode) => {
+                const valid = mode === 'phone' ? 'phone' : 'auto';
+                if (mode === 'desktop') {
+                    try { localStorage.setItem('strict_layout_mode', 'auto'); } catch (e) {}
+                }
                 app.layoutMode = valid;
-                document.body.classList.toggle('force-desktop', valid === 'desktop');
+                document.body.classList.remove('force-desktop');
                 document.body.classList.toggle('force-phone', valid === 'phone');
 
                 const lbl = document.getElementById('layout-mode-label');
-                if (lbl) lbl.innerText = valid === 'auto' ? 'Auto' : valid === 'desktop' ? 'Desktop' : 'Smartphone';
+                if (lbl) lbl.innerText = valid === 'phone' ? 'Phone' : 'Auto';
 
-                ['auto', 'desktop', 'phone'].forEach(m => {
+                ['auto', 'phone'].forEach(m => {
                     const btn = document.getElementById('lmode-' + m);
                     if (btn) {
                         btn.className = `py-1.5 rounded-lg transition-colors ${m === valid ? 'bg-white dark:bg-zinc-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'}`;
@@ -6307,8 +6516,9 @@
             },
 
             setLayoutMode: (mode) => {
-                localStorage.setItem('strict_layout_mode', mode);
-                app.applyLayoutMode(mode);
+                const valid = mode === 'phone' ? 'phone' : 'auto';
+                localStorage.setItem('strict_layout_mode', valid);
+                app.applyLayoutMode(valid);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
             },
 
@@ -6739,6 +6949,7 @@
                 taskId: '',
                 strictMode: true,
                 autoLog: true,
+                primePrompt: true,
                 sound: 'off',
                 volume: 0.35,
                 running: false,
@@ -6771,7 +6982,7 @@
                         mode: f.mode, pomoPhase: f.pomoPhase, pomoRound: f.pomoRound,
                         pomoFocusMin: f.pomoFocusMin, pomoShortMin: f.pomoShortMin, pomoLongMin: f.pomoLongMin,
                         timerMin: f.timerMin, category: f.category, taskId: f.taskId,
-                        strictMode: f.strictMode, autoLog: f.autoLog, sound: f.sound, volume: f.volume,
+                        strictMode: f.strictMode, autoLog: f.autoLog, primePrompt: f.primePrompt, sound: f.sound, volume: f.volume,
                         running: f.running, paused: f.paused, startedAt: f.startedAt,
                         accumulatedMs: f.accumulatedMs, targetMs: f.targetMs, distractions: f.distractions,
                         onBreak: f.onBreak, breakTargetMs: f.breakTargetMs, breakStartedAt: f.breakStartedAt, breakResumeAfter: f.breakResumeAfter,
@@ -7021,6 +7232,7 @@
                 app.focus[key] = val;
                 app.saveFocusState();
                 app.updateFocusClockUI();
+                if (typeof app.updateFocusPrimeCard === 'function') app.updateFocusPrimeCard();
             },
 
             requestFocusWakeLock: async () => {
@@ -7213,7 +7425,7 @@
                 document.title = '21 — Strict Life & Habit Tracker';
             },
 
-            toggleFocusRun: () => {
+            toggleFocusRun: (skipPrime = false) => {
                 const f = app.focus;
                 if (f.onBreak) {
                     app.endFocusBreak(false);
@@ -7233,6 +7445,12 @@
                     document.title = 'Paused · 21';
                     app.saveFocusState();
                     app.renderFocus();
+                    return;
+                }
+
+                // Ask to prime with matching productivity music before starting a fresh work session
+                if (!skipPrime && !f.paused && f.accumulatedMs === 0 && f.primePrompt) {
+                    app.openPrimeModal(true);
                     return;
                 }
 
@@ -7751,6 +7969,9 @@
                 if (stEl) stEl.checked = Boolean(f.strictMode);
                 const alEl = document.getElementById('fc-autolog-toggle');
                 if (alEl) alEl.checked = Boolean(f.autoLog);
+                const prEl = document.getElementById('fc-prime-toggle');
+                if (prEl) prEl.checked = f.primePrompt !== false;
+                if (typeof app.updateFocusPrimeCard === 'function') app.updateFocusPrimeCard();
 
                 // Populate Today's Tasks & Priorities dropdown
                 const tSel = document.getElementById('fc-task-select');
@@ -8134,15 +8355,29 @@
 
                 // 1. Total Balance & Wallets
                 let totalBal = 0;
+                const walletIcon = (name) => {
+                    const n = String(name || '').toLowerCase();
+                    if (n.includes('cash')) return 'fa-money-bill-wave';
+                    if (n.includes('bank') || n.includes('upi') || n.includes('card')) return 'fa-university';
+                    if (n.includes('save') || n.includes('saving')) return 'fa-piggy-bank';
+                    return 'fa-wallet';
+                };
                 const accGrid = document.getElementById('fn-accounts-grid');
                 if (accGrid) {
-                    accGrid.innerHTML = f.accounts.map(a => {
+                    accGrid.innerHTML = f.accounts.map((a, idx) => {
                         const bal = app.getAccountBalance(a.id);
                         totalBal += bal;
+                        const col = a.color || '#3b82f6';
+                        const isOddLast = (f.accounts.length % 2 === 1) && (idx === f.accounts.length - 1);
                         return `
-                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1" style="border-left: 3px solid ${a.color || '#3b82f6'};">
-                            <div class="text-[10px] font-bold text-slate-500 dark:text-zinc-400 truncate">${escapeHTML(a.name)}</div>
-                            <div class="text-xs sm:text-sm font-black font-mono truncate ${bal < 0 ? 'text-rose-500' : ''}">${app.fmtMoney(bal)}</div>
+                        <div class="${isOddLast ? 'col-span-2' : ''} p-3 rounded-2xl bg-slate-50/90 dark:bg-zinc-950/90 border border-slate-200/90 dark:border-zinc-800/90 flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:${col}1f; color:${col};">
+                                <i class="fas ${walletIcon(a.name)} text-xs"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[10.5px] font-bold text-slate-500 dark:text-zinc-400 truncate">${escapeHTML(a.name)}</div>
+                                <div class="text-sm font-black font-mono truncate mt-0.5 ${bal < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}">${app.fmtMoney(bal)}</div>
+                            </div>
                         </div>`;
                     }).join('');
                 }
@@ -8390,9 +8625,10 @@
                             const isInc = tx.type === 'income', isTr = tx.type === 'transfer';
                             const amtCls = isInc ? 'text-emerald-600 dark:text-emerald-400' : isTr ? 'text-indigo-500' : 'text-rose-500';
                             const amtStr = isInc ? `+${app.fmtMoney(tx.amount)}` : isTr ? app.fmtMoney(tx.amount) : `-${app.fmtMoney(tx.amount)}`;
-                            const sub = isTr ? `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` : `${accName(tx.accountId)}${tx.note ? ` · ${tx.note}` : ''}`;
+                            const viaTxt = tx.paymentMode ? ` · ${tx.paymentMode}` : '';
+                            const sub = isTr ? `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` : `${accName(tx.accountId)}${viaTxt}${tx.note ? ` · ${tx.note}` : ''}`;
                             return `
-                            <div onclick="app.openFinanceTxModal('${tx.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2.5">
+                            <div onclick="app.openFinanceTxDetailModal('${tx.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2.5">
                                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                     <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:${meta.color}1f; color:${meta.color};">
                                         <i class="fas ${meta.icon} text-xs"></i>
@@ -8499,6 +8735,75 @@
                 app.renderFinance();
             },
 
+            openFinanceTxDetailModal: (id) => {
+                if (!app.finance) app.initFinance();
+                const tx = (app.finance.transactions || []).find(x => x.id === id);
+                if (!tx) return;
+
+                const meta = app.getFinanceCatMeta(tx.type, tx.category);
+                const isInc = tx.type === 'income', isTr = tx.type === 'transfer';
+                const accName = (accId) => {
+                    const a = (app.finance.accounts || []).find(x => x.id === accId);
+                    return a ? a.name : 'Wallet';
+                };
+
+                const iconEl = document.getElementById('ftd-icon');
+                iconEl.style.background = `${meta.color}1f`;
+                iconEl.style.color = meta.color;
+                iconEl.innerHTML = `<i class="fas ${meta.icon} text-sm"></i>`;
+
+                const pillEl = document.getElementById('ftd-type-pill');
+                pillEl.innerText = isInc ? 'Income' : isTr ? 'Transfer' : 'Expense';
+                pillEl.className = `inline-block text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md ${isInc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : isTr ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' : 'bg-rose-500/15 text-rose-500'}`;
+
+                document.getElementById('ftd-title').innerText = isTr ? 'Wallet Transfer' : (tx.category || 'Other');
+
+                let datePretty = tx.date || '--';
+                if (tx.date && /^\d{4}-\d{2}-\d{2}$/.test(tx.date)) {
+                    const [yy, mm, dd] = tx.date.split('-').map(Number);
+                    datePretty = new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                }
+                const loggedAt = tx.updatedAt ? new Date(tx.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+                const amtCls = isInc ? 'text-emerald-600 dark:text-emerald-400' : isTr ? 'text-indigo-500' : 'text-rose-500';
+                const amtStr = isInc ? `+${app.fmtMoney(tx.amount)}` : isTr ? app.fmtMoney(tx.amount) : `-${app.fmtMoney(tx.amount)}`;
+
+                const rows = [
+                    { k: 'Date', v: `${datePretty}${loggedAt ? ` · ${loggedAt}` : ''}` },
+                    isTr
+                        ? { k: 'Wallets', v: `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` }
+                        : { k: 'Wallet', v: accName(tx.accountId) },
+                    ...(tx.paymentMode ? [{ k: 'Payment Form', v: tx.paymentMode }] : []),
+                    { k: 'Category', v: isTr ? 'Transfer' : (tx.category || 'Other') }
+                ];
+
+                document.getElementById('ftd-body').innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
+                        <div class="text-[9.5px] font-mono uppercase tracking-widest text-slate-400">Amount</div>
+                        <div class="text-3xl font-black font-mono mt-1 tabular-nums ${amtCls}">${amtStr}</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 divide-y divide-slate-200/70 dark:divide-zinc-800/80 px-3.5">
+                        ${rows.map(r => `
+                            <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0">${r.k}</span>
+                                <span class="font-bold text-right break-words">${escapeHTML(r.v)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-1">
+                        <div class="text-[9.5px] font-mono font-bold uppercase tracking-widest text-slate-400">Note</div>
+                        <div class="text-xs leading-relaxed break-words whitespace-pre-wrap ${tx.note ? 'text-slate-800 dark:text-zinc-200' : 'text-slate-400 italic'}">${tx.note ? escapeHTML(tx.note) : 'No note recorded.'}</div>
+                    </div>
+                `;
+
+                document.getElementById('ftd-edit-btn').onclick = () => {
+                    app.closeModal('finance-tx-detail-modal');
+                    app.openFinanceTxModal(tx.id);
+                };
+                document.getElementById('ftd-del-btn').onclick = () => app.deleteFinanceTx(tx.id);
+                document.getElementById('finance-tx-detail-modal').classList.add('open');
+            },
+
             deleteFinanceTx: async (id) => {
                 const tx = (app.finance.transactions || []).find(x => x.id === id);
                 if (!tx || !(await app.askConfirm(`Delete this ${tx.type} of ${app.fmtMoney(tx.amount)}?`, 'Delete'))) return;
@@ -8507,6 +8812,7 @@
                 app.finance.updatedAt = Date.now();
                 app.save();
                 app.closeModal('finance-tx-modal');
+                app.closeModal('finance-tx-detail-modal');
                 app.renderFinance();
             },
 
@@ -8634,31 +8940,101 @@
                 app.renderFinance();
             },
 
-            settleFinanceDebt: async (id) => {
+            setSettleMethod: (mode) => {
+                document.getElementById('fn-settle-method').value = mode;
+                ['cash', 'upi', 'other'].forEach(m => {
+                    const b = document.getElementById('fn-sm-' + m);
+                    if (!b) return;
+                    const act = m === mode;
+                    b.className = `py-2 rounded-lg transition-colors flex items-center justify-center gap-1 ${act ? 'bg-white dark:bg-zinc-800 shadow-sm text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400'}`;
+                });
+
+                const otherWrap = document.getElementById('fn-settle-other-wrap');
+                const otherInp = document.getElementById('fn-settle-other-input');
+                const isOther = mode === 'other';
+                if (otherWrap) otherWrap.classList.toggle('hidden', !isOther);
+                if (otherInp) {
+                    otherInp.required = isOther;
+                    if (isOther) setTimeout(() => otherInp.focus(), 50);
+                }
+
+                // Auto-match Cash or Bank/UPI wallet when switching form
+                const accSel = document.getElementById('fn-settle-acc');
+                if (accSel && app.finance && Array.isArray(app.finance.accounts)) {
+                    const match = mode === 'cash'
+                        ? app.finance.accounts.find(a => /cash/i.test(a.name))
+                        : mode === 'upi'
+                            ? app.finance.accounts.find(a => /upi|bank/i.test(a.name))
+                            : null;
+                    if (match) accSel.value = match.id;
+                }
+            },
+
+            settleFinanceDebt: (id) => {
                 const d = (app.finance.debts || []).find(x => x.id === id);
                 if (!d) return;
-                const wallet = app.finance.accounts[0];
-                const actionTxt = d.type === 'lent' ? `Receive ${app.fmtMoney(d.amount)} from ${d.person}` : `Pay ${app.fmtMoney(d.amount)} to ${d.person}`;
-                if (!(await app.askConfirm(`${actionTxt} and log it to ${wallet ? wallet.name : 'your ledger'}?`, 'Settle'))) return;
 
+                const isLent = d.type === 'lent';
+                document.getElementById('fn-settle-id').value = d.id;
+                document.getElementById('fn-settle-summary').innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold truncate">${isLent ? 'Receiving from' : 'Paying to'} ${escapeHTML(d.person)}</span>
+                        <span class="text-sm font-mono font-black shrink-0 ${isLent ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${app.fmtMoney(d.amount)}</span>
+                    </div>
+                    ${(d.date || d.note) ? `<div class="text-[10px] font-mono text-slate-400 break-words">${escapeHTML(d.date || '')}${d.note ? ` · ${escapeHTML(d.note)}` : ''}</div>` : ''}
+                `;
+
+                const accLbl = document.getElementById('fn-settle-acc-lbl');
+                if (accLbl) accLbl.innerText = isLent ? 'Credit To Wallet' : 'Debit From Wallet';
+                const accSel = document.getElementById('fn-settle-acc');
+                if (accSel) {
+                    accSel.innerHTML = (app.finance.accounts || []).map(a => `<option value="${a.id}">${escapeHTML(a.name)}</option>`).join('');
+                }
+
+                const otherInp = document.getElementById('fn-settle-other-input');
+                if (otherInp) otherInp.value = '';
+                app.setSettleMethod('cash');
+                document.getElementById('finance-settle-modal').classList.add('open');
+            },
+
+            confirmSettleDebt: (e) => {
+                if (e) e.preventDefault();
+                const id = document.getElementById('fn-settle-id').value;
+                const d = (app.finance.debts || []).find(x => x.id === id);
+                if (!d) return;
+
+                const mode = document.getElementById('fn-settle-method').value;
+                let paymentMode = mode === 'cash' ? 'Cash' : mode === 'upi' ? 'UPI' : (document.getElementById('fn-settle-other-input').value || '').trim();
+                if (!paymentMode) {
+                    alert('Enter the form of payment (e.g., Bank Transfer, Card, Cheque).');
+                    return;
+                }
+
+                const accId = document.getElementById('fn-settle-acc').value || (app.finance.accounts[0] && app.finance.accounts[0].id) || '';
                 const nowMs = Date.now();
                 d.settled = true;
+                d.settledVia = paymentMode;
+                d.settledAt = app.getTodayISO();
                 d.updatedAt = nowMs;
-                if (wallet) {
+
+                if (accId) {
                     app.finance.transactions.unshift({
                         id: 'tx_' + nowMs,
                         type: d.type === 'lent' ? 'income' : 'expense',
                         amount: d.amount,
                         date: app.getTodayISO(),
-                        accountId: wallet.id,
+                        accountId: accId,
                         toAccountId: '',
                         category: d.type === 'lent' ? 'Refund' : 'Other',
+                        paymentMode,
                         note: `Settled IOU: ${d.person}${d.note ? ` (${d.note})` : ''}`,
                         updatedAt: nowMs
                     });
                 }
+
                 app.finance.updatedAt = nowMs;
                 app.save();
+                app.closeModal('finance-settle-modal');
                 app.renderFinance();
             },
 
@@ -8670,6 +9046,440 @@
                 app.finance.updatedAt = Date.now();
                 app.save();
                 app.renderFinance();
+            },
+
+            // --- PRE-WORK PRODUCTIVITY MUSIC LIBRARY & PRIMING ENGINE ---
+            prime: {
+                cat: 'study',
+                durMin: 15,
+                running: false,
+                startedAt: 0,
+                targetMs: 15 * 60000,
+                timer: null,
+                pendingWorkStart: false,
+                synthPlaying: false,
+                synthTimer: null,
+                synthStep: 0,
+                localBlobUrl: null,
+                customYt: (() => {
+                    try { return JSON.parse(localStorage.getItem('strict_prime_custom_yt')) || {}; } catch (e) { return {}; }
+                })(),
+                catalog: {
+                    study: {
+                        label: 'Study Music',
+                        short: 'Study',
+                        icon: 'fa-book',
+                        color: '#3b82f6',
+                        bpm: '60–70 BPM · Zero Lyrics',
+                        why: 'Calm, structured instrumentals lower cortisol and prime verbal working memory before learning new concepts.',
+                        defaultMin: 15,
+                        tracks: [
+                            { title: 'Sonata for Two Pianos in D Major, K. 448', artist: 'W.A. Mozart', tag: 'Spatial & Cognitive Prime', query: 'Mozart Sonata for Two Pianos in D Major K 448' },
+                            { title: 'Goldberg Variations (1981 Recording)', artist: 'J.S. Bach · Glenn Gould', tag: 'Structured Baroque Focus', query: 'Bach Goldberg Variations Glenn Gould 1981' },
+                            { title: 'Nuvole Bianche / Divenire', artist: 'Ludovico Einaudi', tag: 'Minimalist Piano Clarity', query: 'Ludovico Einaudi Nuvole Bianche Divenire' },
+                            { title: 'On the Nature of Daylight', artist: 'Max Richter', tag: 'Calm Analytical Immersion', query: 'Max Richter On the Nature of Daylight' }
+                        ]
+                    },
+                    practice: {
+                        label: 'Practice Music',
+                        short: 'Practice',
+                        icon: 'fa-pencil-ruler',
+                        color: '#8b5cf6',
+                        bpm: '95–115 BPM · Rhythmic Drive',
+                        why: 'Steady, pulsing instrumental scores elevate mental tempo and momentum before math, coding, or timed drills.',
+                        defaultMin: 15,
+                        tracks: [
+                            { title: 'Cornfield Chase / Stay (Interstellar OST)', artist: 'Hans Zimmer', tag: 'High-Momentum Problem Solving', query: 'Hans Zimmer Interstellar Cornfield Chase Stay' },
+                            { title: 'Hand Covers Bruise / In Motion', artist: 'Trent Reznor & Atticus Ross', tag: 'Deep Analytical Tempo', query: 'The Social Network Soundtrack In Motion Hand Covers Bruise' },
+                            { title: 'Son of Flynn / End of Line (TRON OST)', artist: 'Daft Punk', tag: 'Electronic Execution Pulse', query: 'Daft Punk TRON Legacy Son of Flynn End of Line' },
+                            { title: 'Minecraft Volume Alpha / Beta (Instrumental)', artist: 'C418', tag: 'Zero-Friction Flow State', query: 'C418 Minecraft Volume Alpha full instrumental' }
+                        ]
+                    },
+                    revision: {
+                        label: 'Revision Music',
+                        short: 'Revision',
+                        icon: 'fa-sync-alt',
+                        color: '#f59e0b',
+                        bpm: '65–80 BPM · Low Cognitive Load',
+                        why: 'Spacious ambient and soft lo-fi textures reduce fatigue so active recall and memory consolidation stay sharp.',
+                        defaultMin: 10,
+                        tracks: [
+                            { title: 'Ambient 1: Music for Airports', artist: 'Brian Eno', tag: 'Zero-Fatigue Memory Recall', query: 'Brian Eno Ambient 1 Music for Airports' },
+                            { title: 'Says / Spaces', artist: 'Nils Frahm', tag: 'Warm Analog Concentration', query: 'Nils Frahm Says' },
+                            { title: 'Near Light / Living Room Songs', artist: 'Ólafur Arnalds', tag: 'Calm Chamber Review', query: 'Olafur Arnalds Near Light' },
+                            { title: 'Aruarian Dance (Instrumental)', artist: 'Nujabes', tag: 'Steady Lo-Fi Recall Loop', query: 'Nujabes Aruarian Dance instrumental' }
+                        ]
+                    },
+                    exercise: {
+                        label: 'Workout Music',
+                        short: 'Exercise',
+                        icon: 'fa-dumbbell',
+                        color: '#f97316',
+                        bpm: '125–145 BPM · High Arousal',
+                        why: 'Fast percussive rhythms raise heart-rate readiness and reduce perceived exertion before physical training.',
+                        defaultMin: 10,
+                        tracks: [
+                            { title: 'Molossus / Why So Serious? (Dark Knight)', artist: 'Hans Zimmer', tag: 'High-Tension Physical Drive', query: 'Hans Zimmer Dark Knight Molossus' },
+                            { title: 'Close Eyes (Instrumental Phonk)', artist: 'DVRST', tag: '130+ BPM Training Tempo', query: 'DVRST Close Eyes' },
+                            { title: 'Gonna Fly Now (Rocky Theme)', artist: 'Bill Conti', tag: 'Classic Warm-Up Energy', query: 'Bill Conti Gonna Fly Now Rocky Theme' },
+                            { title: 'BFG Division (Instrumental)', artist: 'Mick Gordon', tag: 'Max-Intensity Adrenaline', query: 'Mick Gordon BFG Division' }
+                        ]
+                    },
+                    other: {
+                        label: 'Deep Work Music',
+                        short: 'Deep Work',
+                        icon: 'fa-brain',
+                        color: '#10b981',
+                        bpm: '75–95 BPM · Sustained Flow',
+                        why: 'Evolving instrumental post-rock and minimalist piano anchor attention for long writing, planning, or strategy blocks.',
+                        defaultMin: 20,
+                        tracks: [
+                            { title: 'Awake / Dive (Instrumental)', artist: 'Tycho', tag: 'Clean Creative Flow', query: 'Tycho Awake full album' },
+                            { title: 'Your Hand in Mine', artist: 'Explosions in the Sky', tag: 'Deep Momentum Crescendo', query: 'Explosions in the Sky Your Hand in Mine' },
+                            { title: 'Merry Christmas Mr. Lawrence (Piano)', artist: 'Ryuichi Sakamoto', tag: 'Solo Piano Focus', query: 'Ryuichi Sakamoto Merry Christmas Mr Lawrence piano' },
+                            { title: 'Immunity (Instrumental)', artist: 'Jon Hopkins', tag: 'Hypnotic Deep Work', query: 'Jon Hopkins Immunity' }
+                        ]
+                    }
+                }
+            },
+
+            updateFocusPrimeCard: () => {
+                const cat = app.focus.category || 'study';
+                const info = app.prime.catalog[cat] || app.prime.catalog.study;
+                const el = document.getElementById('fc-prime-cat-label');
+                if (el) el.innerText = `${info.label} · ${info.defaultMin}m warm-up`;
+            },
+
+            openPrimeModal: (fromStart = false) => {
+                const p = app.prime;
+                p.pendingWorkStart = Boolean(fromStart);
+                const cat = app.focus.category || 'study';
+                p.cat = p.catalog[cat] ? cat : 'study';
+                if (!p.running) {
+                    p.durMin = p.catalog[p.cat].defaultMin || 15;
+                    p.targetMs = p.durMin * 60000;
+                }
+                const pt = document.getElementById('pm-prompt-tag');
+                if (pt) pt.classList.toggle('hidden', !p.pendingWorkStart);
+                const skipBtn = document.getElementById('pm-skip-btn');
+                if (skipBtn) {
+                    skipBtn.innerText = p.pendingWorkStart ? 'Skip · Start Work Now' : 'Done · Close Library';
+                }
+                app.renderPrimeModal();
+                document.getElementById('prime-music-modal').classList.add('open');
+            },
+
+            closePrimeModal: () => {
+                app.stopPrimeEngine();
+                app.prime.pendingWorkStart = false;
+                app.closeModal('prime-music-modal');
+            },
+
+            setPrimeCategory: (cat) => {
+                const p = app.prime;
+                if (!p.catalog[cat]) return;
+                const wasSynth = p.synthPlaying;
+                p.cat = cat;
+                if (!p.running) {
+                    p.durMin = p.catalog[cat].defaultMin || 15;
+                    p.targetMs = p.durMin * 60000;
+                }
+                if (wasSynth) {
+                    app.stopPrimeSynth();
+                    app.startPrimeSynth();
+                }
+                const ytWrap = document.getElementById('pm-yt-embed-wrap');
+                if (ytWrap) { ytWrap.innerHTML = ''; ytWrap.classList.add('hidden'); }
+                app.renderPrimeModal();
+            },
+
+            setPrimeDuration: (mins) => {
+                const p = app.prime;
+                p.durMin = Math.max(10, Math.min(30, parseInt(mins, 10) || 15));
+                p.targetMs = p.durMin * 60000;
+                if (p.running) p.startedAt = Date.now();
+                app.updatePrimeTimerUI();
+            },
+
+            renderPrimeModal: () => {
+                const p = app.prime;
+                const info = p.catalog[p.cat] || p.catalog.study;
+
+                const badge = document.getElementById('pm-badge');
+                if (badge) {
+                    badge.innerText = info.label;
+                    badge.style.background = `${info.color}22`;
+                    badge.style.color = info.color;
+                }
+                const title = document.getElementById('pm-title');
+                if (title) title.innerText = p.pendingWorkStart ? `Prime Before ${info.short}` : info.label;
+                const sub = document.getElementById('pm-subtitle');
+                if (sub) sub.innerText = info.why;
+                const head = document.getElementById('pm-list-heading');
+                if (head) head.innerText = `Curated ${info.label}`;
+                const bpm = document.getElementById('pm-bpm-tag');
+                if (bpm) bpm.innerText = info.bpm;
+
+                const tabs = document.getElementById('pm-cat-tabs');
+                if (tabs) {
+                    tabs.innerHTML = Object.keys(p.catalog).map(k => {
+                        const c = p.catalog[k];
+                        const act = k === p.cat;
+                        return `<button type="button" onclick="app.setPrimeCategory('${k}')" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${act ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400'}"><i class="fas ${c.icon} text-[9px]" style="color:${act ? c.color : ''}"></i><span>${c.short}</span></button>`;
+                    }).join('');
+                }
+
+                const list = document.getElementById('pm-tracks-list');
+                if (list) {
+                    list.innerHTML = info.tracks.map(tr => {
+                        const q = encodeURIComponent(tr.query);
+                        const ytUrl = `https://www.youtube.com/results?search_query=${q}`;
+                        const ytmUrl = `https://music.youtube.com/search?q=${q}`;
+                        return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${escapeHTML(tr.title)}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400">
+                                    <span class="truncate">${escapeHTML(tr.artist)}</span>
+                                    <span class="px-1.5 py-0.2 rounded font-mono text-[8.5px] font-bold" style="background:${info.color}1a; color:${info.color};">${escapeHTML(tr.tag)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" onclick="app.ensurePrimeCountdownRunning()" title="Open on YouTube" class="px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-[9.5px] font-black uppercase flex items-center gap-1"><i class="fab fa-youtube text-[11px]"></i><span>YT</span></a>
+                                <a href="${ytmUrl}" target="_blank" rel="noopener noreferrer" onclick="app.ensurePrimeCountdownRunning()" title="Open on YouTube Music" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-[9.5px] font-black uppercase">Music</a>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                const ytInput = document.getElementById('pm-yt-input');
+                if (ytInput) ytInput.value = p.customYt[p.cat] || '';
+                app.updatePrimeTimerUI();
+            },
+
+            updatePrimeTimerUI: () => {
+                const p = app.prime;
+                const remMs = p.running ? Math.max(0, p.targetMs - Math.max(0, Date.now() - p.startedAt)) : p.targetMs;
+                const pct = p.targetMs > 0 ? Math.min(100, ((p.targetMs - remMs) / p.targetMs) * 100) : 0;
+
+                const dEl = document.getElementById('pm-timer-display');
+                if (dEl) dEl.innerText = app.formatFocusTime(remMs);
+                const bEl = document.getElementById('pm-timer-bar');
+                if (bEl) bEl.style.width = `${pct.toFixed(1)}%`;
+
+                [10, 15, 20, 30].forEach(m => {
+                    const btn = document.getElementById('pm-dur-' + m);
+                    if (btn) btn.className = `px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors ${p.durMin === m ? 'bg-violet-600 text-white' : 'bg-white/10 text-slate-300 hover:bg-white/15'}`;
+                });
+
+                const tBtn = document.getElementById('pm-timer-btn');
+                if (tBtn) {
+                    tBtn.innerHTML = p.running
+                        ? '<i class="fas fa-stop text-[9px]"></i><span>Stop Prime</span>'
+                        : '<i class="fas fa-stopwatch text-[10px]"></i><span>Start Prime</span>';
+                    tBtn.className = `px-3.5 py-1.5 rounded-xl text-white text-[10.5px] font-black uppercase tracking-wider flex items-center gap-1.5 ${p.running ? 'bg-rose-600 hover:bg-rose-500' : 'bg-violet-600 hover:bg-violet-500'}`;
+                }
+
+                const sBtn = document.getElementById('pm-synth-btn');
+                if (sBtn) {
+                    sBtn.innerHTML = p.synthPlaying
+                        ? '<i class="fas fa-pause text-[9px] text-emerald-400"></i><span>Pause Offline</span>'
+                        : '<i class="fas fa-play text-[9px]"></i><span>Play Offline Track</span>';
+                }
+
+                const skipBtn = document.getElementById('pm-skip-btn');
+                if (skipBtn && p.pendingWorkStart) {
+                    skipBtn.innerText = p.running ? 'Ready · Start Work Now' : 'Skip · Start Work Now';
+                }
+            },
+
+            ensurePrimeCountdownRunning: () => {
+                if (!app.prime.running) app.togglePrimeCountdown(false);
+            },
+
+            togglePrimeCountdown: (withOfflineSynth = true) => {
+                const p = app.prime;
+                if (p.running) {
+                    p.running = false;
+                    if (p.timer) { clearInterval(p.timer); p.timer = null; }
+                    app.stopPrimeSynth();
+                    app.updatePrimeTimerUI();
+                    return;
+                }
+                p.targetMs = p.durMin * 60000;
+                p.startedAt = Date.now();
+                p.running = true;
+                if (withOfflineSynth && !p.synthPlaying) {
+                    const ytWrap = document.getElementById('pm-yt-embed-wrap');
+                    const aud = document.getElementById('pm-local-audio');
+                    const hasExternalInApp = (ytWrap && !ytWrap.classList.contains('hidden')) || (aud && !aud.paused);
+                    if (!hasExternalInApp) app.startPrimeSynth();
+                }
+                if (p.timer) clearInterval(p.timer);
+                p.timer = setInterval(() => {
+                    const rem = Math.max(0, p.targetMs - Math.max(0, Date.now() - p.startedAt));
+                    app.updatePrimeTimerUI();
+                    if (rem <= 0) {
+                        app.playFocusChime('done');
+                        const shouldStart = p.pendingWorkStart;
+                        app.stopPrimeEngine();
+                        app.closeModal('prime-music-modal');
+                        if (shouldStart) {
+                            p.pendingWorkStart = false;
+                            app.toggleFocusRun(true);
+                        } else {
+                            alert('Priming complete. Your brain is warmed up — time to lock in!');
+                        }
+                    }
+                }, 500);
+                app.updatePrimeTimerUI();
+            },
+
+            finishPrimeAndStartWork: () => {
+                const shouldStart = app.prime.pendingWorkStart;
+                app.stopPrimeEngine();
+                app.prime.pendingWorkStart = false;
+                app.closeModal('prime-music-modal');
+                if (shouldStart) app.toggleFocusRun(true);
+            },
+
+            stopPrimeEngine: () => {
+                const p = app.prime;
+                p.running = false;
+                if (p.timer) { clearInterval(p.timer); p.timer = null; }
+                app.stopPrimeSynth();
+                const ytWrap = document.getElementById('pm-yt-embed-wrap');
+                if (ytWrap) { ytWrap.innerHTML = ''; ytWrap.classList.add('hidden'); }
+                const aud = document.getElementById('pm-local-audio');
+                if (aud) { try { aud.pause(); } catch (e) {} }
+            },
+
+            // Offline Polyphonic Musical Priming Synthesizer (Distinct Musical Style per Use Case)
+            startPrimeSynth: () => {
+                const p = app.prime;
+                app.stopPrimeSynth();
+                const ctx = app.ensureAudioCtx();
+                if (!ctx) return;
+
+                const patterns = {
+                    study: { stepMs: 440, wave: 'triangle', cutoff: 950, notes: [[293.66, 440], [369.99], [440], [587.33], [220, 329.63], [329.63], [440], [554.37], [246.94, 369.99], [369.99], [493.88], [587.33], [196, 293.66], [293.66], [392], [493.88]] },
+                    practice: { stepMs: 280, wave: 'sawtooth', cutoff: 760, notes: [[220], [261.63], [329.63], [440], [196], [246.94], [293.66], [392], [174.61], [220], [261.63], [349.23], [164.81], [246.94], [329.63], [392]] },
+                    revision: { stepMs: 1200, wave: 'sine', cutoff: 700, notes: [[174.61, 220, 261.63, 329.63], [130.81, 196, 246.94, 329.63], [146.83, 220, 261.63, 349.23], [130.81, 196, 261.63, 329.63]] },
+                    exercise: { stepMs: 225, wave: 'sawtooth', cutoff: 1200, kick: true, notes: [[110], [110], [164.81], [130.81], [110], [146.83], [164.81], [196]] },
+                    other: { stepMs: 700, wave: 'triangle', cutoff: 860, notes: [[164.81, 246.94, 329.63, 369.99], [130.81, 196, 246.94, 329.63], [196, 246.94, 293.66, 369.99], [146.83, 220, 293.66, 369.99]] }
+                };
+                const pat = patterns[p.cat] || patterns.study;
+                p.synthPlaying = true;
+                p.synthStep = 0;
+
+                const playStep = () => {
+                    if (!p.synthPlaying) return;
+                    const now = ctx.currentTime;
+                    const chord = pat.notes[p.synthStep % pat.notes.length];
+                    const dur = (pat.stepMs / 1000) * 1.35;
+                    const vol = Math.max(0.03, Math.min(0.14, (parseFloat(app.focus.volume) || 0.35) * 0.22));
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(pat.cutoff, now);
+                    filter.connect(ctx.destination);
+
+                    chord.forEach(freq => {
+                        const osc = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        osc.type = pat.wave;
+                        osc.frequency.setValueAtTime(freq, now);
+                        g.gain.setValueAtTime(0.0001, now);
+                        g.gain.exponentialRampToValueAtTime(vol / chord.length, now + 0.04);
+                        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                        osc.connect(g).connect(filter);
+                        osc.start(now);
+                        osc.stop(now + dur + 0.03);
+                    });
+
+                    if (pat.kick && (p.synthStep % 2 === 0)) {
+                        const kOsc = ctx.createOscillator();
+                        const kG = ctx.createGain();
+                        kOsc.type = 'sine';
+                        kOsc.frequency.setValueAtTime(135, now);
+                        kOsc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+                        kG.gain.setValueAtTime(vol * 1.4, now);
+                        kG.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                        kOsc.connect(kG).connect(ctx.destination);
+                        kOsc.start(now);
+                        kOsc.stop(now + 0.16);
+                    }
+                    p.synthStep++;
+                };
+
+                playStep();
+                p.synthTimer = setInterval(playStep, pat.stepMs);
+                app.updatePrimeTimerUI();
+            },
+
+            stopPrimeSynth: () => {
+                const p = app.prime;
+                p.synthPlaying = false;
+                if (p.synthTimer) { clearInterval(p.synthTimer); p.synthTimer = null; }
+                app.updatePrimeTimerUI();
+            },
+
+            togglePrimeSynth: () => {
+                if (app.prime.synthPlaying) app.stopPrimeSynth();
+                else app.startPrimeSynth();
+            },
+
+            loadPrimeYouTube: () => {
+                const inp = document.getElementById('pm-yt-input');
+                const raw = (inp ? inp.value : '').trim();
+                const wrap = document.getElementById('pm-yt-embed-wrap');
+                if (!raw) {
+                    if (wrap) { wrap.innerHTML = ''; wrap.classList.add('hidden'); }
+                    return;
+                }
+
+                let embedUrl = '';
+                const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                const vidMatch = raw.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+                if (vidMatch) {
+                    embedUrl = `https://www.youtube-nocookie.com/embed/${vidMatch[1]}?autoplay=1${listMatch ? `&list=${listMatch[1]}` : ''}`;
+                } else if (listMatch) {
+                    embedUrl = `https://www.youtube-nocookie.com/embed/videoseries?list=${listMatch[1]}&autoplay=1`;
+                } else {
+                    alert('Paste a valid YouTube video or playlist link.');
+                    return;
+                }
+
+                app.stopPrimeSynth();
+                app.prime.customYt[app.prime.cat] = raw;
+                try { localStorage.setItem('strict_prime_custom_yt', JSON.stringify(app.prime.customYt)); } catch (e) {}
+
+                if (wrap) {
+                    wrap.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                    wrap.classList.remove('hidden');
+                }
+                app.ensurePrimeCountdownRunning();
+            },
+
+            loadPrimeLocalAudio: (input) => {
+                const file = input && input.files && input.files[0];
+                if (!file) return;
+                app.stopPrimeSynth();
+                if (app.prime.localBlobUrl) {
+                    try { URL.revokeObjectURL(app.prime.localBlobUrl); } catch (e) {}
+                }
+                app.prime.localBlobUrl = URL.createObjectURL(file);
+                const wrap = document.getElementById('pm-local-audio-wrap');
+                const nameEl = document.getElementById('pm-local-audio-name');
+                const aud = document.getElementById('pm-local-audio');
+                if (nameEl) nameEl.innerText = file.name;
+                if (wrap) wrap.classList.remove('hidden');
+                if (aud) {
+                    aud.src = app.prime.localBlobUrl;
+                    aud.play().catch(() => {});
+                }
+                input.value = '';
+                app.ensurePrimeCountdownRunning();
             },
 
             // --- SETTINGS & DATA ---
