@@ -613,6 +613,343 @@
             .tri-wing-btn span, .tri-node span { font-size: 7px; }
         }
 
+        /* Transformer Top Header (Cinematic Mech HUD · Minimizes into Top-Left 21 Core) */
+        #app-header {
+            position: sticky; top: 0; z-index: 40;
+            background: transparent !important;
+            border-bottom: 0 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            overflow: visible;
+        }
+        #hdr-bar-row {
+            position: relative;
+            height: 52px;
+            z-index: 2;
+        }
+        /* Retractable Transformer Armor Chassis (anchored to top-left 21 core) */
+        #hdr-chassis {
+            position: absolute; inset: 0; z-index: 0;
+            overflow: hidden; pointer-events: none;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+            box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.14);
+            transform-origin: left center;
+            transform: scaleX(1) translateZ(0);
+            opacity: 1;
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, box-shadow 0.4s ease;
+            will-change: transform, opacity;
+        }
+        html.dark #hdr-chassis {
+            background: rgba(9, 9, 13, 0.92);
+            border-bottom-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.78);
+        }
+        #app-header.hdr-minimized #hdr-chassis {
+            transform: scaleX(0.02) translateZ(0);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.55, 0.05, 0.35, 1) 0.12s, opacity 0.28s ease 0.26s;
+        }
+        /* Glowing Transformer Energy Seam sweeping across the bar on morph */
+        .hdr-beam {
+            position: absolute; top: 0; bottom: 0; left: 0; width: 96px;
+            background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.35) 40%, rgba(56, 189, 248, 0.95) 58%, rgba(16, 185, 129, 0.88) 72%, transparent 100%);
+            filter: blur(2px);
+            opacity: 0; pointer-events: none;
+            transform: translateX(-120%);
+        }
+        #app-header.hdr-morph-open:not(.no-tf-fx) .hdr-beam {
+            animation: tfBeamOpen 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #app-header.hdr-morph-close:not(.no-tf-fx) .hdr-beam {
+            animation: tfBeamClose 0.54s cubic-bezier(0.45, 0, 0.35, 1) forwards;
+        }
+        @keyframes tfBeamOpen {
+            0% { transform: translateX(-10%); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 0.95; }
+            100% { transform: translateX(115vw); opacity: 0; }
+        }
+        @keyframes tfBeamClose {
+            0% { transform: translateX(100vw); opacity: 0; }
+            20% { opacity: 0.95; }
+            85% { opacity: 1; }
+            100% { transform: translateX(-15%); opacity: 0; }
+        }
+
+        /* Top-Left 21 Mech Core Button */
+        .hdr-core-btn {
+            position: relative; z-index: 3;
+            display: inline-flex; align-items: center; gap: 6px;
+            height: 34px; padding: 0 11px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(241, 245, 249, 0.96), rgba(226, 232, 240, 0.92));
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            color: #09090b;
+            cursor: pointer; overflow: hidden; flex-shrink: 0;
+            box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            transition: transform 0.32s var(--ease-spring), border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, padding 0.3s var(--ease-fluid), clip-path 0.36s var(--ease-fluid);
+        }
+        html.dark .hdr-core-btn {
+            background: linear-gradient(135deg, rgba(24, 24, 34, 0.97), rgba(10, 10, 16, 0.98));
+            border-color: rgba(56, 189, 248, 0.42);
+            color: #ffffff;
+            box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.75), 0 0 14px -2px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+        /* Mechanical corner frame inside 21 core */
+        .hdr-core-btn::before {
+            content: '';
+            position: absolute; inset: 2px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.65), transparent 36%, transparent 64%, rgba(16, 185, 129, 0.65)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none; opacity: 0.85;
+            transition: opacity 0.25s ease;
+        }
+        .hdr-core-scan {
+            position: absolute; inset: 0;
+            background: linear-gradient(105deg, transparent 15%, rgba(56, 189, 248, 0.72) 48%, rgba(16, 185, 129, 0.8) 56%, transparent 85%);
+            transform: translateX(-150%);
+            pointer-events: none; opacity: 0;
+        }
+        .hdr-core-dot {
+            width: 6px; height: 6px; border-radius: 9999px;
+            background: #94a3b8; flex-shrink: 0;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .hdr-core-dot.dot-ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .hdr-core-dot.dot-pending { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+        .hdr-core-dot.dot-syncing { background: #38bdf8; box-shadow: 0 0 9px #38bdf8; animation: goalBeacon 1s ease-in-out infinite; }
+        .hdr-core-num {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-weight: 900; font-size: 15px; letter-spacing: -0.04em; line-height: 1;
+        }
+        .hdr-core-chev {
+            font-size: 8px; opacity: 0.65;
+            transition: transform 0.42s var(--ease-spring), opacity 0.2s ease;
+        }
+        #app-header:not(.hdr-minimized) .hdr-core-chev { transform: rotate(180deg); opacity: 0.9; }
+        #app-header.hdr-mode-full .hdr-core-chev { display: none; }
+
+        /* Cinematic Transformer Lock / Deploy Keyframes on 21 Core */
+        #app-header.hdr-morph-open:not(.no-tf-fx) .hdr-core-btn {
+            animation: tfCoreDeploy 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #app-header.hdr-morph-close:not(.no-tf-fx) .hdr-core-btn {
+            animation: tfCoreDock 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #app-header.hdr-morphing:not(.no-tf-fx) .hdr-core-scan {
+            animation: tfScanSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes tfCoreDeploy {
+            0% { transform: scale(1) skewX(0deg); }
+            22% { transform: scale(0.82, 1.14) skewX(-12deg); border-color: #38bdf8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.92), 0 0 12px rgba(16, 185, 129, 0.7); }
+            58% { transform: scale(1.12, 0.93) skewX(5deg); border-color: #10b981; box-shadow: 0 0 22px rgba(16, 185, 129, 0.65); }
+            100% { transform: scale(1) skewX(0deg); }
+        }
+        @keyframes tfCoreDock {
+            0% { transform: scale(1); }
+            55% { transform: scale(0.92) skewX(6deg); border-color: #38bdf8; }
+            78% { transform: scale(1.14, 0.9) skewX(-7deg); border-color: #38bdf8; box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), 0 0 14px rgba(16, 185, 129, 0.78); }
+            100% { transform: scale(1) skewX(0deg); }
+        }
+        @keyframes tfScanSweep {
+            0% { transform: translateX(-150%); opacity: 0; }
+            22% { opacity: 1; }
+            100% { transform: translateX(160%); opacity: 0; }
+        }
+
+        /* Subtitle Mechanical Fold */
+        #header-subtitle {
+            display: inline-block; overflow: hidden; white-space: nowrap;
+            max-width: 110px; opacity: 1;
+            transform: translate3d(0, 0, 0) skewX(0deg);
+            transition: max-width 0.38s var(--ease-fluid) 0.1s, opacity 0.28s ease 0.1s, transform 0.4s var(--ease-fluid) 0.08s, margin 0.36s var(--ease-fluid);
+        }
+        #app-header.hdr-minimized #header-subtitle {
+            max-width: 0; opacity: 0; margin: 0;
+            transform: translate3d(-24px, 0, 0) skewX(-18deg) scaleX(0.5);
+            transition: max-width 0.34s var(--ease-fluid) 0.12s, opacity 0.2s ease 0.06s, transform 0.32s var(--ease-fluid) 0.04s;
+            pointer-events: none;
+        }
+
+        /* 3D Mechanical Foldable Transformer Utility Wing */
+        #hdr-fold-wing {
+            display: flex; align-items: center; gap: 6px;
+            max-width: 440px; overflow: visible;
+            perspective: 700px;
+            transition: max-width 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        #hdr-fold-wing > * {
+            transform-origin: left center;
+            transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) skewX(0deg);
+            opacity: 1;
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.32s ease, box-shadow 0.32s ease;
+            will-change: transform, opacity;
+        }
+        /* Mechanical Unfold Cascade (deploys out from 21 core) */
+        #hdr-fold-wing > :nth-child(1) { transition-delay: 55ms; }
+        #hdr-fold-wing > :nth-child(2) { transition-delay: 105ms; }
+        #hdr-fold-wing > :nth-child(3) { transition-delay: 155ms; }
+        #hdr-fold-wing > :nth-child(4) { transition-delay: 205ms; }
+        #hdr-fold-wing > :nth-child(5) { transition-delay: 255ms; }
+        #hdr-fold-wing > :nth-child(6) { transition-delay: 305ms; }
+
+        #app-header.hdr-morphing:not(.no-tf-fx) #hdr-fold-wing > * {
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+            border-color: rgba(56, 189, 248, 0.65) !important;
+        }
+
+        /* Mechanical Fold Cascade (retracts piece-by-piece back into 21 core before width collapses) */
+        #app-header.hdr-minimized #hdr-fold-wing {
+            max-width: 0 !important;
+            opacity: 0;
+            margin-left: 0 !important;
+            overflow: hidden;
+            pointer-events: none !important;
+            transition: max-width 0.44s cubic-bezier(0.55, 0.05, 0.35, 1) 0.16s, opacity 0.24s ease 0.28s;
+        }
+        #app-header.hdr-minimized #hdr-fold-wing > * {
+            opacity: 0;
+            transform: translate3d(-54px, 0, 0) scale(0.32, 0.72) rotateY(-68deg) skewX(-16deg);
+            filter: blur(1.5px);
+            pointer-events: none !important;
+            transition: transform 0.42s cubic-bezier(0.55, 0.05, 0.35, 1), opacity 0.26s ease, filter 0.26s ease;
+        }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(6) { transition-delay: 0ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(5) { transition-delay: 40ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(4) { transition-delay: 80ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(3) { transition-delay: 120ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(2) { transition-delay: 160ms; }
+        #app-header.hdr-minimized #hdr-fold-wing > :nth-child(1) { transition-delay: 200ms; }
+
+        /* Stealth Minimized Floating Top HUD */
+        #app-header.hdr-minimized {
+            pointer-events: none;
+        }
+        #app-header.hdr-minimized #header-core-btn,
+        #app-header.hdr-minimized #hdr-important-group,
+        #app-header.hdr-minimized #lt-goal-banner {
+            pointer-events: auto;
+        }
+        #app-header.hdr-minimized #header-core-btn {
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+            border-radius: 5px;
+            padding: 0 12px;
+            box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.28), 0 0 16px -2px rgba(56, 189, 248, 0.42);
+        }
+        html.dark #app-header.hdr-minimized #header-core-btn {
+            border-color: rgba(56, 189, 248, 0.65);
+            box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.88), 0 0 20px -2px rgba(56, 189, 248, 0.48);
+        }
+        #hdr-important-group {
+            display: flex; align-items: center; gap: 6px;
+            transition: background-color 0.34s ease, padding 0.34s ease, box-shadow 0.34s ease, border-color 0.34s ease;
+        }
+        #app-header.hdr-minimized #hdr-important-group:not(:empty) {
+            padding: 3px 5px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark #app-header.hdr-minimized #hdr-important-group:not(:empty) {
+            background: rgba(14, 14, 22, 0.84);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.82);
+        }
+        #app-header.hdr-minimized #hdr-important-group.hdr-imp-empty {
+            display: none !important;
+        }
+
+        /* Progress Bar: Transparent Track When Minimized (Zero Opaque Slab) */
+        #hdr-progress-wrap {
+            position: relative; z-index: 2;
+            transition: height 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+        }
+        #app-header.hdr-minimized #hdr-progress-wrap {
+            height: 2px;
+            background: transparent !important;
+            opacity: 0.88;
+        }
+
+        /* Long-Term Goal Banner: Floating HUD Drawer in Auto/Manual Mode (Zero Layout Shift & Never Opaque When Minimized) */
+        #lt-goal-banner {
+            transform-origin: top center;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            will-change: transform, opacity;
+        }
+        #app-header:not(.hdr-mode-full) #lt-goal-banner:not(.hidden) {
+            position: absolute; top: 100%; left: 0; right: 0; z-index: 38;
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            box-shadow: 0 14px 32px -12px rgba(2, 6, 23, 0.48);
+        }
+        /* Default when minimized: smoothly fold the goal banner away completely */
+        body.hdr-hide-goal-min #app-header.hdr-minimized #lt-goal-banner {
+            opacity: 0 !important;
+            transform: translate3d(0, -14px, 0) scaleY(0.35) !important;
+            pointer-events: none !important;
+        }
+        /* If user explicitly turns ON "Keep Goal Banner Visible" while minimized: compact translucent floating glass pill */
+        body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner:not(.hidden) {
+            left: 12px; right: 12px;
+            max-width: 420px;
+            margin: 6px auto 0;
+            border-radius: 9999px;
+            border: 1px solid rgba(245, 158, 11, 0.38) !important;
+            background: rgba(255, 255, 255, 0.78) !important;
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+        }
+        html.dark body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner:not(.hidden) {
+            background: rgba(16, 16, 24, 0.76) !important;
+            border-color: rgba(245, 158, 11, 0.34) !important;
+            box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.8);
+        }
+        body:not(.hdr-hide-goal-min) #app-header.hdr-minimized #lt-goal-banner > div:first-child {
+            padding-top: 4px; padding-bottom: 4px; padding-left: 12px; padding-right: 12px;
+        }
+        body.hdr-hide-streak-min #app-header.hdr-minimized #hdr-streak-task { display: none !important; }
+        body.hdr-hide-progress-min #app-header.hdr-minimized #hdr-progress-wrap { display: none !important; }
+
+        /* Instant snap when Transformer FX pref is turned off */
+        #app-header.no-tf-fx,
+        #app-header.no-tf-fx *,
+        #app-header.no-tf-fx *::before,
+        #app-header.no-tf-fx *::after {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+            animation: none !important;
+        }
+
+        /* Advanced Settings Preference Overrides */
+        body.no-nav-backdrop .tri-nav-dock::before { display: none !important; }
+        body.no-nav-glow .tri-shell-svg,
+        body.no-nav-glow .tri-seg,
+        body.no-nav-glow .tri-node.tri-active i,
+        body.no-nav-glow .tri-restore-pill { filter: none !important; box-shadow: none !important; }
+        body.no-nav-glow .tri-node.tri-active { text-shadow: none !important; }
+        body.no-nav-glow .tri-wing-btn.tri-active { box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.2) !important; }
+        body.no-nav-glow .tri-restore-dot { box-shadow: none !important; }
+        html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+        body.compact-ui .p-5 { padding: 13px !important; }
+        body.compact-ui .p-4 { padding: 10px !important; }
+        body.compact-ui .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 8px !important; }
+
         /* Ergonomic Mode System */
         .app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
         .side-rail { display: none; }
@@ -966,11 +1303,7 @@
                 z-index: 20;
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
-                background-color: #ffffff !important;
-            }
-
-            html.dark body:not(.force-desktop).phone-framed header {
-                background-color: #09090b !important;
+                background-color: transparent !important;
             }
             body:not(.force-desktop).phone-framed .app-shell {
                 flex: 1;
@@ -1035,8 +1368,7 @@
             display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; overflow: hidden; isolation: isolate; transform: translateZ(0); position: relative; background-color: #f8fafc;
         }
         html.dark body.force-phone.phone-framed #phone-screen { background-color: #09090b; }
-        body.force-phone.phone-framed header { position: relative; top: auto; padding-top: 0; padding-left: 0; padding-right: 0; flex-shrink: 0; z-index: 20; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: #ffffff !important; }
-        html.dark body.force-phone.phone-framed header { background-color: #09090b !important; }
+        body.force-phone.phone-framed header { position: relative; top: auto; padding-top: 0; padding-left: 0; padding-right: 0; flex-shrink: 0; z-index: 20; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-color: transparent !important; }
         body.force-phone.phone-framed .app-shell { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         body.force-phone.phone-framed .app-shell::-webkit-scrollbar { display: none; }
         body.force-phone.phone-framed .content-wrap { padding-bottom: 122px; }
@@ -1084,6 +1416,10 @@
             const splash = document.getElementById('app-splash');
             const numEl = document.getElementById('sp-num');
             if (!splash || !numEl) return;
+            try {
+                const _sp = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
+                if (_sp.showSplash === false) { splash.remove(); window._splashDone = true; return; }
+            } catch (e) {}
 
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const startAt = performance.now();
@@ -1095,6 +1431,10 @@
                 if (dismissed) return;
                 dismissed = true;
                 splash.classList.add('splash-out');
+                window._splashDone = true;
+                if (typeof window._onSplashDismissed === 'function') {
+                    try { window._onSplashDismissed(); } catch (e) {}
+                }
                 setTimeout(() => { if (splash.parentNode) splash.remove(); }, 420);
             };
 
@@ -1132,50 +1472,66 @@
     <div id="phone-bezel">
     <div id="phone-screen">
 
-    <!-- Top Header -->
-    <header class="sticky top-0 z-40 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800">
-        <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <span class="font-black text-lg tracking-tight">21</span>
+    <!-- Top Header (Transformer Collapsible HUD) -->
+    <header id="app-header" class="sticky top-0 z-40">
+        <div id="hdr-chassis" aria-hidden="true"><span class="hdr-beam"></span></div>
+        <div id="hdr-bar-row" class="max-w-6xl mx-auto px-4 flex items-center justify-between gap-2">
+            <div class="relative z-[2] flex items-center gap-2 min-w-0">
+                <button type="button" id="header-core-btn" onclick="app.toggleHeaderTransform()" title="Toggle Top Bar" aria-expanded="true" class="hdr-core-btn">
+                    <span class="hdr-core-scan"></span>
+                    <span id="hdr-core-dot" class="hdr-core-dot"></span>
+                    <span class="hdr-core-num">21</span>
+                    <i class="fas fa-chevron-right hdr-core-chev"></i>
+                </button>
                 <span id="header-subtitle" class="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-zinc-500">Audit</span>
             </div>
-            <div class="flex items-center gap-2">
-                <button onclick="app.openStreakModal('task')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/50 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all" title="Execution Streak">
-                    <i class="fas fa-fire text-[11px]"></i>
-                    <span id="streak-count">0</span>
-                </button>
-                <button onclick="app.openStreakModal('study')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 text-blue-600 dark:text-blue-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all" title="Study Streak">
-                    <i class="fas fa-book text-[11px]"></i>
-                    <span id="streak-study-count">0</span>
-                </button>
-                <button onclick="app.openStreakModal('practice')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-900/50 text-violet-600 dark:text-violet-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all" title="Practice Streak">
-                    <i class="fas fa-pencil-ruler text-[11px]"></i>
-                    <span id="streak-practice-count">0</span>
-                </button>
-                <button onclick="app.openStreakModal('exercise')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all" title="Exercise Streak">
-                    <i class="fas fa-dumbbell text-[11px]"></i>
-                    <span id="streak-exercise-count">0</span>
-                </button>
-                <button onclick="app.switchTab('focus')" id="header-focus-pill" title="Active Focus Session" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/40 text-blue-600 dark:text-blue-400 text-[11px] font-mono font-black">
-                    <span id="header-focus-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500 goal-beacon"></span>
-                    <span id="header-focus-time">25:00</span>
-                </button>
-                <button type="button" onclick="app.togglePrimeYtPip()" id="header-yt-btn" title="Show / Hide YouTube Video" class="hidden w-8 h-8 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-500 hover:bg-rose-500/25 items-center justify-center transition-colors shrink-0">
-                    <i class="fab fa-youtube text-xs"></i>
-                </button>
-                <button onclick="app.openGoalsModal(true)" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
-                    <i class="fas fa-bullseye text-xs"></i>
-                    <span id="header-goals-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-950"></span>
-                </button>
-                <button onclick="app.syncGCal()" id="header-gcal-btn" title="Sync Google Calendar" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                    <i id="header-gcal-icon" class="fas fa-sync-alt text-xs"></i>
-                </button>
-                <button onclick="app.openSettings()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">
-                    <i class="fas fa-sliders-h text-xs"></i>
-                </button>
+            <div class="relative z-[2] flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <!-- Always-Important Live HUD Items -->
+                <div id="hdr-important-group">
+                    <button id="hdr-streak-task" onclick="app.openStreakModal('task')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/50 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all shrink-0" title="Execution Streak">
+                        <i class="fas fa-fire text-[11px]"></i>
+                        <span id="streak-count">0</span>
+                    </button>
+                    <button onclick="app.switchTab('focus')" id="header-focus-pill" title="Active Focus Session" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/40 text-blue-600 dark:text-blue-400 text-[11px] font-mono font-black shrink-0">
+                        <span id="header-focus-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500 goal-beacon"></span>
+                        <span id="header-focus-time">25:00</span>
+                    </button>
+                    <button type="button" onclick="app.togglePrimeYtPip()" id="header-yt-btn" title="Show / Hide YouTube Video" class="hidden w-7 h-7 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-500 hover:bg-rose-500/25 items-center justify-center transition-colors shrink-0">
+                        <i class="fab fa-youtube text-xs"></i>
+                    </button>
+                    <button type="button" onclick="app.syncGCal()" id="hdr-sync-alert-btn" title="Cloud Sync Status" class="hidden w-7 h-7 rounded-full border items-center justify-center transition-colors shrink-0">
+                        <i id="hdr-sync-alert-icon" class="fas fa-sync-alt text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- Foldable Transformer Utility Wing -->
+                <div id="hdr-fold-wing">
+                    <button onclick="app.openStreakModal('study')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 text-blue-600 dark:text-blue-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all shrink-0" title="Study Streak">
+                        <i class="fas fa-book text-[11px]"></i>
+                        <span id="streak-study-count">0</span>
+                    </button>
+                    <button onclick="app.openStreakModal('practice')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-900/50 text-violet-600 dark:text-violet-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all shrink-0" title="Practice Streak">
+                        <i class="fas fa-pencil-ruler text-[11px]"></i>
+                        <span id="streak-practice-count">0</span>
+                    </button>
+                    <button onclick="app.openStreakModal('exercise')" class="desktop-streak-pill items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold hover:opacity-85 active:scale-95 transition-all shrink-0" title="Exercise Streak">
+                        <i class="fas fa-dumbbell text-[11px]"></i>
+                        <span id="streak-exercise-count">0</span>
+                    </button>
+                    <button onclick="app.openGoalsModal(true)" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors shrink-0">
+                        <i class="fas fa-bullseye text-xs"></i>
+                        <span id="header-goals-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-zinc-950"></span>
+                    </button>
+                    <button onclick="app.syncGCal()" id="header-gcal-btn" title="Sync Google Calendar" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0">
+                        <i id="header-gcal-icon" class="fas fa-sync-alt text-xs"></i>
+                    </button>
+                    <button id="header-settings-btn" onclick="app.openSettings()" title="Settings" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white shrink-0">
+                        <i class="fas fa-sliders-h text-xs"></i>
+                    </button>
+                </div>
             </div>
         </div>
-        <div class="w-full h-1 bg-slate-200 dark:bg-zinc-900">
+        <div id="hdr-progress-wrap" class="w-full h-1 bg-slate-200 dark:bg-zinc-900 transition-all duration-300">
             <div id="daily-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
         </div>
         <div id="lt-goal-banner" class="hidden"></div>
@@ -1794,11 +2150,15 @@
                         </label>
                     </div>
 
-                    <!-- Today's Focus Audit -->
+                    <!-- Focus History (Today · 7D · All Time) -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500">Today's Focus</h3>
-                            <span class="text-[10px] font-mono text-slate-400">Auto-synced</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 id="fc-hist-title" class="text-xs font-black uppercase tracking-widest text-slate-500">Focus History</h3>
+                            <div class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-800 text-[10px] font-bold">
+                                <button type="button" onclick="app.setFocusHistoryScope('today')" id="fc-hs-today" class="px-2 py-0.5 rounded-md transition-colors">Today</button>
+                                <button type="button" onclick="app.setFocusHistoryScope('7d')" id="fc-hs-7d" class="px-2 py-0.5 rounded-md transition-colors">7D</button>
+                                <button type="button" onclick="app.setFocusHistoryScope('all')" id="fc-hs-all" class="px-2 py-0.5 rounded-md transition-colors">All</button>
+                            </div>
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center">
                             <div class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
@@ -1814,7 +2174,7 @@
                                 <div id="fc-stat-slips" class="text-sm font-black font-mono mt-0.5">0</div>
                             </div>
                         </div>
-                        <div id="fc-sessions-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+                        <div id="fc-sessions-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
                     </div>
                 </div>
             </div>
@@ -1831,7 +2191,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="app.resetFinanceMonth()" class="px-2.5 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/50 text-[10px] font-mono font-bold uppercase">Now</button>
-                    <button type="button" onclick="app.openFinanceSetupModal()" title="Wallets, Budgets & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-sliders-h text-xs"></i></button>
+                    <button type="button" onclick="app.openFinanceSetupModal()" title="Money Types, Budgets & Currency" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-blue-500 border border-slate-200 dark:border-zinc-700 flex items-center justify-center"><i class="fas fa-sliders-h text-xs"></i></button>
                 </div>
             </div>
 
@@ -1885,7 +2245,7 @@
                     <!-- Accounts / Wallets Card -->
                     <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5"><i class="fas fa-wallet text-blue-500"></i>Wallets</h3>
+                            <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-1.5"><i class="fas fa-wallet text-blue-500"></i>Money Type</h3>
                             <button type="button" onclick="app.openFinanceSetupModal()" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase px-1.5 py-0.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
                         </div>
                         <div id="fn-accounts-grid" class="grid grid-cols-2 gap-2"></div>
@@ -1941,7 +2301,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, wallet..." class="flex-1 min-w-0 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
+                            <input type="text" id="fn-search" oninput="app.setFinanceSearch(this.value)" placeholder="Search note, category, money type..." class="flex-1 min-w-0 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs outline-none">
                             <select id="fn-cat-filter" onchange="app.setFinanceCatFilter(this.value)" class="p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none max-w-[125px]"></select>
                         </div>
                         <div id="fn-tx-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-0.5"></div>
@@ -2417,7 +2777,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ADVANCED SETTINGS -->
+    <!-- MODAL: ADVANCED SETTINGS (FULL APP CONTROL) -->
     <div id="advanced-settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('advanced-settings-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3.5">
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
@@ -2425,22 +2785,141 @@
                     <button type="button" onclick="app.closeModal('advanced-settings-modal'); app.openSettings();" title="Back to Settings" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-arrow-left text-[10px]"></i></button>
                     <div>
                         <h3 class="font-bold text-base leading-tight">Advanced Settings</h3>
-                        <p class="text-[10px] uppercase tracking-widest text-slate-400">Layout & display overrides</p>
+                        <p class="text-[10px] uppercase tracking-widest text-slate-400">Navigation · Display · Sync · Focus</p>
                     </div>
                 </div>
                 <button type="button" onclick="app.closeModal('advanced-settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span><i class="fas fa-mobile-alt mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
-                    <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
+            <!-- 0. Top Bar (Transformer HUD) -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-widest text-cyan-500 flex items-center gap-1.5"><i class="fas fa-robot"></i>Top Bar (21 Transformer HUD)</div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Top Bar Mode</span>
+                        <span id="pref-hdrmode-label" class="text-[10px] font-mono uppercase text-cyan-500">Auto</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                        <button type="button" onclick="app.setPref('hdrMode', 'auto')" id="pref-hdrmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
+                        <button type="button" onclick="app.setPref('hdrMode', 'manual')" id="pref-hdrmode-manual" class="py-1.5 rounded-lg transition-colors">Manual</button>
+                        <button type="button" onclick="app.setPref('hdrMode', 'full')" id="pref-hdrmode-full" class="py-1.5 rounded-lg transition-colors">Full</button>
+                    </div>
+                    <p id="pref-hdrmode-desc" class="text-[10px] text-slate-400 leading-relaxed">Auto folds into top-left 21 icon on scroll or outside tap. Tap 21 to transform open.</p>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
-                    <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
-                    <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Transformer Morph Effect</span><span class="text-[10px] text-slate-400">Mechanical segment cascade & 21 core pulse</span></div>
+                    <input type="checkbox" id="pref-hdrTransformerFx" onchange="app.setPref('hdrTransformerFx', this.checked)" class="w-4 h-4 accent-cyan-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Keep Streak Visible</span><span class="text-[10px] text-slate-400">Show execution streak while top bar is minimized</span></div>
+                    <input type="checkbox" id="pref-hdrKeepStreak" onchange="app.setPref('hdrKeepStreak', this.checked)" class="w-4 h-4 accent-cyan-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Keep Daily Progress Line</span><span class="text-[10px] text-slate-400">Thin progress bar while top bar is minimized</span></div>
+                    <input type="checkbox" id="pref-hdrKeepProgress" onchange="app.setPref('hdrKeepProgress', this.checked)" class="w-4 h-4 accent-cyan-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Show Live Sync Alert</span><span class="text-[10px] text-slate-400">Surface sync icon when syncing or pending</span></div>
+                    <input type="checkbox" id="pref-hdrKeepSyncAlert" onchange="app.setPref('hdrKeepSyncAlert', this.checked)" class="w-4 h-4 accent-cyan-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Keep Goal Banner Visible</span><span class="text-[10px] text-slate-400">Show as floating glass pill when minimized (off = folds away)</span></div>
+                    <input type="checkbox" id="pref-hdrKeepGoalBanner" onchange="app.setPref('hdrKeepGoalBanner', this.checked)" class="w-4 h-4 accent-cyan-500 shrink-0">
+                </label>
+            </div>
+
+            <!-- 1. Navigation & Immersion -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-widest text-blue-500 flex items-center gap-1.5"><i class="fas fa-compass"></i>Navigation & Immersion</div>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Auto-Hide Bottom Nav</span><span class="text-[10px] text-slate-400">Minimize dock on tap or scroll</span></div>
+                    <input type="checkbox" id="pref-navAutoHide" onchange="app.setPref('navAutoHide', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Nav Dark Backdrop</span><span class="text-[10px] text-slate-400">Dim bottom area behind expanded nav</span></div>
+                    <input type="checkbox" id="pref-navDarkBackdrop" onchange="app.setPref('navDarkBackdrop', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Nav Glow Effects</span><span class="text-[10px] text-slate-400">Luminous highlights on triangle & wings</span></div>
+                    <input type="checkbox" id="pref-navGlow" onchange="app.setPref('navGlow', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Always Show Productivity Wings</span><span class="text-[10px] text-slate-400">Keep Stats/Log/Schedule/Plan open when active</span></div>
+                    <input type="checkbox" id="pref-navAlwaysWings" onchange="app.setPref('navAlwaysWings', this.checked)" class="w-4 h-4 accent-blue-600 shrink-0">
+                </label>
+            </div>
+
+            <!-- 2. Sync & Cross-Device Continuity -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-widest text-emerald-500 flex items-center gap-1.5"><i class="fas fa-sync-alt"></i>Sync & Continuity</div>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Cross-Device State Handoff</span><span class="text-[10px] text-slate-400">Sync live Focus timer, active tab, dates & prefs</span></div>
+                    <input type="checkbox" id="pref-stateHandoff" onchange="app.setPref('stateHandoff', this.checked)" class="w-4 h-4 accent-emerald-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Resume Last Tab on Launch</span><span class="text-[10px] text-slate-400">Reopen exact tab you left off on</span></div>
+                    <input type="checkbox" id="pref-resumeLastTab" onchange="app.setPref('resumeLastTab', this.checked)" class="w-4 h-4 accent-emerald-600 shrink-0">
+                </label>
+                <div class="pt-1 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span>Live Background Auto-Poll</span>
+                        <span id="pref-poll-label" class="text-[10px] font-mono uppercase text-slate-400">Off</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                        <button type="button" onclick="app.setPref('autoPollSec', 0)" id="pref-poll-0" class="py-1.5 rounded-lg transition-colors">Off</button>
+                        <button type="button" onclick="app.setPref('autoPollSec', 30)" id="pref-poll-30" class="py-1.5 rounded-lg transition-colors">30s</button>
+                        <button type="button" onclick="app.setPref('autoPollSec', 60)" id="pref-poll-60" class="py-1.5 rounded-lg transition-colors">60s</button>
+                    </div>
                 </div>
-                <p class="text-[10px] text-slate-400 leading-relaxed">Auto adapts natively to any screen size. Phone locks the compact mobile layout.</p>
+            </div>
+
+            <!-- 3. Focus & Behavior -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-widest text-violet-500 flex items-center gap-1.5"><i class="fas fa-stopwatch"></i>Focus & Behavior</div>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Focus Completion Chime</span><span class="text-[10px] text-slate-400">Sound alerts on session end & slip warning</span></div>
+                    <input type="checkbox" id="pref-focusChime" onchange="app.setPref('focusChime', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Auto-Open Lock-In Fullscreen</span><span class="text-[10px] text-slate-400">Enter fullscreen when starting Strict Mode</span></div>
+                    <input type="checkbox" id="pref-focusAutoFullscreen" onchange="app.setPref('focusAutoFullscreen', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Confirm Cross-Tab Jumps</span><span class="text-[10px] text-slate-400">Ask before jumping to Journal / Plan</span></div>
+                    <input type="checkbox" id="pref-confirmTabJumps" onchange="app.setPref('confirmTabJumps', this.checked)" class="w-4 h-4 accent-violet-600 shrink-0">
+                </label>
+            </div>
+
+            <!-- 4. Display, Motion & Layout -->
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-widest text-amber-500 flex items-center gap-1.5"><i class="fas fa-sliders-h"></i>Display & Motion</div>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Show Pinned Goal Banner</span><span class="text-[10px] text-slate-400">North Star bar below top header</span></div>
+                    <input type="checkbox" id="pref-showGoalBanner" onchange="app.setPref('showGoalBanner', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Startup Splash Screen</span><span class="text-[10px] text-slate-400">Animated "21" lock-in dial on launch</span></div>
+                    <input type="checkbox" id="pref-showSplash" onchange="app.setPref('showSplash', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Reduced Motion (Fast Mode)</span><span class="text-[10px] text-slate-400">Instant tab switches without animations</span></div>
+                    <input type="checkbox" id="pref-reducedMotion" onchange="app.setPref('reducedMotion', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
+                </label>
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div><span class="text-xs font-bold block leading-tight">Compact Card Density</span><span class="text-[10px] text-slate-400">Tighter spacing to fit more at a glance</span></div>
+                    <input type="checkbox" id="pref-compactUI" onchange="app.setPref('compactUI', this.checked)" class="w-4 h-4 accent-amber-500 shrink-0">
+                </label>
+
+                <div class="pt-2 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span><i class="fas fa-mobile-alt mr-2 text-blue-500"></i>Ergonomic Layout Mode</span>
+                        <span id="layout-mode-label" class="text-[10px] font-mono uppercase text-slate-400">Auto</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-xl text-[11px] font-bold">
+                        <button type="button" onclick="app.setLayoutMode('auto')" id="lmode-auto" class="py-1.5 rounded-lg transition-colors">Auto</button>
+                        <button type="button" onclick="app.setLayoutMode('phone')" id="lmode-phone" class="py-1.5 rounded-lg transition-colors">Phone</button>
+                    </div>
+                </div>
             </div>
 
             <div id="phone-frame-settings-card" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-2.5">
@@ -2467,6 +2946,8 @@
                     </div>
                 </div>
             </div>
+
+            <button type="button" onclick="app.resetPrefs()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 text-xs font-bold uppercase tracking-wider">Reset Preferences to Default</button>
         </div>
     </div>
 
@@ -2645,11 +3126,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                        <label id="fn-tx-acc-lbl" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Wallet</label>
+                        <label id="fn-tx-acc-lbl" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Money Type</label>
                         <select id="fn-tx-acc" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
                     </div>
                     <div id="fn-tx-to-acc-wrap" class="hidden">
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">To Wallet</label>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">To Money Type</label>
                         <select id="fn-tx-to-acc" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
                     </div>
                 </div>
@@ -2672,7 +3153,7 @@
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div>
-                    <h3 class="font-bold text-base">Wallets & Budgets</h3>
+                    <h3 class="font-bold text-base">Money Type & Budgets</h3>
                     <p class="text-[10px] uppercase tracking-widest text-slate-400">Configure currency, caps & accounts</p>
                 </div>
                 <button type="button" onclick="app.closeModal('finance-setup-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
@@ -2700,10 +3181,10 @@
 
             <!-- Wallets Manager -->
             <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Wallets & Opening Balances</p>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Money Types & Opening Balances</p>
                 <div id="fn-setup-accounts-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
                 <form onsubmit="app.addFinanceAccount(event)" class="grid grid-cols-12 gap-1.5 pt-1">
-                    <input type="text" id="fn-acc-name" required placeholder="Wallet name" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
+                    <input type="text" id="fn-acc-name" required placeholder="Money type name" class="col-span-5 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none">
                     <input type="number" id="fn-acc-open" step="0.01" placeholder="Opening" class="col-span-4 p-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono outline-none">
                     <button type="submit" class="col-span-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold">+ Add</button>
                 </form>
@@ -2799,7 +3280,7 @@
                 </div>
 
                 <div>
-                    <label id="fn-settle-acc-lbl" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Update Wallet</label>
+                    <label id="fn-settle-acc-lbl" class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Update Money Type</label>
                     <select id="fn-settle-acc" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold outline-none"></select>
                 </div>
 
@@ -2984,6 +3465,19 @@
             goalsEditorOpen: false,
             finance: null,
             pendingFinanceDeletes: [],
+            pendingFocusDeletes: [],
+            prefs: null,
+            uiStateUpdatedAt: 0,
+            focusStateUpdatedAt: 0,
+            autoPollTimer: null,
+            _triImmersionBound: false,
+            _hdrImmersionBound: false,
+            _hdrLockUntil: 0,
+            _hdrTapLockUntil: 0,
+            _hdrExpandScrollY: 0,
+            _hdrLaunchTimer: null,
+            _hdrMorphTimer: null,
+            headerMinimized: false,
             financeCursor: new Date(),
             financeTypeFilter: 'all',
             financeCatFilter: 'all',
@@ -3004,6 +3498,7 @@
                 app.skipVRAnim = true;
                 app.renderVisionVsReality();
                 app.animateEl(document.getElementById('habit-stack-stage'), 'anim-pop-soft');
+                if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
             lastVRAlignment: 0,
             skipVRAnim: false,
@@ -3223,6 +3718,9 @@
                     jPanel.addEventListener('change', markJDirty);
                 }
 
+                try { app.pendingFocusDeletes = JSON.parse(localStorage.getItem('strict_pending_focus_deletes')) || []; } catch (e) { app.pendingFocusDeletes = []; }
+                app.initPrefs();
+                app.restoreUIStateLocal();
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
                 window.alert = (msg) => app.showNotice(msg);
@@ -3232,7 +3730,9 @@
                 app.initFinance();
                 app.initCustomTimePickers();
                 app.initTriNavImmersion();
-                app.switchTab('stats');
+                app.initHeaderTransformer();
+                const startTab = (app.prefs && app.prefs.resumeLastTab && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(app.currentTab)) ? app.currentTab : 'stats';
+                app.switchTab(startTab, true);
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
                 // Auto-sync on launch, reconnect, and flush immediately on exit/minimize
@@ -3264,17 +3764,20 @@
                         }
                     }
                     if (!app.isGCalConnected()) return;
-                    if (document.visibilityState === 'hidden' && (app.syncTimer || app.needsResync)) {
+                    const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
+                    if (document.visibilityState === 'hidden' && hasDirty) {
                         if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
-                        app.syncGCal(true, true);
+                        app.flushSyncOnExit();
                     } else if (document.visibilityState === 'visible') {
                         app.syncGCal(true, false);
                     }
                 });
                 window.addEventListener('pagehide', () => {
-                    if (app.isGCalConnected() && (app.syncTimer || app.needsResync)) {
+                    if (!app.isGCalConnected()) return;
+                    const hasDirty = Boolean(app.syncTimer || app.needsResync || localStorage.getItem('strict_pending_sync') === '1');
+                    if (hasDirty) {
                         if (app.syncTimer) { clearTimeout(app.syncTimer); app.syncTimer = null; }
-                        app.syncGCal(true, true);
+                        app.flushSyncOnExit();
                     }
                 });
                 window.addEventListener('keydown', (e) => {
@@ -3321,6 +3824,7 @@
                     localStorage.setItem('strict_pending_goal_deletes', JSON.stringify(app.pendingGoalDeletes));
                     if (app.finance) localStorage.setItem('strict_finance', JSON.stringify(app.finance));
                     localStorage.setItem('strict_pending_finance_deletes', JSON.stringify(app.pendingFinanceDeletes || []));
+                    localStorage.setItem('strict_pending_focus_deletes', JSON.stringify(app.pendingFocusDeletes || []));
                     localStorage.setItem('strict_trash', JSON.stringify(app.trash));
                     localStorage.setItem('strict_pending_deletes', JSON.stringify(app.pendingDeletes));
                     localStorage.setItem('strict_pending_restores', JSON.stringify(app.pendingRestores));
@@ -3382,7 +3886,7 @@
                 if (changed) app.save();
             },
 
-            switchTab: async (tab) => {
+            switchTab: async (tab, silentState = false) => {
                 if (app.currentTab === 'log' && app.logSubTab === 'journal' && tab !== 'log' && app.journalDirty) {
                     if (!(await app.askConfirm('You have unsaved changes in Journal. Leave without saving?', 'Leave'))) return;
                     app.journalDirty = false;
@@ -3418,10 +3922,12 @@
 
                 app._triLockUntil = Date.now() + 350;
                 const triNav = document.getElementById('tri-nav');
+                const keepWings = !app.prefs || app.prefs.navAlwaysWings !== false;
                 if (triNav) {
-                    triNav.classList.toggle('tri-open', isProd);
+                    triNav.classList.toggle('tri-open', isProd && keepWings);
                     triNav.dataset.triTab = isProd ? 'prod' : tab;
                 }
+                if (!silentState && typeof app.saveUIState === 'function') app.saveUIState(true);
                 const pillLbl = document.getElementById('tri-restore-label');
                 const tabNames = { stats: 'Stats', log: 'Log', schedule: 'Schedule', plan: 'Plan', finance: 'Finance', focus: 'Focus' };
                 if (pillLbl) pillLbl.innerText = tabNames[tab] || 'Menu';
@@ -3450,6 +3956,7 @@
             _triLockUntil: 0,
 
             minimizeTriNav: () => {
+                if (app.prefs && app.prefs.navAutoHide === false) return;
                 if (Date.now() < app._triLockUntil) return;
                 const nav = document.getElementById('tri-nav');
                 if (nav && !nav.classList.contains('tri-minimized')) {
@@ -3499,12 +4006,20 @@
 
             openProdTab: () => {
                 const prodTabs = ['stats', 'log', 'schedule', 'plan'];
+                const keepWings = !app.prefs || app.prefs.navAlwaysWings !== false;
                 if (!prodTabs.includes(app.currentTab)) {
                     app.switchTab(app.lastProdTab || 'stats');
+                    if (!keepWings) {
+                        const nav = document.getElementById('tri-nav');
+                        if (nav) nav.classList.add('tri-open');
+                    }
                 } else {
                     app._triLockUntil = Date.now() + 550;
                     const nav = document.getElementById('tri-nav');
-                    if (nav) nav.classList.add('tri-open');
+                    if (nav) {
+                        if (keepWings) nav.classList.add('tri-open');
+                        else nav.classList.toggle('tri-open');
+                    }
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                     const shell = document.querySelector('.app-shell');
                     if (shell) shell.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3518,7 +4033,7 @@
 
             openLogSubTab: async (subTab) => {
                 const label = subTab === 'journal' ? 'Log → Journal' : 'Log → History';
-                if (!(await app.askConfirm(`Switch to ${label}?`, 'Switch'))) return;
+                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to ${label}?`, 'Switch'))) return;
                 app.logSubTab = subTab;
                 app.switchTab('log');
             },
@@ -3555,7 +4070,7 @@
             jumpToLogDate: async (dateStr) => {
                 if (dateStr > app.getTodayISO()) return;
                 const label = dateStr === app.getTodayISO() ? 'Today' : dateStr;
-                if (!(await app.askConfirm(`Switch to Log → Journal for ${label}?`, 'Switch'))) return;
+                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to Log → Journal for ${label}?`, 'Switch'))) return;
                 app.closeModal('heatmap-modal');
                 app.closeModal('log-detail-modal');
                 app.currentLogDate = dateStr;
@@ -4669,10 +5184,11 @@
                 };
 
                 const prevLog = app.logs[dateStr] || {};
-                const prevLogTs = prevLog.updatedAt || 0;
+                const nextTs = Math.max(Date.now(), (prevLog.updatedAt || 0) + 1000);
                 app.logs[dateStr] = {
                     date: dateStr,
-                    updatedAt: Math.max(Date.now(), prevLogTs + 1000),
+                    updatedAt: nextTs,
+                    journalUpdatedAt: nextTs,
                     focusSessions: Array.isArray(prevLog.focusSessions) ? prevLog.focusSessions : [],
                     mistakes: JSON.parse(JSON.stringify(app.tempMistakes)),
                     dietMeals: JSON.parse(JSON.stringify(app.tempMeals)),
@@ -5146,8 +5662,7 @@
                 const taskDates = app.tasks.filter(t => t.itemType !== 'event' && t.deadline && t.deadline <= today).map(t => t.deadline);
                 const dates = Array.from(new Set([today, ...Object.keys(app.visions || {}), ...taskDates]))
                     .filter(Boolean)
-                    .sort((a, b) => b.localeCompare(a))
-                    .slice(0, 30);
+                    .sort((a, b) => b.localeCompare(a));
 
                 list.innerHTML = dates.map(d => {
                     const m = app.calcVRMetrics(d);
@@ -5210,7 +5725,7 @@
 
             openVisionPlannerFor: async (dateStr) => {
                 const label = dateStr === app.getTodayISO() ? 'Today' : dateStr;
-                if (!(await app.askConfirm(`Switch to Plan tab for ${label}?`, 'Switch'))) return;
+                if ((!app.prefs || app.prefs.confirmTabJumps !== false) && !(await app.askConfirm(`Switch to Plan tab for ${label}?`, 'Switch'))) return;
                 app.visionPlanDate = dateStr;
                 app.planSubTab = 'vision';
                 app.switchTab('plan');
@@ -6674,12 +7189,24 @@
 
                 if (icon) icon.classList.toggle('fa-spin', syncing);
                 if (btn) {
-                    btn.className = `w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${app.lastSyncOk ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-blue-600'}`;
+                    btn.className = `w-8 h-8 rounded-full border flex items-center justify-center transition-colors shrink-0 ${app.lastSyncOk ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-blue-600'}`;
                 }
                 const hasPending = localStorage.getItem('strict_pending_sync') === '1';
                 if (btn && !syncing && hasPending) {
-                    btn.className = 'w-8 h-8 rounded-full border flex items-center justify-center transition-colors bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-600 dark:text-amber-400';
+                    btn.className = 'w-8 h-8 rounded-full border flex items-center justify-center transition-colors shrink-0 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-600 dark:text-amber-400';
                 }
+                const coreDot = document.getElementById('hdr-core-dot');
+                if (coreDot) {
+                    coreDot.className = `hdr-core-dot ${syncing ? 'dot-syncing' : hasPending ? 'dot-pending' : app.lastSyncOk ? 'dot-ok' : ''}`;
+                }
+                const alertBtn = document.getElementById('hdr-sync-alert-btn');
+                const alertIcon = document.getElementById('hdr-sync-alert-icon');
+                const wantAlert = (!app.prefs || app.prefs.hdrKeepSyncAlert !== false) && app.headerMinimized && (syncing || hasPending);
+                if (alertIcon) alertIcon.classList.toggle('fa-spin', syncing);
+                if (alertBtn) {
+                    alertBtn.className = `${wantAlert ? 'inline-flex' : 'hidden'} w-7 h-7 rounded-full border items-center justify-center transition-colors shrink-0 ${syncing ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/50 text-blue-600 dark:text-blue-400' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-600 dark:text-amber-400'}`;
+                }
+                if (typeof app.refreshHeaderImportantDock === 'function') app.refreshHeaderImportantDock();
                 if (badge) {
                     badge.innerText = syncing ? 'Syncing...' : hasPending ? 'Pending' : app.lastSyncOk ? 'Synced' : ready ? 'Ready' : 'Not Set';
                     badge.className = `text-[9px] font-mono uppercase px-2 py-0.5 rounded ${hasPending && !syncing ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400' : app.lastSyncOk ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : 'bg-slate-200 dark:bg-zinc-800 text-slate-500'}`;
@@ -6734,26 +7261,7 @@
                 try {
                     app.processRecurring();
                     const reqVersion = app.syncVersion;
-                    const bodyStr = JSON.stringify({
-                        secret: app.syncKey,
-                        manual: !silent,
-                        quickPush: Boolean(quickPush),
-                        today: app.getTodayISO(),
-                        tasks: app.tasks,
-                        trash: app.trash,
-                        logs: app.logs,
-                        markers: app.markers,
-                        markersUpdatedAt: app.markersUpdatedAt,
-                        visions: app.visions,
-                        goals: app.goals,
-                        goalsUpdatedAt: app.goalsUpdatedAt,
-                        pendingGoalDeletes: app.pendingGoalDeletes,
-                        finance: app.finance,
-                        pendingFinanceDeletes: app.pendingFinanceDeletes,
-                        pendingDeletes: app.pendingDeletes,
-                        pendingRestores: app.pendingRestores,
-                        pendingPurges: app.pendingPurges
-                    });
+                    const bodyStr = app.buildSyncPayload(silent, quickPush);
 
                     const res = await fetch(app.syncUrl, {
                         method: 'POST',
@@ -6769,17 +7277,34 @@
                         app.normalizeTasks();
                         app.trash = data.trash || [];
 
-                        // Timestamp-safe Logs merge (prevents newer local edits from being clobbered)
+                        // Per-field & per-focus-session Logs merge (never clobbers same-day Journal or Focus history)
+                        const srvDelFocus = new Set([...(data.deletedFocusIds || []), ...(app.pendingFocusDeletes || [])]);
                         const serverLogs = data.logs || {};
                         const mergedLogs = { ...serverLogs };
                         Object.keys(app.logs || {}).forEach(d => {
                             const loc = app.logs[d];
                             const srv = serverLogs[d];
-                            if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
-                                mergedLogs[d] = loc;
-                            }
+                            if (!loc) return;
+                            if (!srv) { mergedLogs[d] = loc; return; }
+                            const locJ = loc.journalUpdatedAt || loc.updatedAt || 0;
+                            const srvJ = srv.journalUpdatedAt || srv.updatedAt || 0;
+                            const base = JSON.parse(JSON.stringify(locJ > srvJ ? loc : srv));
+                            const other = locJ > srvJ ? srv : loc;
+                            const seen = new Set();
+                            const sess = [];
+                            [...(base.focusSessions || []), ...(other.focusSessions || [])].forEach(s => {
+                                if (s && s.id && !srvDelFocus.has(s.id) && !seen.has(s.id)) {
+                                    seen.add(s.id);
+                                    sess.push(s);
+                                }
+                            });
+                            base.focusSessions = sess;
+                            base.updatedAt = Math.max(loc.updatedAt || 0, srv.updatedAt || 0);
+                            base.journalUpdatedAt = Math.max(locJ, srvJ);
+                            mergedLogs[d] = base;
                         });
                         app.logs = mergedLogs;
+                        app.pendingFocusDeletes = [];
 
                         // Timestamp-safe Markers merge
                         const srvMarkersTs = parseInt(data.markersUpdatedAt, 10) || 0;
@@ -6803,7 +7328,7 @@
                         }
                         const serverVisions = data.visions || {};
                         const mergedVisions = { ...serverVisions };
-                        (app.dirtyVisionDates || []).forEach(d => {
+                        Object.keys(app.visions || {}).forEach(d => {
                             const loc = app.visions[d];
                             const srv = serverVisions[d];
                             if (loc && (!srv || (loc.updatedAt || 0) > (srv.updatedAt || 0))) {
@@ -6818,6 +7343,11 @@
                         app.pendingPurges = [];
                         localStorage.removeItem('strict_pending_sync');
                         app.lastSyncOk = true;
+
+                        if (!app.prefs || app.prefs.stateHandoff !== false) {
+                            if (data.focusState && typeof data.focusState === 'object') app.applyRemoteFocusState(data.focusState);
+                            if (data.uiState && typeof data.uiState === 'object') app.applyRemoteUIState(data.uiState);
+                        }
 
                         app.save(true);
                         app.updateGCalStatusUI(false);
@@ -6877,7 +7407,455 @@
                 }
             },
 
+            buildSyncPayload: (silent = true, quickPush = true) => {
+                const handoff = !app.prefs || app.prefs.stateHandoff !== false;
+                return JSON.stringify({
+                    secret: app.syncKey,
+                    manual: !silent,
+                    quickPush: Boolean(quickPush),
+                    today: app.getTodayISO(),
+                    tasks: app.tasks,
+                    trash: app.trash,
+                    logs: app.logs,
+                    pendingFocusDeletes: app.pendingFocusDeletes || [],
+                    markers: app.markers,
+                    markersUpdatedAt: app.markersUpdatedAt,
+                    visions: app.visions,
+                    goals: app.goals,
+                    goalsUpdatedAt: app.goalsUpdatedAt,
+                    pendingGoalDeletes: app.pendingGoalDeletes,
+                    finance: app.finance,
+                    pendingFinanceDeletes: app.pendingFinanceDeletes,
+                    focusState: handoff ? app.getFocusStateSnapshot() : null,
+                    uiState: handoff ? app.getUIStateSnapshot() : null,
+                    pendingDeletes: app.pendingDeletes,
+                    pendingRestores: app.pendingRestores,
+                    pendingPurges: app.pendingPurges
+                });
+            },
+
+            flushSyncOnExit: () => {
+                if (!app.isGCalConnected()) return;
+                const bodyStr = app.buildSyncPayload(true, true);
+                if (navigator.sendBeacon && bodyStr.length < 62000) {
+                    try {
+                        const ok = navigator.sendBeacon(app.syncUrl, new Blob([bodyStr], { type: 'text/plain;charset=utf-8' }));
+                        if (ok) return;
+                    } catch (e) {}
+                }
+                app.syncGCal(true, true);
+            },
+
+            defaultPrefs: () => ({
+                hdrMode: 'auto', // 'auto' | 'manual' | 'full'
+                hdrTransformerFx: true,
+                hdrKeepStreak: true,
+                hdrKeepProgress: true,
+                hdrKeepSyncAlert: true,
+                hdrKeepGoalBanner: false,
+                navAutoHide: true,
+                navDarkBackdrop: true,
+                navGlow: true,
+                navAlwaysWings: true,
+                stateHandoff: true,
+                resumeLastTab: true,
+                autoPollSec: 0,
+                focusChime: true,
+                focusAutoFullscreen: true,
+                confirmTabJumps: true,
+                showGoalBanner: true,
+                showSplash: true,
+                reducedMotion: false,
+                compactUI: false
+            }),
+
+            initPrefs: () => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('strict_prefs') || '{}');
+                    app.prefs = { ...app.defaultPrefs(), ...(saved && typeof saved === 'object' ? saved : {}) };
+                    // One-time migration: previous build defaulted hdrKeepGoalBanner to true
+                    if (!localStorage.getItem('strict_hdr_goal_v2')) {
+                        app.prefs.hdrKeepGoalBanner = false;
+                        localStorage.setItem('strict_hdr_goal_v2', '1');
+                        localStorage.setItem('strict_prefs', JSON.stringify(app.prefs));
+                    }
+                } catch (e) {
+                    app.prefs = app.defaultPrefs();
+                }
+                app.applyPrefs();
+            },
+
+            applyPrefs: () => {
+                const p = app.prefs || app.defaultPrefs();
+                document.body.classList.toggle('no-nav-backdrop', p.navDarkBackdrop === false);
+                document.body.classList.toggle('no-nav-glow', p.navGlow === false);
+                document.body.classList.toggle('compact-ui', Boolean(p.compactUI));
+                document.documentElement.classList.toggle('reduce-motion', Boolean(p.reducedMotion));
+
+                document.body.classList.toggle('hdr-hide-streak-min', p.hdrKeepStreak === false);
+                document.body.classList.toggle('hdr-hide-progress-min', p.hdrKeepProgress === false);
+                document.body.classList.toggle('hdr-hide-goal-min', p.hdrKeepGoalBanner !== true);
+
+                const hdr = document.getElementById('app-header');
+                const hMode = ['auto', 'manual', 'full'].includes(p.hdrMode) ? p.hdrMode : 'auto';
+                if (hdr) {
+                    hdr.classList.toggle('no-tf-fx', p.hdrTransformerFx === false);
+                    hdr.classList.toggle('hdr-mode-full', hMode === 'full');
+                    if (hMode === 'full') {
+                        app.setHeaderMinimized(false, false);
+                    }
+                }
+
+                const triNav = document.getElementById('tri-nav');
+                if (triNav) {
+                    if (p.navAutoHide === false) triNav.classList.remove('tri-minimized');
+                    const prodTabs = ['stats', 'log', 'schedule', 'plan'];
+                    if (prodTabs.includes(app.currentTab)) {
+                        triNav.classList.toggle('tri-open', p.navAlwaysWings !== false);
+                    }
+                }
+                app.renderGoalBanner();
+                app.updateGCalStatusUI(app.isSyncing);
+                app.setupAutoPoll();
+                app.renderPrefsUI();
+            },
+
+            getMainScrollY: () => {
+                const shell = document.querySelector('.app-shell');
+                if (document.body.classList.contains('phone-framed') && shell) {
+                    return shell.scrollTop || 0;
+                }
+                return window.scrollY || document.documentElement.scrollTop || (shell ? shell.scrollTop : 0) || 0;
+            },
+
+            refreshHeaderImportantDock: () => {
+                const grp = document.getElementById('hdr-important-group');
+                if (!grp) return;
+                const p = app.prefs || app.defaultPrefs();
+                const hasStreak = p.hdrKeepStreak !== false;
+                const focusPill = document.getElementById('header-focus-pill');
+                const ytBtn = document.getElementById('header-yt-btn');
+                const syncBtn = document.getElementById('hdr-sync-alert-btn');
+                const hasFocus = Boolean(focusPill && !focusPill.classList.contains('hidden'));
+                const hasYt = Boolean(ytBtn && !ytBtn.classList.contains('hidden'));
+                const hasSync = Boolean(syncBtn && !syncBtn.classList.contains('hidden'));
+                grp.classList.toggle('hdr-imp-empty', !(hasStreak || hasFocus || hasYt || hasSync));
+            },
+
+            setHeaderMinimized: (minimized, animate = true) => {
+                const hdr = document.getElementById('app-header');
+                if (!hdr) return;
+                const p = app.prefs || app.defaultPrefs();
+                const hMode = ['auto', 'manual', 'full'].includes(p.hdrMode) ? p.hdrMode : 'auto';
+                const targetMin = hMode === 'full' ? false : Boolean(minimized);
+                const changed = app.headerMinimized !== targetMin || hdr.classList.contains('hdr-minimized') !== targetMin;
+                app.headerMinimized = targetMin;
+
+                if (!targetMin) {
+                    // Expanding: anchor baseline scroll & lock against synthetic bottom-clamp scroll events
+                    app._hdrLockUntil = Date.now() + 850;
+                    app._hdrTapLockUntil = Date.now() + 260;
+                    app._hdrExpandScrollY = app.getMainScrollY();
+                    setTimeout(() => {
+                        if (!app.headerMinimized) app._hdrExpandScrollY = app.getMainScrollY();
+                    }, 620);
+                }
+
+                if (animate && changed && p.hdrTransformerFx !== false && !p.reducedMotion) {
+                    hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
+                    void hdr.offsetWidth;
+                    hdr.classList.add('hdr-morphing', targetMin ? 'hdr-morph-close' : 'hdr-morph-open');
+                    if (app._hdrMorphTimer) clearTimeout(app._hdrMorphTimer);
+                    app._hdrMorphTimer = setTimeout(() => {
+                        hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
+                        app._hdrMorphTimer = null;
+                    }, 660);
+                } else if (!animate) {
+                    hdr.classList.remove('hdr-morphing', 'hdr-morph-open', 'hdr-morph-close');
+                }
+
+                hdr.classList.toggle('hdr-minimized', targetMin);
+                const coreBtn = document.getElementById('header-core-btn');
+                if (coreBtn) coreBtn.setAttribute('aria-expanded', String(!targetMin));
+
+                if (hMode === 'manual') {
+                    try { localStorage.setItem('strict_hdr_min', targetMin ? '1' : '0'); } catch (e) {}
+                }
+                app.updateGCalStatusUI(app.isSyncing);
+                app.refreshHeaderImportantDock();
+                app.syncHeaderHeightVar();
+                setTimeout(() => app.syncHeaderHeightVar(), 460);
+            },
+
+            toggleHeaderTransform: () => {
+                if (app._hdrLaunchTimer) { clearTimeout(app._hdrLaunchTimer); app._hdrLaunchTimer = null; }
+                const p = app.prefs || app.defaultPrefs();
+                if (p.hdrMode === 'full') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    const shell = document.querySelector('.app-shell');
+                    if (shell) shell.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                app._hdrLockUntil = Date.now() + 850;
+                app._hdrTapLockUntil = Date.now() + 260;
+                app.setHeaderMinimized(!app.headerMinimized, true);
+            },
+
+            minimizeHeader: (fromTap = false) => {
+                const p = app.prefs || app.defaultPrefs();
+                if (p.hdrMode !== 'auto') return;
+                const lockUntil = fromTap ? app._hdrTapLockUntil : app._hdrLockUntil;
+                if (Date.now() < lockUntil) return;
+                if (!app.headerMinimized) app.setHeaderMinimized(true, true);
+            },
+
+            initHeaderTransformer: () => {
+                if (app._hdrImmersionBound) return;
+                app._hdrImmersionBound = true;
+
+                const p = app.prefs || app.defaultPrefs();
+                const hMode = ['auto', 'manual', 'full'].includes(p.hdrMode) ? p.hdrMode : 'auto';
+                if (hMode === 'full') {
+                    app.setHeaderMinimized(false, false);
+                } else if (hMode === 'manual') {
+                    const savedMin = localStorage.getItem('strict_hdr_min');
+                    if (savedMin === '0') {
+                        app.setHeaderMinimized(false, false);
+                    } else {
+                        // Start visibly expanded briefly, then play Transformer fold on open
+                        app.setHeaderMinimized(false, false);
+                        const runManualFold = () => {
+                            if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
+                            app._hdrLaunchTimer = setTimeout(() => {
+                                app._hdrLaunchTimer = null;
+                                if ((app.prefs || app.defaultPrefs()).hdrMode === 'manual' && !app.headerMinimized) {
+                                    app.setHeaderMinimized(true, true);
+                                }
+                            }, 520);
+                        };
+                        if (window._splashDone) runManualFold();
+                        else window._onSplashDismissed = runManualFold;
+                    }
+                } else {
+                    // Auto mode: start visibly expanded, then play Transformer fold right after splash clears
+                    app.setHeaderMinimized(false, false);
+                    const runAutoFold = () => {
+                        if (app._hdrLaunchTimer) clearTimeout(app._hdrLaunchTimer);
+                        app._hdrLaunchTimer = setTimeout(() => {
+                            app._hdrLaunchTimer = null;
+                            if ((app.prefs || app.defaultPrefs()).hdrMode === 'auto' && !app.headerMinimized) {
+                                app.setHeaderMinimized(true, true);
+                            }
+                        }, 560);
+                    };
+                    if (window._splashDone) runAutoFold();
+                    else window._onSplashDismissed = runAutoFold;
+                }
+
+                // Outside tap minimizes cleanly (only when tapping outside the header)
+                document.addEventListener('pointerdown', (e) => {
+                    const hdr = document.getElementById('app-header');
+                    if (!hdr || app.headerMinimized) return;
+                    if (hdr.contains(e.target)) {
+                        if (app._hdrLaunchTimer) { clearTimeout(app._hdrLaunchTimer); app._hdrLaunchTimer = null; }
+                        return;
+                    }
+                    app.minimizeHeader(true);
+                }, { passive: true });
+
+                // Only minimize on genuine vertical main-page scrolling (immune to bottom-clamp reflow)
+                const onHdrScroll = (e) => {
+                    if (app.headerMinimized) return;
+                    if (Date.now() < app._hdrLockUntil) return;
+                    const t = e.target;
+                    const isMainScroll = (t === document || t === window || t === document.documentElement || t === document.body || (t && t.classList && t.classList.contains('app-shell')));
+                    if (!isMainScroll) return;
+                    const curY = app.getMainScrollY();
+                    if (Math.abs(curY - (app._hdrExpandScrollY || 0)) >= 28) {
+                        app.minimizeHeader(false);
+                    }
+                };
+                window.addEventListener('scroll', onHdrScroll, { capture: true, passive: true });
+
+                window.addEventListener('wheel', (e) => {
+                    if (app.headerMinimized) return;
+                    if (Date.now() < app._hdrLockUntil) return;
+                    if (e.target && e.target.closest && e.target.closest('#app-header')) return;
+                    if (Math.abs(e.deltaY) >= 20) app.minimizeHeader(false);
+                }, { passive: true });
+
+                // Genuine vertical touch drag detection (works cleanly even when at scroll bottom/top edge)
+                let _hdrTouchY = null;
+                document.addEventListener('touchstart', (e) => {
+                    if (app.headerMinimized || e.touches.length !== 1) { _hdrTouchY = null; return; }
+                    const hdr = document.getElementById('app-header');
+                    if (hdr && hdr.contains(e.target)) { _hdrTouchY = null; return; }
+                    _hdrTouchY = e.touches[0].clientY;
+                }, { passive: true });
+                document.addEventListener('touchmove', (e) => {
+                    if (_hdrTouchY === null || app.headerMinimized || Date.now() < app._hdrLockUntil) return;
+                    if (Math.abs(e.touches[0].clientY - _hdrTouchY) >= 28) {
+                        _hdrTouchY = null;
+                        app.minimizeHeader(false);
+                    }
+                }, { passive: true });
+
+                const wing = document.getElementById('hdr-fold-wing');
+                if (wing) {
+                    wing.addEventListener('click', (e) => {
+                        if (e.target && e.target.closest && e.target.closest('button')) {
+                            setTimeout(() => app.minimizeHeader(true), 220);
+                        }
+                    });
+                }
+            },
+
+            renderPrefsUI: () => {
+                const p = app.prefs || app.defaultPrefs();
+                ['hdrTransformerFx', 'hdrKeepStreak', 'hdrKeepProgress', 'hdrKeepSyncAlert', 'hdrKeepGoalBanner', 'navAutoHide', 'navDarkBackdrop', 'navGlow', 'navAlwaysWings', 'stateHandoff', 'resumeLastTab', 'focusChime', 'focusAutoFullscreen', 'confirmTabJumps', 'showGoalBanner', 'showSplash', 'reducedMotion', 'compactUI'].forEach(k => {
+                    const el = document.getElementById('pref-' + k);
+                    if (el) el.checked = Boolean(p[k]);
+                });
+                const hMode = ['auto', 'manual', 'full'].includes(p.hdrMode) ? p.hdrMode : 'auto';
+                const hLbl = document.getElementById('pref-hdrmode-label');
+                const hDesc = document.getElementById('pref-hdrmode-desc');
+                const hNames = { auto: 'Auto', manual: 'Manual', full: 'Full' };
+                const hDescs = {
+                    auto: 'Auto folds into top-left 21 icon on scroll or outside tap. Tap 21 to transform open.',
+                    manual: 'Tap the top-left 21 icon anytime to fold or unfold. Never auto-hides on its own.',
+                    full: 'Classic always-expanded top bar with all controls permanently visible.'
+                };
+                if (hLbl) hLbl.innerText = hNames[hMode];
+                if (hDesc) hDesc.innerText = hDescs[hMode];
+                ['auto', 'manual', 'full'].forEach(m => {
+                    const b = document.getElementById('pref-hdrmode-' + m);
+                    if (b) b.className = `py-1.5 rounded-lg transition-colors ${hMode === m ? 'bg-white dark:bg-zinc-800 shadow-sm text-cyan-600 dark:text-cyan-400' : 'text-slate-500 dark:text-zinc-400'}`;
+                });
+
+                const sec = parseInt(p.autoPollSec, 10) || 0;
+                const lbl = document.getElementById('pref-poll-label');
+                if (lbl) lbl.innerText = sec > 0 ? `${sec}s` : 'Off';
+                [0, 30, 60].forEach(v => {
+                    const b = document.getElementById('pref-poll-' + v);
+                    if (b) b.className = `py-1.5 rounded-lg transition-colors ${sec === v ? 'bg-white dark:bg-zinc-800 shadow-sm text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'}`;
+                });
+            },
+
+            setPref: (key, val) => {
+                if (!app.prefs) app.prefs = app.defaultPrefs();
+                app.prefs[key] = val;
+                try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                app.applyPrefs();
+                if (key === 'hdrMode') {
+                    if (val === 'full') app.setHeaderMinimized(false, true);
+                    else if (val === 'auto') app.setHeaderMinimized(true, true);
+                }
+                app.saveUIState(true);
+            },
+
+            resetPrefs: async () => {
+                if (!(await app.askConfirm('Reset all Advanced Settings to default values?', 'Reset'))) return;
+                app.prefs = app.defaultPrefs();
+                try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                app.applyPrefs();
+                app.saveUIState(true);
+            },
+
+            setupAutoPoll: () => {
+                if (app.autoPollTimer) { clearInterval(app.autoPollTimer); app.autoPollTimer = null; }
+                const sec = parseInt((app.prefs && app.prefs.autoPollSec), 10) || 0;
+                if (sec > 0) {
+                    app.autoPollTimer = setInterval(() => {
+                        if (document.visibilityState === 'visible' && navigator.onLine !== false && app.isGCalConnected() && !app.isSyncing) {
+                            app.syncGCal(true, true);
+                        }
+                    }, sec * 1000);
+                }
+            },
+
+            getUIStateSnapshot: () => ({
+                currentTab: app.currentTab,
+                lastProdTab: app.lastProdTab || 'stats',
+                statsSubTab: app.statsSubTab || 'vision',
+                logSubTab: app.logSubTab || 'history',
+                vrDate: app.vrDate || app.getTodayISO(),
+                currentLogDate: app.currentLogDate || app.getTodayISO(),
+                visionPlanDate: app.visionPlanDate || app.getTodayISO(),
+                vrHabitScope: app.vrHabitScope || 'year',
+                focusHistoryScope: app.focusHistoryScope || 'today',
+                theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+                prefs: app.prefs || app.defaultPrefs(),
+                updatedAt: app.uiStateUpdatedAt || 0
+            }),
+
+            saveUIState: (triggerSync = false) => {
+                app.uiStateUpdatedAt = Date.now();
+                const snap = app.getUIStateSnapshot();
+                try { localStorage.setItem('strict_ui_state', JSON.stringify(snap)); } catch (e) {}
+                if (triggerSync && app.isGCalConnected() && (!app.prefs || app.prefs.stateHandoff !== false)) {
+                    try { localStorage.setItem('strict_pending_sync', '1'); } catch (e) {}
+                    app.scheduleAutoSync();
+                }
+            },
+
+            restoreUIStateLocal: () => {
+                try {
+                    const s = JSON.parse(localStorage.getItem('strict_ui_state'));
+                    if (!s || typeof s !== 'object') return;
+                    app.uiStateUpdatedAt = parseInt(s.updatedAt, 10) || 0;
+                    if (['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(s.currentTab)) app.currentTab = s.currentTab;
+                    if (['stats', 'log', 'schedule', 'plan'].includes(s.lastProdTab)) app.lastProdTab = s.lastProdTab;
+                    if (['vision', 'detailed'].includes(s.statsSubTab)) app.statsSubTab = s.statsSubTab;
+                    if (['history', 'journal'].includes(s.logSubTab)) app.logSubTab = s.logSubTab;
+                    if (['today', '7d', 'all'].includes(s.focusHistoryScope)) app.focusHistoryScope = s.focusHistoryScope;
+                    if (s.vrDate) app.vrDate = s.vrDate;
+                    if (s.currentLogDate && s.currentLogDate <= app.getTodayISO()) app.currentLogDate = s.currentLogDate;
+                    if (s.visionPlanDate) app.visionPlanDate = s.visionPlanDate;
+                } catch (e) {}
+            },
+
+            applyRemoteUIState: (s) => {
+                const srvTs = parseInt(s.updatedAt, 10) || 0;
+                if (srvTs <= (app.uiStateUpdatedAt || 0)) return;
+                app.uiStateUpdatedAt = srvTs;
+
+                if (s.prefs && typeof s.prefs === 'object') {
+                    app.prefs = { ...app.defaultPrefs(), ...s.prefs };
+                    try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                    app.applyPrefs();
+                }
+                if (s.theme === 'dark' || s.theme === 'light') {
+                    const wantDark = s.theme === 'dark';
+                    document.documentElement.classList.toggle('dark', wantDark);
+                    localStorage.setItem('strict_theme', s.theme);
+                    const tc = document.querySelector('meta[name="theme-color"]');
+                    if (tc && !document.body.classList.contains('phone-framed')) tc.setAttribute('content', wantDark ? '#09090b' : '#f8fafc');
+                }
+                if (['week', 'month', 'year'].includes(s.vrHabitScope)) {
+                    app.vrHabitScope = s.vrHabitScope;
+                    try { localStorage.setItem('strict_vr_habit_scope', s.vrHabitScope); } catch (e) {}
+                }
+                if (['today', '7d', 'all'].includes(s.focusHistoryScope)) app.focusHistoryScope = s.focusHistoryScope;
+                if (['vision', 'detailed'].includes(s.statsSubTab)) app.statsSubTab = s.statsSubTab;
+                if (['history', 'journal'].includes(s.logSubTab) && !app.journalDirty) app.logSubTab = s.logSubTab;
+                if (['stats', 'log', 'schedule', 'plan'].includes(s.lastProdTab)) app.lastProdTab = s.lastProdTab;
+                if (s.vrDate) app.vrDate = s.vrDate;
+                if (s.currentLogDate && s.currentLogDate <= app.getTodayISO() && !app.journalDirty) app.currentLogDate = s.currentLogDate;
+                if (s.visionPlanDate) {
+                    app.visionPlanDate = s.visionPlanDate;
+                    localStorage.setItem('strict_vision_plan_date', s.visionPlanDate);
+                }
+                try { localStorage.setItem('strict_ui_state', JSON.stringify(app.getUIStateSnapshot())); } catch (e) {}
+
+                const isTyping = document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName);
+                const hasOpenModal = Boolean(document.querySelector('.modal-overlay.open'));
+                if (!isTyping && !hasOpenModal && !app.journalDirty && ['stats', 'focus', 'finance', 'log', 'schedule', 'plan'].includes(s.currentTab) && s.currentTab !== app.currentTab) {
+                    app.switchTab(s.currentTab, true);
+                }
+            },
+
             openAdvancedSettings: () => {
+                app.renderPrefsUI();
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
                 document.getElementById('advanced-settings-modal').classList.add('open');
@@ -7005,7 +7983,7 @@
                 if (dot) dot.classList.toggle('hidden', active.length === 0);
                 if (!banner) return;
 
-                if (active.length === 0) {
+                if (active.length === 0 || (app.prefs && app.prefs.showGoalBanner === false)) {
                     banner.className = 'hidden';
                     banner.innerHTML = '';
                     app.syncHeaderHeightVar();
@@ -7021,10 +7999,10 @@
                 const isSoon = daysLeft !== null && daysLeft > 14 && daysLeft <= 45;
 
                 const stripCls = isOverdue || isUrgent
-                    ? 'bg-gradient-to-r from-rose-500/15 via-rose-500/5 to-transparent dark:from-rose-950/60 dark:via-zinc-950 dark:to-zinc-950 border-b border-rose-500/30'
+                    ? 'bg-gradient-to-r from-rose-50/90 via-white/85 to-white/85 dark:from-rose-950/80 dark:via-zinc-950/80 dark:to-zinc-950/80 border-b border-rose-500/30'
                     : isSoon
-                        ? 'bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent dark:from-amber-950/50 dark:via-zinc-950 dark:to-zinc-950 border-b border-amber-500/30'
-                        : 'bg-gradient-to-r from-amber-500/10 via-blue-500/5 to-transparent dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 border-b border-amber-500/25 dark:border-amber-500/20';
+                        ? 'bg-gradient-to-r from-amber-50/90 via-white/85 to-white/85 dark:from-amber-950/75 dark:via-zinc-950/80 dark:to-zinc-950/80 border-b border-amber-500/30'
+                        : 'bg-gradient-to-r from-amber-50/85 via-white/85 to-white/85 dark:from-zinc-900/85 dark:via-zinc-950/80 dark:to-zinc-950/80 border-b border-amber-500/25 dark:border-amber-500/20';
 
                 const beaconCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
                 const barFillCls = isOverdue || isUrgent ? 'bg-rose-500' : 'bg-amber-500';
@@ -7369,20 +8347,57 @@
                 audioGain: null
             },
 
-            saveFocusState: () => {
+            getFocusStateSnapshot: () => {
                 const f = app.focus;
-                try {
-                    localStorage.setItem('strict_focus_state', JSON.stringify({
-                        mode: f.mode, pomoPhase: f.pomoPhase, pomoRound: f.pomoRound,
-                        pomoFocusMin: f.pomoFocusMin, pomoShortMin: f.pomoShortMin, pomoLongMin: f.pomoLongMin,
-                        timerMin: f.timerMin, category: f.category, taskId: f.taskId,
-                        strictMode: f.strictMode, autoLog: f.autoLog, primePrompt: f.primePrompt, sound: f.sound, volume: f.volume,
-                        running: f.running, paused: f.paused, startedAt: f.startedAt,
-                        accumulatedMs: f.accumulatedMs, targetMs: f.targetMs, distractions: f.distractions,
-                        onBreak: f.onBreak, breakTargetMs: f.breakTargetMs, breakStartedAt: f.breakStartedAt, breakResumeAfter: f.breakResumeAfter,
-                        sessionStartedAt: f.sessionStartedAt, curFocusBeginWall: f.curFocusBeginWall, curFocusStartAt: f.curFocusStartAt, curFocusAccMs: f.curFocusAccMs, segments: f.segments
-                    }));
-                } catch (e) {}
+                const p = app.prime || {};
+                return {
+                    mode: f.mode, pomoPhase: 'focus', pomoRound: f.pomoRound,
+                    pomoFocusMin: f.pomoFocusMin, pomoShortMin: f.pomoShortMin, pomoLongMin: f.pomoLongMin,
+                    timerMin: f.timerMin, category: f.category, taskId: f.taskId,
+                    strictMode: f.strictMode, autoLog: f.autoLog, primePrompt: f.primePrompt, volume: f.volume,
+                    running: f.running, paused: f.paused, startedAt: f.startedAt,
+                    accumulatedMs: f.accumulatedMs, targetMs: f.targetMs, distractions: f.distractions,
+                    onBreak: f.onBreak, breakTargetMs: f.breakTargetMs, breakStartedAt: f.breakStartedAt, breakResumeAfter: f.breakResumeAfter,
+                    onPrime: f.onPrime, primePaused: f.primePaused, primeTargetMs: f.primeTargetMs, primeStartedAt: f.primeStartedAt, primeAccumulatedMs: f.primeAccumulatedMs,
+                    primeDurMin: p.durMin || 15,
+                    primeOnlineUrl: (p.source === 'youtube' || p.source === 'url') ? (p.onlineUrl || '') : '',
+                    sessionStartedAt: f.sessionStartedAt, curFocusBeginWall: f.curFocusBeginWall, curFocusStartAt: f.curFocusStartAt, curFocusAccMs: f.curFocusAccMs, segments: f.segments || [],
+                    updatedAt: app.focusStateUpdatedAt || 0
+                };
+            },
+
+            saveFocusState: (skipCloudSync = false) => {
+                if (!skipCloudSync) app.focusStateUpdatedAt = Date.now();
+                const snap = app.getFocusStateSnapshot();
+                try { localStorage.setItem('strict_focus_state', JSON.stringify(snap)); } catch (e) {}
+                if (!skipCloudSync && app.isGCalConnected() && (!app.prefs || app.prefs.stateHandoff !== false)) {
+                    try { localStorage.setItem('strict_pending_sync', '1'); } catch (e) {}
+                    app.scheduleAutoSync();
+                }
+            },
+
+            applyRemoteFocusState: (remote) => {
+                const srvTs = parseInt(remote.updatedAt, 10) || 0;
+                if (srvTs <= (app.focusStateUpdatedAt || 0)) return;
+                app.focusStateUpdatedAt = srvTs;
+                const f = app.focus;
+                if (f.tickTimer) { clearInterval(f.tickTimer); f.tickTimer = null; }
+                Object.assign(f, remote, { pomoPhase: 'focus', primeWaitingMedia: false, tickTimer: null, wakeLock: null, audioCtx: f.audioCtx, audioNodes: null, audioGain: null, leftAt: 0 });
+                if (remote.primeDurMin && app.prime) app.prime.durMin = remote.primeDurMin;
+                if (remote.primeOnlineUrl && app.prime && remote.primeOnlineUrl !== app.prime.onlineUrl) {
+                    const inp = document.getElementById('pm-yt-input');
+                    if (inp) inp.value = remote.primeOnlineUrl;
+                    app.loadPrimeOnlineLink(true);
+                }
+                f.targetMs = app.getFocusTargetMs();
+                app.saveFocusState(true);
+                if (f.running || f.onBreak || (f.onPrime && !f.primePaused)) {
+                    app.startFocusTicker();
+                    app.tickFocus();
+                } else {
+                    app.updateFocusClockUI();
+                }
+                if (app.currentTab === 'focus') app.renderFocus();
             },
 
             initFocus: () => {
@@ -7390,18 +8405,16 @@
                 try {
                     const saved = JSON.parse(localStorage.getItem('strict_focus_state'));
                     if (saved && typeof saved === 'object') {
+                        app.focusStateUpdatedAt = parseInt(saved.updatedAt, 10) || 0;
                         Object.assign(f, saved, { tickTimer: null, wakeLock: null, audioCtx: null, audioNodes: null, audioGain: null, leftAt: 0 });
+                        if (saved.primeDurMin && app.prime) app.prime.durMin = saved.primeDurMin;
                     }
                 } catch (e) {}
-                f.onPrime = false;
-                f.primePaused = false;
                 f.primeWaitingMedia = false;
-                f.primeStartedAt = 0;
-                f.primeAccumulatedMs = 0;
                 f.pomoPhase = 'focus';
                 if (typeof app.initPrimeAudio === 'function') app.initPrimeAudio();
                 f.targetMs = app.getFocusTargetMs();
-                if (f.running || f.onBreak) {
+                if (f.running || f.onBreak || (f.onPrime && !f.primePaused)) {
                     app.startFocusTicker();
                     app.tickFocus();
                 }
@@ -7739,6 +8752,7 @@
             },
 
             playFocusChime: (kind = 'done') => {
+                if (app.prefs && app.prefs.focusChime === false) return;
                 const ctx = app.ensureAudioCtx();
                 if (!ctx) return;
                 try {
@@ -7882,7 +8896,7 @@
                 app.saveFocusState();
                 app.renderFocus();
 
-                if (f.strictMode && !f.onBreak) app.openStrictOverlay();
+                if (f.strictMode && !f.onBreak && (!app.prefs || app.prefs.focusAutoFullscreen !== false)) app.openStrictOverlay();
             },
 
             resetFocus: async () => {
@@ -8078,12 +9092,12 @@
             },
 
 
-            deleteFocusSession: async (id) => {
-                const today = app.getTodayISO();
-                const entry = app.logs[today];
+            deleteFocusSession: async (id, dateStr = null) => {
+                const targetDate = dateStr || app.getTodayISO();
+                const entry = app.logs[targetDate];
                 if (!entry || !Array.isArray(entry.focusSessions)) return;
                 const sess = entry.focusSessions.find(s => s.id === id);
-                if (!sess || !(await app.askConfirm(`Remove "${sess.label}" (${sess.mins}m) from today's focus log?`, 'Remove'))) return;
+                if (!sess || !(await app.askConfirm(`Remove "${sess.label}" (${sess.mins}m) from ${targetDate === app.getTodayISO() ? "today's" : targetDate} focus log?`, 'Remove'))) return;
 
                 entry.focusSessions = entry.focusSessions.filter(s => s.id !== id);
                 if (sess.autoLogged && ['study', 'practice', 'revision'].includes(sess.category)) {
@@ -8092,6 +9106,8 @@
                     entry[sess.category] = next > 0 ? String(next) : '';
                 }
                 entry.updatedAt = Math.max(Date.now(), (entry.updatedAt || 0) + 1000);
+                if (!Array.isArray(app.pendingFocusDeletes)) app.pendingFocusDeletes = [];
+                if (!app.pendingFocusDeletes.includes(id)) app.pendingFocusDeletes.push(id);
                 app.save();
                 app.syncFocusToOpenViews();
                 app.renderFocusHistory();
@@ -8261,6 +9277,7 @@
                     pill.className = `${showPill ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-black ${pCls}`;
                 }
                 if (pillTime) pillTime.innerText = isPrime ? `PRIME ${timeStr}` : isBreak ? `BRK ${timeStr}` : timeStr;
+                if (typeof app.refreshHeaderImportantDock === 'function') app.refreshHeaderImportantDock();
 
                 // Action button: "Start Work" during Priming, "End" during active Focus/Break
                 const isActive = Boolean(f.running || f.paused || isBreak || isPrime);
@@ -8279,17 +9296,51 @@
                 if (f.running || isBreak || (isPrime && !f.primePaused)) document.title = `${timeStr} · ${statusTxt} — 21`;
             },
 
+            focusHistoryScope: 'today',
+
+            setFocusHistoryScope: (scope) => {
+                if (!['today', '7d', 'all'].includes(scope)) return;
+                app.focusHistoryScope = scope;
+                app.renderFocusHistory();
+                if (typeof app.saveUIState === 'function') app.saveUIState(true);
+            },
+
             renderFocusHistory: () => {
                 const today = app.getTodayISO();
-                const sessions = (app.logs[today] && Array.isArray(app.logs[today].focusSessions)) ? app.logs[today].focusSessions : [];
-                const totalMins = sessions.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0);
-                const totalSlips = sessions.reduce((a, s) => a + (parseInt(s.distractions, 10) || 0), 0);
+                const scope = ['today', '7d', 'all'].includes(app.focusHistoryScope) ? app.focusHistoryScope : 'today';
+                const min7d = app.addDaysISO(today, -6);
+
+                ['today', '7d', 'all'].forEach(s => {
+                    const b = document.getElementById('fc-hs-' + s);
+                    if (b) b.className = `px-2 py-0.5 rounded-md transition-colors ${scope === s ? 'bg-white dark:bg-zinc-800 shadow-sm text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'}`;
+                });
+                const titleEl = document.getElementById('fc-hist-title');
+                if (titleEl) titleEl.innerText = scope === 'today' ? "Today's Focus" : scope === '7d' ? 'Last 7 Days' : 'All Focus History';
+
+                const dates = Object.keys(app.logs || {})
+                    .filter(d => {
+                        const arr = app.logs[d] && app.logs[d].focusSessions;
+                        if (!Array.isArray(arr) || arr.length === 0) return false;
+                        if (scope === 'today') return d === today;
+                        if (scope === '7d') return d >= min7d && d <= today;
+                        return true;
+                    })
+                    .sort((a, b) => b.localeCompare(a));
+
+                let totalMins = 0, totalCount = 0, totalSlips = 0;
+                dates.forEach(d => {
+                    (app.logs[d].focusSessions || []).forEach(s => {
+                        totalMins += (parseInt(s.mins, 10) || 0);
+                        totalSlips += (parseInt(s.distractions, 10) || 0);
+                        totalCount++;
+                    });
+                });
 
                 const mEl = document.getElementById('fc-stat-mins');
                 const cEl = document.getElementById('fc-stat-count');
                 const sEl = document.getElementById('fc-stat-slips');
                 if (mEl) mEl.innerText = totalMins >= 60 ? `${Math.floor(totalMins / 60)}h ${totalMins % 60}m` : `${totalMins}m`;
-                if (cEl) cEl.innerText = sessions.length;
+                if (cEl) cEl.innerText = totalCount;
                 if (sEl) {
                     sEl.innerText = totalSlips;
                     sEl.className = `text-sm font-black font-mono mt-0.5 ${totalSlips > 0 ? 'text-rose-500' : 'text-emerald-500'}`;
@@ -8297,25 +9348,39 @@
 
                 const list = document.getElementById('fc-sessions-list');
                 if (!list) return;
-                if (sessions.length === 0) {
-                    list.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-4">No focus sessions completed today.</p>`;
+                if (totalCount === 0) {
+                    const emptyMsg = scope === 'today' ? 'No focus sessions completed today.' : scope === '7d' ? 'No focus sessions in the last 7 days.' : 'No focus sessions recorded yet.';
+                    list.innerHTML = `<p class="text-[11px] font-mono text-slate-400 text-center py-4">${emptyMsg}</p>`;
                     return;
                 }
-                list.innerHTML = sessions.map(s => `
-                    <div onclick="app.openFocusSessionModal('${today}', '${s.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold truncate">${escapeHTML(s.label)}</div>
-                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[9.5px] font-mono text-slate-400">
-                                <span class="uppercase font-bold text-blue-500">${escapeHTML(s.category)}</span>
-                                <span>· ${s.mins >= 60 ? `${Math.floor(s.mins / 60)}h ${s.mins % 60}m` : `${s.mins}m`}</span>
-                                ${s.breakCount > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">· ${s.breakCount} ${s.breakCount === 1 ? 'break' : 'breaks'}</span>` : ''}
-                                ${s.endedAt ? `<span>· ${escapeHTML(s.endedAt)}</span>` : ''}
-                                ${s.distractions > 0 ? `<span class="text-rose-500 font-bold">· ${s.distractions} slips</span>` : '<span class="text-emerald-500">· Clean</span>'}
+
+                const fmtM = (m) => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+                list.innerHTML = dates.map(d => {
+                    const daySess = app.logs[d].focusSessions || [];
+                    const dayMins = daySess.reduce((a, s) => a + (parseInt(s.mins, 10) || 0), 0);
+                    const [yy, mm, dd] = d.split('-').map(Number);
+                    const dLbl = d === today ? 'Today' : (yy ? new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : d);
+                    const headerHtml = scope === 'today' ? '' : `
+                        <div class="flex items-center justify-between px-1 pt-1 text-[9.5px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                            <span class="${d === today ? 'text-emerald-500' : ''}">${dLbl} · ${d}</span>
+                            <span>${fmtM(dayMins)} (${daySess.length})</span>
+                        </div>`;
+                    const rowsHtml = daySess.map(s => `
+                        <div onclick="app.openFocusSessionModal('${d}', '${s.id}')" class="cursor-pointer p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 transition-colors flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${escapeHTML(s.label)}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[9.5px] font-mono text-slate-400">
+                                    <span class="uppercase font-bold text-blue-500">${escapeHTML(s.category)}</span>
+                                    <span>· ${fmtM(parseInt(s.mins, 10) || 0)}</span>
+                                    ${s.breakCount > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">· ${s.breakCount} ${s.breakCount === 1 ? 'break' : 'breaks'}</span>` : ''}
+                                    ${s.endedAt ? `<span>· ${escapeHTML(s.endedAt)}</span>` : ''}
+                                    ${s.distractions > 0 ? `<span class="text-rose-500 font-bold">· ${s.distractions} slips</span>` : '<span class="text-emerald-500">· Clean</span>'}
+                                </div>
                             </div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); app.deleteFocusSession('${s.id}')" title="Remove Session" class="text-slate-400 hover:text-rose-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
-                    </div>
-                `).join('');
+                            <button type="button" onclick="event.stopPropagation(); app.deleteFocusSession('${s.id}', '${d}')" title="Remove Session" class="text-slate-400 hover:text-rose-500 p-1 shrink-0"><i class="fas fa-times text-xs"></i></button>
+                        </div>`).join('');
+                    return `<div class="space-y-1.5">${headerHtml}${rowsHtml}</div>`;
+                }).join('');
             },
 
             openFocusSessionModal: (dateStr, sessionId) => {
@@ -8735,7 +9800,8 @@
                 ],
                 transactions: [],
                 debts: [],
-                updatedAt: 0
+                updatedAt: 0,
+                settingsUpdatedAt: 0
             }),
 
             normalizeFinanceData: (raw) => {
@@ -8748,7 +9814,8 @@
                     accounts: (Array.isArray(raw.accounts) && raw.accounts.length > 0) ? raw.accounts : def.accounts,
                     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
                     debts: Array.isArray(raw.debts) ? raw.debts : [],
-                    updatedAt: parseInt(raw.updatedAt, 10) || 0
+                    updatedAt: parseInt(raw.updatedAt, 10) || 0,
+                    settingsUpdatedAt: parseInt(raw.settingsUpdatedAt, 10) || parseInt(raw.updatedAt, 10) || 0
                 };
             },
 
@@ -9067,7 +10134,7 @@
 
                 const accName = (id) => {
                     const a = (f.accounts || []).find(x => x.id === id);
-                    return a ? a.name : 'Wallet';
+                    return a ? a.name : 'Money Type';
                 };
 
                 const filtered = (f.transactions || [])
@@ -9119,7 +10186,7 @@
                                         <i class="fas ${meta.icon} text-xs"></i>
                                     </span>
                                     <div class="min-w-0 flex-1">
-                                        <div class="text-xs font-bold truncate">${escapeHTML(isTr ? (tx.note || 'Wallet Transfer') : (tx.category || 'Other'))}</div>
+                                        <div class="text-xs font-bold truncate">${escapeHTML(isTr ? (tx.note || 'Money Type Transfer') : (tx.category || 'Other'))}</div>
                                         <div class="text-[10px] text-slate-400 truncate">${escapeHTML(sub)}</div>
                                     </div>
                                 </div>
@@ -9144,7 +10211,7 @@
 
                 document.getElementById('fn-tx-cat-wrap').classList.toggle('hidden', isTr);
                 document.getElementById('fn-tx-to-acc-wrap').classList.toggle('hidden', !isTr);
-                document.getElementById('fn-tx-acc-lbl').innerText = isTr ? 'From Wallet' : 'Wallet';
+                document.getElementById('fn-tx-acc-lbl').innerText = isTr ? 'From Money Type' : 'Money Type';
 
                 if (!isTr) {
                     const cats = app.financeCategories[mode] || app.financeCategories.expense;
@@ -9154,7 +10221,7 @@
                 }
 
                 const isEdit = Boolean(document.getElementById('fn-tx-id').value);
-                document.getElementById('fn-tx-modal-title').innerText = isEdit ? 'Edit Transaction' : (isInc ? 'New Income' : isTr ? 'Wallet Transfer' : 'New Expense');
+                document.getElementById('fn-tx-modal-title').innerText = isEdit ? 'Edit Transaction' : (isInc ? 'New Income' : isTr ? 'Money Type Transfer' : 'New Expense');
                 const sub = document.getElementById('fn-tx-submit');
                 sub.innerText = isEdit ? 'Update' : (isInc ? 'Save Income' : isTr ? 'Transfer' : 'Save Expense');
                 sub.className = `flex-1 py-3 text-white font-bold text-sm rounded-xl ${isInc ? 'bg-emerald-600' : isTr ? 'bg-indigo-600' : 'bg-rose-600'}`;
@@ -9205,7 +10272,7 @@
                 const note = document.getElementById('fn-tx-note').value.trim();
 
                 if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
-                if (type === 'transfer' && accountId === toAccountId) { alert('Select two different wallets for a transfer.'); return; }
+                if (type === 'transfer' && accountId === toAccountId) { alert('Select two different money types for a transfer.'); return; }
 
                 const nowMs = Date.now();
                 if (id) {
@@ -9229,7 +10296,7 @@
                 const isInc = tx.type === 'income', isTr = tx.type === 'transfer';
                 const accName = (accId) => {
                     const a = (app.finance.accounts || []).find(x => x.id === accId);
-                    return a ? a.name : 'Wallet';
+                    return a ? a.name : 'Money Type';
                 };
 
                 const iconEl = document.getElementById('ftd-icon');
@@ -9241,7 +10308,7 @@
                 pillEl.innerText = isInc ? 'Income' : isTr ? 'Transfer' : 'Expense';
                 pillEl.className = `inline-block text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md ${isInc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : isTr ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' : 'bg-rose-500/15 text-rose-500'}`;
 
-                document.getElementById('ftd-title').innerText = isTr ? 'Wallet Transfer' : (tx.category || 'Other');
+                document.getElementById('ftd-title').innerText = isTr ? 'Money Type Transfer' : (tx.category || 'Other');
 
                 let datePretty = tx.date || '--';
                 if (tx.date && /^\d{4}-\d{2}-\d{2}$/.test(tx.date)) {
@@ -9256,8 +10323,8 @@
                 const rows = [
                     { k: 'Date', v: `${datePretty}${loggedAt ? ` · ${loggedAt}` : ''}` },
                     isTr
-                        ? { k: 'Wallets', v: `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` }
-                        : { k: 'Wallet', v: accName(tx.accountId) },
+                        ? { k: 'Money Types', v: `${accName(tx.accountId)} → ${accName(tx.toAccountId)}` }
+                        : { k: 'Money Type', v: accName(tx.accountId) },
                     ...(tx.paymentMode ? [{ k: 'Payment Form', v: tx.paymentMode }] : []),
                     { k: 'Category', v: isTr ? 'Transfer' : (tx.category || 'Other') }
                 ];
@@ -9329,16 +10396,20 @@
             },
 
             setFinanceCurrency: (c) => {
+                const now = Date.now();
                 app.finance.currency = c;
-                app.finance.updatedAt = Date.now();
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
             },
 
             saveFinanceBudget: () => {
+                const now = Date.now();
                 app.finance.monthlyBudget = Math.max(0, parseFloat(document.getElementById('fn-budget-input').value) || 0);
-                app.finance.updatedAt = Date.now();
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 app.save();
                 app.renderFinance();
                 alert(app.finance.monthlyBudget > 0 ? `Monthly budget set to ${app.fmtMoney(app.finance.monthlyBudget)}.` : 'Monthly budget disabled.');
@@ -9349,9 +10420,11 @@
                 const name = document.getElementById('fn-acc-name').value.trim();
                 const open = parseFloat(document.getElementById('fn-acc-open').value) || 0;
                 if (!name) return;
+                const now = Date.now();
                 const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f97316', '#06b6d4', '#ec4899'];
-                app.finance.accounts.push({ id: 'acc_' + Date.now(), name, openingBalance: open, color: colors[app.finance.accounts.length % colors.length] });
-                app.finance.updatedAt = Date.now();
+                app.finance.accounts.push({ id: 'acc_' + now, name, openingBalance: open, color: colors[app.finance.accounts.length % colors.length] });
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 document.getElementById('fn-acc-name').value = '';
                 document.getElementById('fn-acc-open').value = '';
                 app.save();
@@ -9360,11 +10433,13 @@
             },
 
             deleteFinanceAccount: async (id) => {
-                if (app.finance.accounts.length <= 1) { alert('You must keep at least one wallet.'); return; }
+                if (app.finance.accounts.length <= 1) { alert('You must keep at least one money type.'); return; }
                 const acc = app.finance.accounts.find(a => a.id === id);
-                if (!acc || !(await app.askConfirm(`Remove wallet "${acc.name}"?`, 'Remove'))) return;
+                if (!acc || !(await app.askConfirm(`Remove money type "${acc.name}"?`, 'Remove'))) return;
+                const now = Date.now();
                 app.finance.accounts = app.finance.accounts.filter(a => a.id !== id);
-                app.finance.updatedAt = Date.now();
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -9377,7 +10452,9 @@
                 if (amt > 0) app.finance.categoryBudgets[cat] = amt;
                 else delete app.finance.categoryBudgets[cat];
                 document.getElementById('fn-cb-amt').value = '';
-                app.finance.updatedAt = Date.now();
+                const now = Date.now();
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -9385,7 +10462,9 @@
 
             removeCategoryBudget: (cat) => {
                 if (app.finance.categoryBudgets) delete app.finance.categoryBudgets[cat];
-                app.finance.updatedAt = Date.now();
+                const now = Date.now();
+                app.finance.updatedAt = now;
+                app.finance.settingsUpdatedAt = now;
                 app.save();
                 app.openFinanceSetupModal();
                 app.renderFinance();
@@ -9470,7 +10549,7 @@
                 `;
 
                 const accLbl = document.getElementById('fn-settle-acc-lbl');
-                if (accLbl) accLbl.innerText = isLent ? 'Credit To Wallet' : 'Debit From Wallet';
+                if (accLbl) accLbl.innerText = isLent ? 'Credit To Money Type' : 'Debit From Money Type';
                 const accSel = document.getElementById('fn-settle-acc');
                 if (accSel) {
                     accSel.innerHTML = (app.finance.accounts || []).map(a => `<option value="${a.id}">${escapeHTML(a.name)}</option>`).join('');
@@ -9905,8 +10984,9 @@
                 } else {
                     app.setPrimeStatus('Silent Prime');
                 }
+                app.saveFocusState();
                 app.renderFocus();
-                if (f.strictMode) app.openStrictOverlay();
+                if (f.strictMode && (!app.prefs || app.prefs.focusAutoFullscreen !== false)) app.openStrictOverlay();
                 if (waitForMedia) app.playPrimeMedia();
             },
 
@@ -9918,6 +10998,7 @@
                 f.primePaused = true;
                 app.setPrimeStatus('Paused');
                 if (!fromMedia) app.pausePrimeMedia();
+                app.saveFocusState();
                 app.renderFocus();
             },
 
@@ -9930,6 +11011,7 @@
                 app.startFocusTicker();
                 app.requestFocusWakeLock();
                 if (!fromMedia && app.prime.source) app.playPrimeMedia();
+                app.saveFocusState();
                 app.renderFocus();
             },
 
@@ -10302,6 +11384,7 @@
                 }
                 if (app.currentTab === 'stats' && app.statsSubTab === 'detailed') app.renderDetailedStats();
                 if (app.currentTab === 'finance') app.renderFinance();
+                if (typeof app.saveUIState === 'function') app.saveUIState(true);
             },
 
             exportData: () => {
@@ -10313,6 +11396,7 @@
                     visions: app.visions,
                     goals: app.goals,
                     finance: app.finance,
+                    prefs: app.prefs,
                     trash: app.trash,
                     pendingDeletes: app.pendingDeletes,
                     pendingRestores: app.pendingRestores,
@@ -10336,7 +11420,10 @@
                         const nowMs = Date.now();
                         if (Array.isArray(parsed.tasks)) app.tasks = parsed.tasks.map(t => ({ ...t, dirty: true, updatedAt: nowMs }));
                         if (parsed.logs && typeof parsed.logs === 'object') {
-                            Object.keys(parsed.logs).forEach(d => { parsed.logs[d].updatedAt = nowMs; });
+                            Object.keys(parsed.logs).forEach(d => {
+                                parsed.logs[d].updatedAt = nowMs;
+                                parsed.logs[d].journalUpdatedAt = nowMs;
+                            });
                             app.logs = parsed.logs;
                         }
                         if (Array.isArray(parsed.markers)) {
@@ -10356,6 +11443,12 @@
                         if (parsed.finance && typeof parsed.finance === 'object') {
                             app.finance = app.normalizeFinanceData(parsed.finance);
                             app.finance.updatedAt = nowMs;
+                            app.finance.settingsUpdatedAt = nowMs;
+                        }
+                        if (parsed.prefs && typeof parsed.prefs === 'object') {
+                            app.prefs = { ...app.defaultPrefs(), ...parsed.prefs };
+                            try { localStorage.setItem('strict_prefs', JSON.stringify(app.prefs)); } catch (e) {}
+                            app.applyPrefs();
                         }
                         if (Array.isArray(parsed.trash)) app.trash = parsed.trash;
                         if (Array.isArray(parsed.pendingDeletes)) app.pendingDeletes = parsed.pendingDeletes;
