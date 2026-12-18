@@ -1763,6 +1763,15 @@
             detailedChartFilter: 'all',
             habitStackIdx: 0,
             habitStackJustSwiped: false,
+            vrHabitScope: localStorage.getItem('strict_vr_habit_scope') || 'year',
+            setVRHabitScope: (scope) => {
+                if (!['week', 'month', 'year'].includes(scope) || app.vrHabitScope === scope) return;
+                app.vrHabitScope = scope;
+                try { localStorage.setItem('strict_vr_habit_scope', scope); } catch (e) {}
+                app.skipVRAnim = true;
+                app.renderVisionVsReality();
+                app.animateEl(document.getElementById('habit-stack-stage'), 'anim-pop-soft');
+            },
             lastVRAlignment: 0,
             skipVRAnim: false,
             animateEl: (el, cls) => {
@@ -2667,7 +2676,8 @@
             },
 
             // --- FULL HABIT HEATMAP HISTORY (STATS TAB) ---
-            openHeatmapModal: () => {
+            openHeatmapModal: (scope = null) => {
+                if (scope && ['week', 'month', 'year'].includes(scope)) app.heatmapScope = scope;
                 app.heatmapCursor = new Date();
                 document.getElementById('heatmap-modal').classList.add('open');
                 app.renderHeatmapModal();
@@ -4066,6 +4076,201 @@
                 });
             },
 
+            buildVRHabitCard: (dateStr) => {
+                const scope = ['week', 'month', 'year'].includes(app.vrHabitScope) ? app.vrHabitScope : 'year';
+                const todayISO = app.getTodayISO();
+                const [ry, rm, rd] = dateStr.split('-').map(Number);
+                const refDt = new Date(ry, rm - 1, rd);
+                const hasStack = app.markers.length > 1;
+                if (app.habitStackIdx >= app.markers.length) app.habitStackIdx = 0;
+
+                let slidesHtml = '';
+                let stageH = 130;
+
+                if (scope === 'week') {
+                    stageH = 88;
+                    const dayIdx = refDt.getDay();
+                    const diffToMon = dayIdx === 0 ? -6 : 1 - dayIdx;
+                    const start = new Date(refDt);
+                    start.setDate(refDt.getDate() + diffToMon);
+                    const days = [];
+                    for (let i = 0; i < 7; i++) {
+                        const dt = new Date(start);
+                        dt.setDate(start.getDate() + i);
+                        days.push({ dt, iso: app.formatISO(dt) });
+                    }
+
+                    slidesHtml = app.markers.map((m, idx) => {
+                        let hits = 0;
+                        const cells = days.map(({ dt, iso }) => {
+                            const { state, val } = app.evalMarkerStatus(m, iso);
+                            const isFuture = iso > todayISO;
+                            if (state === 'hit') hits++;
+                            const bg = state === 'hit' ? 'bg-emerald-500 text-white'
+                                : state === 'fail' ? 'bg-red-500 text-white'
+                                : isFuture ? 'bg-slate-100/50 dark:bg-zinc-950 border border-dashed border-slate-200 dark:border-zinc-800 text-slate-300 dark:text-zinc-700'
+                                : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400';
+                            const ring = iso === dateStr ? 'ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-zinc-900' : '';
+                            return `
+                            <div title="${iso}: ${val || 'Unlogged'}" class="flex flex-col items-center justify-center py-2 rounded-xl ${bg} ${ring}">
+                                <span class="text-[8.5px] font-mono uppercase opacity-80 leading-none">${dt.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                                <span class="text-xs font-black font-mono mt-1 leading-none">${dt.getDate()}</span>
+                            </div>`;
+                        }).join('');
+                        const pct = Math.round((hits / 7) * 100);
+                        return `
+                        <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
+                            <div class="flex justify-between items-center text-xs mb-2 gap-2">
+                                <span class="font-bold truncate">${escapeHTML(m.label)}</span>
+                                <span class="font-mono text-[10px] text-slate-400 shrink-0">${hits}/7 (${pct}%)</span>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+                        </div>`;
+                    }).join('');
+                } else if (scope === 'month') {
+                    const y = refDt.getFullYear(), mo = refDt.getMonth();
+                    const daysInMonth = new Date(y, mo + 1, 0).getDate();
+                    const firstWeekday = new Date(y, mo, 1).getDay();
+                    const weekRows = Math.ceil((firstWeekday + daysInMonth) / 7);
+                    const monthShort = refDt.toLocaleDateString('en-US', { month: 'short' });
+                    stageH = 42 + weekRows * 28;
+                    const headers = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="text-[8.5px] font-mono font-bold text-center text-slate-400 leading-none pb-1">${d}</div>`).join('');
+
+                    slidesHtml = app.markers.map((m, idx) => {
+                        let hits = 0;
+                        let cells = '';
+                        for (let pad = 0; pad < firstWeekday; pad++) cells += `<div></div>`;
+                        for (let day = 1; day <= daysInMonth; day++) {
+                            const iso = `${y}-${String(mo + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                            const { state, val } = app.evalMarkerStatus(m, iso);
+                            const isFuture = iso > todayISO;
+                            if (state === 'hit') hits++;
+                            const bg = state === 'hit' ? 'bg-emerald-500 text-white'
+                                : state === 'fail' ? 'bg-red-500 text-white'
+                                : isFuture ? 'bg-slate-100/40 dark:bg-zinc-950 border border-dashed border-slate-200 dark:border-zinc-800 text-slate-300 dark:text-zinc-700'
+                                : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400';
+                            const ring = iso === dateStr ? 'ring-2 ring-blue-500' : '';
+                            cells += `<div title="${iso}: ${val || 'Unlogged'}" class="h-6 rounded-md text-[10px] font-mono font-bold flex items-center justify-center ${bg} ${ring}">${day}</div>`;
+                        }
+                        const pct = Math.round((hits / daysInMonth) * 100);
+                        return `
+                        <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
+                            <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
+                                <span class="font-bold truncate">${escapeHTML(m.label)}</span>
+                                <span class="font-mono text-[10px] text-slate-400 shrink-0">${monthShort} · ${hits}/${daysInMonth} (${pct}%)</span>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1">${headers}${cells}</div>
+                        </div>`;
+                    }).join('');
+                } else {
+                    const hmYear = ry || new Date().getFullYear();
+                    const jan1 = new Date(hmYear, 0, 1);
+                    const dec31 = new Date(hmYear, 11, 31);
+                    const totalYearDays = Math.round((dec31 - jan1) / 86400000) + 1;
+                    const startPad = jan1.getDay();
+                    const allYearSlots = [];
+                    for (let p = 0; p < startPad; p++) allYearSlots.push(null);
+                    const yCur = new Date(hmYear, 0, 1);
+                    while (yCur.getFullYear() === hmYear) {
+                        allYearSlots.push({ iso: app.formatISO(yCur), month: yCur.getMonth(), day: yCur.getDate() });
+                        yCur.setDate(yCur.getDate() + 1);
+                    }
+                    const totalWeeks = Math.ceil(allYearSlots.length / 7);
+                    const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                    let monthHeaderRow = '';
+                    let lastM = -1;
+                    for (let w = 0; w < totalWeeks; w++) {
+                        const firstValid = allYearSlots.slice(w * 7, w * 7 + 7).find(Boolean);
+                        let mLbl = '';
+                        if (firstValid && firstValid.month !== lastM && (firstValid.day <= 7 || w === 0)) {
+                            mLbl = mNames[firstValid.month];
+                            lastM = firstValid.month;
+                        }
+                        monthHeaderRow += `<div data-hm-col="1" ${mLbl ? 'data-hm-month="1"' : ''} class="w-2.5 shrink-0 text-[7.5px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${mLbl}</div>`;
+                    }
+
+                    slidesHtml = app.markers.map((m, idx) => {
+                        let hits = 0;
+                        let colsHtml = '';
+                        for (let w = 0; w < totalWeeks; w++) {
+                            let colCells = '';
+                            let hasFocus = false;
+                            for (let r = 0; r < 7; r++) {
+                                const slot = allYearSlots[w * 7 + r];
+                                if (!slot) {
+                                    colCells += `<div class="w-2.5 h-2.5"></div>`;
+                                } else {
+                                    const { state, val } = app.evalMarkerStatus(m, slot.iso);
+                                    const isFuture = slot.iso > todayISO;
+                                    if (state === 'hit') hits++;
+                                    if (slot.iso === dateStr) hasFocus = true;
+                                    const bg = state === 'hit' ? 'bg-emerald-500'
+                                        : state === 'fail' ? 'bg-red-500'
+                                        : isFuture ? 'bg-slate-100/60 dark:bg-zinc-900/60'
+                                        : 'bg-slate-200 dark:bg-zinc-800';
+                                    const ring = slot.iso === dateStr ? 'ring-1 ring-blue-500' : '';
+                                    colCells += `<div title="${slot.iso}: ${val || 'Unlogged'}" class="w-2.5 h-2.5 rounded-[2px] ${bg} ${ring}"></div>`;
+                                }
+                            }
+                            colsHtml += `<div ${hasFocus ? 'data-hm-focus="1"' : ''} class="flex flex-col gap-[3px] shrink-0">${colCells}</div>`;
+                        }
+                        const pct = Math.round((hits / totalYearDays) * 100);
+                        return `
+                        <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
+                            <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
+                                <span class="font-bold truncate">${escapeHTML(m.label)}</span>
+                                <span class="font-mono text-[10px] text-slate-400 shrink-0">${hits}/${totalYearDays} (${pct}%)</span>
+                            </div>
+                            <div class="overflow-x-auto scroller hm-scroller pb-1">
+                                <div class="inline-block pr-20 lg:pr-0">
+                                    <div class="flex gap-[3px] mb-1">${monthHeaderRow}</div>
+                                    <div class="flex gap-[3px]">${colsHtml}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                const scopeBtns = ['week', 'month', 'year'].map(s => {
+                    const lbl = s === 'week' ? 'W' : s === 'month' ? 'M' : 'Y';
+                    const act = scope === s;
+                    return `<button type="button" onclick="event.stopPropagation(); app.setVRHabitScope('${s}')" title="${s.charAt(0).toUpperCase() + s.slice(1)} view" class="px-1.5 py-0.5 rounded-md transition-colors ${act ? 'bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300'}">${lbl}</button>`;
+                }).join('');
+
+                return `
+                <div>
+                    <div onclick="if(!app.habitStackJustSwiped) app.openHeatmapModal(app.vrHabitScope)" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-4 cursor-pointer transition-colors group relative z-10">
+                        <div class="flex justify-between items-center mb-3 gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-sm flex items-center gap-1.5 truncate">
+                                    <span class="truncate">History of habits</span>
+                                    <i class="fas fa-expand-alt text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors shrink-0"></i>
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <div onclick="event.stopPropagation()" class="flex bg-slate-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-zinc-800 text-[9.5px] font-mono font-black">
+                                    ${scopeBtns}
+                                </div>
+                                ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${app.markers.length}</span>` : ''}
+                                <button onclick="event.stopPropagation(); app.openLogSubTab('journal')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-1.5 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div id="habit-stack-stage" style="height:${stageH}px;" class="hs-stage flex-1 min-w-0 ${hasStack ? 'hs-swipeable' : ''}">
+                                ${slidesHtml}
+                            </div>
+                            ${hasStack ? `
+                            <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
+                                ${app.markers.map((m, idx) => `
+                                    <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
+                                `).join('')}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                    ${hasStack ? `<div class="mx-4 h-1.5 rounded-b-xl bg-slate-200/70 dark:bg-zinc-800/80 border-x border-b border-slate-200 dark:border-zinc-800/90 -mt-px"></div>` : ''}
+                </div>`;
+            },
+
             renderPastVRAudit: (container, dateStr, m) => {
                 const { log, dayTasks, priorities, evalBlocks, prioTotal, prioDone, taskTotal, taskDone, blockTotal, blockDone, totalPlanned, totalExecutedDisplay, alignment, gap, hasPlan } = m;
                 const [y, mo, d] = dateStr.split('-').map(Number);
@@ -4496,108 +4701,11 @@
                     ${mealsStrip}
                 </div>`;
 
-                // 6. Yearly Habit Consistency Heatmap (Only if habit markers exist)
+                // 6. Habit Consistency Card (Weekly / Monthly / Yearly — Only if habit markers exist)
                 const hasHabits = app.markers.length > 0;
-                let yearlyHabitHtml = '';
-                if (hasHabits) {
-                    const hmYear = parseInt(dateStr.split('-')[0], 10) || new Date().getFullYear();
-                    const jan1 = new Date(hmYear, 0, 1);
-                    const dec31 = new Date(hmYear, 11, 31);
-                    const totalYearDays = Math.round((dec31 - jan1) / 86400000) + 1;
-                    const startPad = jan1.getDay();
-                    const allYearSlots = [];
-                    for (let p = 0; p < startPad; p++) allYearSlots.push(null);
-                    const yCur = new Date(hmYear, 0, 1);
-                    while (yCur.getFullYear() === hmYear) {
-                        allYearSlots.push({ iso: app.formatISO(yCur), month: yCur.getMonth(), day: yCur.getDate() });
-                        yCur.setDate(yCur.getDate() + 1);
-                    }
-                    const totalWeeks = Math.ceil(allYearSlots.length / 7);
-                    const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-                    let monthHeaderRow = '';
-                    let lastM = -1;
-                    for (let w = 0; w < totalWeeks; w++) {
-                        const firstValid = allYearSlots.slice(w * 7, w * 7 + 7).find(Boolean);
-                        let mLbl = '';
-                        if (firstValid && firstValid.month !== lastM && (firstValid.day <= 7 || w === 0)) {
-                            mLbl = mNames[firstValid.month];
-                            lastM = firstValid.month;
-                        }
-                        monthHeaderRow += `<div data-hm-col="1" ${mLbl ? 'data-hm-month="1"' : ''} class="w-2.5 shrink-0 text-[7.5px] font-mono text-slate-400 leading-none overflow-visible whitespace-nowrap">${mLbl}</div>`;
-                    }
-                    const todayISO = app.getTodayISO();
-                    const hasStack = app.markers.length > 1;
-                    if (app.habitStackIdx >= app.markers.length) app.habitStackIdx = 0;
+                const yearlyHabitHtml = hasHabits ? app.buildVRHabitCard(dateStr) : '';
 
-                    yearlyHabitHtml = `
-                    <div>
-                        <div onclick="if(!app.habitStackJustSwiped) app.openHeatmapModal()" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-blue-600 rounded-2xl p-4 cursor-pointer transition-colors group relative z-10">
-                            <div class="flex justify-between items-center mb-3 gap-2">
-                                <div class="min-w-0">
-                                    <h3 class="font-bold text-sm flex items-center gap-2">
-                                        History of habits
-                                        <i class="fas fa-expand-alt text-[10px] text-slate-400 group-hover:text-blue-500 transition-colors"></i>
-                                    </h3>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${hasStack ? `<span id="habit-stack-counter" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">${app.habitStackIdx + 1}/${app.markers.length}</span>` : ''}
-                                    <button onclick="event.stopPropagation(); app.openLogSubTab('journal')" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40">Manage</button>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2.5">
-                                <div id="habit-stack-stage" class="hs-stage flex-1 min-w-0 ${hasStack ? 'hs-swipeable' : ''}">
-                                    ${app.markers.map((m, idx) => {
-                                        let hits = 0;
-                                        let colsHtml = '';
-                                        for (let w = 0; w < totalWeeks; w++) {
-                                            let colCells = '';
-                                            let hasFocus = false;
-                                            for (let r = 0; r < 7; r++) {
-                                                const slot = allYearSlots[w * 7 + r];
-                                                if (!slot) {
-                                                    colCells += `<div class="w-2.5 h-2.5"></div>`;
-                                                } else {
-                                                    const { state, val } = app.evalMarkerStatus(m, slot.iso);
-                                                    const isFuture = slot.iso > todayISO;
-                                                    if (state === 'hit') hits++;
-                                                    if (slot.iso === dateStr) hasFocus = true;
-                                                    const bg = state === 'hit' ? 'bg-emerald-500'
-                                                        : state === 'fail' ? 'bg-red-500'
-                                                        : isFuture ? 'bg-slate-100/60 dark:bg-zinc-900/60'
-                                                        : 'bg-slate-200 dark:bg-zinc-800';
-                                                    const ring = slot.iso === dateStr ? 'ring-1 ring-blue-500' : '';
-                                                    colCells += `<div title="${slot.iso}: ${val || 'Unlogged'}" class="w-2.5 h-2.5 rounded-[2px] ${bg} ${ring}"></div>`;
-                                                }
-                                            }
-                                            colsHtml += `<div ${hasFocus ? 'data-hm-focus="1"' : ''} class="flex flex-col gap-[3px] shrink-0">${colCells}</div>`;
-                                        }
-                                        const pct = Math.round((hits / totalYearDays) * 100);
-                                        return `
-                                        <div class="hs-slide ${idx === app.habitStackIdx ? 'hs-active' : ''}">
-                                            <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
-                                                <span class="font-bold truncate">${escapeHTML(m.label)}</span>
-                                                <span class="font-mono text-[10px] text-slate-400 shrink-0">${hits}/${totalYearDays} (${pct}%)</span>
-                                            </div>
-                                            <div class="overflow-x-auto scroller hm-scroller pb-1">
-                                                <div class="inline-block pr-20 lg:pr-0">
-                                                    <div class="flex gap-[3px] mb-1">${monthHeaderRow}</div>
-                                                    <div class="flex gap-[3px]">${colsHtml}</div>
-                                                </div>
-                                            </div>
-                                        </div>`;
-                                    }).join('')}
-                                </div>
-                                ${hasStack ? `
-                                <div id="habit-stack-dots" onclick="event.stopPropagation()" class="flex flex-col items-center justify-center gap-1.5 py-1 shrink-0">
-                                    ${app.markers.map((m, idx) => `
-                                        <button type="button" data-hs-dot="${idx}" onclick="event.stopPropagation(); app.setHabitStackIdx(${idx})" title="${escapeHTML(m.label)}" class="w-1.5 rounded-full transition-all duration-300 ${idx === app.habitStackIdx ? 'h-4 bg-blue-500' : 'h-1.5 bg-slate-300 dark:bg-zinc-700 hover:bg-slate-400'}"></button>
-                                    `).join('')}
-                                </div>` : ''}
-                            </div>
-                        </div>
-                        ${hasStack ? `<div class="mx-4 h-1.5 rounded-b-xl bg-slate-200/70 dark:bg-zinc-800/80 border-x border-b border-slate-200 dark:border-zinc-800/90 -mt-px"></div>` : ''}
-                    </div>`;
-                }
+
 
                 const animCls = app.skipVRAnim ? '' : 'vr-stagger';
                 app.skipVRAnim = false;
