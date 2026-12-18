@@ -65,7 +65,7 @@
             padding: 0;
             cursor: pointer;
         }
-        body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+        body { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
         header {
             padding-top: env(safe-area-inset-top);
             padding-left: env(safe-area-inset-left);
@@ -357,13 +357,17 @@
             width: min(360px, calc(100vw - 28px)); z-index: 108;
             border-radius: 20px; overflow: hidden;
             box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.85);
-            transition: opacity 0.2s ease, transform 0.22s var(--ease-fluid);
+            transition: opacity 0.2s ease;
         }
+        #prime-yt-pip.yt-dragging { transition: none !important; }
+        #prime-yt-pip.yt-dragging iframe { pointer-events: none !important; }
         #prime-yt-pip.yt-minimized {
-            left: -9999px; top: -9999px;
+            left: -9999px !important; top: -9999px !important;
             width: 240px; height: 135px;
-            transform: none; opacity: 0; pointer-events: none;
+            transform: none !important; opacity: 0; pointer-events: none;
         }
+        #prime-yt-handle { cursor: grab; touch-action: none; user-select: none; }
+        #prime-yt-pip.yt-dragging #prime-yt-handle { cursor: grabbing; }
 
         /* Finance Bento Layout & Custom Time Picker */
         #finance-grid { display: flex; flex-direction: column; gap: 12px; }
@@ -416,8 +420,198 @@
             font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
             transition: color 0.12s ease;
         }
-        .bottom-nav .max-w-md > button { flex: 1; min-width: 0; padding-left: 2px !important; padding-right: 2px !important; }
-        .bottom-nav .max-w-md > button span { font-size: 9px; letter-spacing: 0.02em; }
+        /* Floating Centered Triangular Bottom Navigation */
+        .tri-nav-dock {
+            position: fixed; left: 0; right: 0; bottom: 0;
+            width: 100%;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            z-index: 45; pointer-events: none;
+        }
+        .tri-nav-dock::before {
+            content: '';
+            position: absolute; left: 0; right: 0; bottom: 0;
+            height: calc(162px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.78) 0%, rgba(2, 6, 23, 0.46) 58%, rgba(2, 6, 23, 0) 100%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+            pointer-events: none; z-index: 0;
+            opacity: 1; transition: opacity 0.28s ease;
+        }
+        html.dark .tri-nav-dock::before {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.64) 58%, rgba(0, 0, 0, 0) 100%);
+        }
+        .tri-nav-dock.tri-minimized::before { opacity: 0; }
+        .tri-nav-row {
+            position: relative; z-index: 1;
+            display: flex; align-items: flex-end; justify-content: center; gap: 6px;
+            transform-origin: bottom center;
+            transition: transform 0.28s var(--ease-fluid), opacity 0.22s ease;
+            will-change: transform, opacity;
+        }
+        .tri-core { position: relative; width: 152px; height: 102px; flex-shrink: 0; pointer-events: auto; }
+        .tri-shell-svg {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            overflow: visible; pointer-events: none;
+            transition: filter 0.3s ease;
+        }
+        .tri-shell-bg { fill: rgba(255, 255, 255, 0.94); transition: fill 0.25s ease; }
+        html.dark .tri-shell-bg { fill: rgba(16, 16, 22, 0.95); }
+        .tri-shell-border { fill: none; stroke: rgba(15, 23, 42, 0.14); stroke-width: 1.6; transition: stroke 0.28s ease; }
+        html.dark .tri-shell-border { stroke: rgba(255, 255, 255, 0.15); }
+        .tri-dividers { fill: none; stroke: rgba(15, 23, 42, 0.09); stroke-width: 1.1; }
+        html.dark .tri-dividers { stroke: rgba(255, 255, 255, 0.1); }
+        .tri-seg { fill: transparent; transition: fill 0.25s ease, filter 0.25s ease; }
+
+        /* 3 Punchy Glowing Main Tab Themes */
+        #tri-seg-prod.tri-seg-active {
+            fill: url(#tri-grad-prod);
+            filter: drop-shadow(0 0 11px rgba(56, 189, 248, 0.9));
+        }
+        #tri-seg-finance.tri-seg-active {
+            fill: url(#tri-grad-finance);
+            filter: drop-shadow(0 0 11px rgba(16, 185, 129, 0.9));
+        }
+        #tri-seg-focus.tri-seg-active {
+            fill: url(#tri-grad-focus);
+            filter: drop-shadow(0 0 11px rgba(192, 132, 252, 0.92));
+        }
+
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(37, 99, 235, 0.36)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.3));
+        }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-shell-border { stroke: rgba(56, 189, 248, 0.62); }
+
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(16, 185, 129, 0.38)) drop-shadow(0 0 14px rgba(52, 211, 153, 0.34));
+        }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-shell-border { stroke: rgba(52, 211, 153, 0.68); }
+
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-svg {
+            filter: drop-shadow(0 10px 26px rgba(139, 92, 246, 0.4)) drop-shadow(0 0 14px rgba(192, 132, 252, 0.36));
+        }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-shell-border { stroke: rgba(192, 132, 252, 0.68); }
+
+        /* Immersive Auto-Minimized State & Glowing Restore Pill */
+        .tri-nav-dock.tri-minimized .tri-nav-row {
+            opacity: 0;
+            transform: translate3d(0, 38px, 0) scale(0.72);
+            pointer-events: none !important;
+        }
+        .tri-nav-dock.tri-minimized .tri-core,
+        .tri-nav-dock.tri-minimized .tri-wing { pointer-events: none !important; }
+
+        .tri-restore-pill {
+            position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom));
+            z-index: 2;
+            transform: translate3d(-50%, 14px, 0) scale(0.8);
+            opacity: 0; pointer-events: none;
+            height: 28px; padding: 0 14px; border-radius: 9999px;
+            display: inline-flex; align-items: center; gap: 7px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 8px 22px -4px rgba(15, 23, 42, 0.25);
+            color: #334155;
+            font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            transition: transform 0.28s var(--ease-spring), opacity 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            touch-action: none;
+        }
+        html.dark .tri-restore-pill {
+            background: rgba(18, 18, 24, 0.92);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 26px -4px rgba(0, 0, 0, 0.85);
+            color: #e4e4e7;
+        }
+        .tri-nav-dock.tri-minimized .tri-restore-pill {
+            opacity: 1; pointer-events: auto;
+            transform: translate3d(-50%, 0, 0) scale(1);
+        }
+        .tri-nav-dock.tri-minimized .tri-restore-pill:active {
+            transform: translate3d(-50%, 0, 0) scale(0.94) !important;
+        }
+        .tri-restore-dot {
+            width: 7px; height: 7px; border-radius: 9999px; flex-shrink: 0;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-restore-pill { border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.32); }
+        .tri-nav-dock[data-tri-tab="prod"] .tri-restore-dot { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-restore-pill { border-color: rgba(52, 211, 153, 0.5); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.34); }
+        .tri-nav-dock[data-tri-tab="finance"] .tri-restore-dot { background: #34d399; box-shadow: 0 0 10px #34d399; }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-restore-pill { border-color: rgba(192, 132, 252, 0.5); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.36); }
+        .tri-nav-dock[data-tri-tab="focus"] .tri-restore-dot { background: #c084fc; box-shadow: 0 0 10px #c084fc; }
+
+        .tri-node {
+            position: absolute; z-index: 2;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px;
+            color: #64748b; background: transparent !important; border: 0 !important; box-shadow: none !important;
+            transform: translate(-50%, -50%);
+        }
+        .tri-node:active { transform: translate(-50%, -50%) scale(0.93) !important; }
+        html.dark .tri-node { color: #a1a1aa; }
+        .tri-node i { font-size: 13px; line-height: 1; }
+        .tri-node span { font-size: 7.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; }
+        .tri-apex { top: 32%; left: 50%; width: 78px; height: 44px; }
+        .tri-bl { top: 75%; left: 29%; width: 64px; height: 44px; }
+        .tri-br { top: 75%; left: 71%; width: 64px; height: 44px; }
+        .tri-node.tri-active {
+            color: #ffffff !important;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.78), 0 1px 4px rgba(0, 0, 0, 0.32);
+        }
+        .tri-node.tri-active i { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.88)); }
+        .tri-wing-btn.tri-active {
+            color: #2563eb;
+            background: rgba(56, 189, 248, 0.16);
+            border-color: rgba(56, 189, 248, 0.55);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.34), 0 10px 22px -6px rgba(15, 23, 42, 0.22);
+        }
+        html.dark .tri-wing-btn.tri-active {
+            color: #7dd3fc;
+            background: rgba(56, 189, 248, 0.2);
+            border-color: rgba(56, 189, 248, 0.58);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.4), 0 10px 24px -6px rgba(0, 0, 0, 0.8);
+        }
+
+        .tri-wing {
+            display: flex; align-items: center; gap: 5px; padding-bottom: 6px;
+            opacity: 0; pointer-events: none;
+            transition: transform 0.28s var(--ease-spring), opacity 0.2s ease;
+        }
+        .tri-wing-left { transform: translate3d(20px, 6px, 0) scale(0.84); }
+        .tri-wing-right { transform: translate3d(-20px, 6px, 0) scale(0.84); }
+        .tri-nav-dock.tri-open .tri-wing { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
+
+        .tri-wing-btn {
+            width: 46px; height: 48px; border-radius: 16px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.2);
+            color: #64748b;
+        }
+        html.dark .tri-wing-btn {
+            background: rgba(24, 24, 32, 0.96);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.88);
+            color: #d4d4d8;
+        }
+        .tri-wing-btn i { font-size: 13px; line-height: 1; }
+        .tri-wing-btn span { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; }
+
+        @media (max-width: 380px) {
+            .tri-nav-row { gap: 4px; }
+            .tri-core { width: 140px; height: 94px; }
+            .tri-apex { width: 70px; height: 40px; }
+            .tri-bl, .tri-br { width: 56px; height: 40px; }
+            .tri-wing { gap: 4px; }
+            .tri-wing-btn { width: 41px; height: 44px; border-radius: 14px; }
+            .tri-wing-btn span, .tri-node span { font-size: 7px; }
+        }
 
         /* Ergonomic Mode System */
         .app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
@@ -589,11 +783,10 @@
         body.force-phone .bottom-nav { display: block; }
         body.force-phone .content-wrap { max-width: 36rem; }
         body.force-phone .vr-archive-grid { grid-template-columns: 1fr !important; }
-        .bottom-nav .max-w-md > button { flex: 1; min-width: 0; padding-left: 4px !important; padding-right: 4px !important; }
 
         /* Compact Smartphone Ergonomics (Phones Only — Tablets & Foldables Use Full Scale) */
         @media (max-width: 639px) {
-            body:not(.force-desktop) { font-size: 13px; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+            body:not(.force-desktop) { font-size: 13px; padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
             body:not(.force-desktop) main.content-wrap { padding-top: 10px; padding-left: calc(10px + env(safe-area-inset-left)); padding-right: calc(10px + env(safe-area-inset-right)); }
             body:not(.force-desktop) section,
             body:not(.force-desktop) #stats-panel-vision,
@@ -616,14 +809,12 @@
             body:not(.force-desktop) .h-56 { height: 11.5rem !important; }
             body:not(.force-desktop) #circular-heatmap-wrap { max-width: 245px !important; }
             body:not(.force-desktop) .modal-box { padding: 16px !important; }
-            body:not(.force-desktop) .bottom-nav .max-w-md > button { padding-top: 2px; padding-bottom: 2px; }
-            body:not(.force-desktop) .bottom-nav i { font-size: 0.875rem !important; }
             body:not(.force-desktop) select,
             body:not(.force-desktop) input[type="date"],
             body:not(.force-desktop) input[type="time"] { min-height: 30px; }
         }
 
-        body.force-phone { font-size: 13px; padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+        body.force-phone { font-size: 13px; padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
         body.force-phone main.content-wrap { padding-top: 10px; padding-left: 10px; padding-right: 10px; }
         body.force-phone .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 8px !important; }
         body.force-phone .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px !important; }
@@ -650,13 +841,13 @@
         .side-rail::-webkit-scrollbar { display: none; }
         #focus-strict-overlay { overflow-y: auto; }
 
-        /* 1. Ultra-Narrow Screens (Foldable Cover Displays / Narrow Split-Screen ≤ 400px) */
-        @media (max-width: 400px) {
+                /* 1. Compact Header Guard (Phones, Cover Displays & Narrow Split-Screen ≤ 480px) */
+        @media (max-width: 480px) {
             body:not(.force-desktop) header > div { padding-left: 10px; padding-right: 10px; gap: 6px; }
             body:not(.force-desktop) #header-subtitle { display: none; }
-            body:not(.force-desktop) header > div > div:last-child { gap: 4px; }
+            body:not(.force-desktop) header > div > div:last-child { gap: 5px; }
             body:not(.force-desktop) header button.w-8 { width: 28px; height: 28px; }
-            body:not(.force-desktop) #header-focus-pill { padding-left: 7px; padding-right: 7px; font-size: 10px; }
+            body:not(.force-desktop) #header-focus-pill { padding-left: 7px; padding-right: 7px; font-size: 10px; white-space: nowrap; }
         }
 
         /* 2. Tablets, Unfolded Foldables, Square & Split-Screen (640px – 1023px) */
@@ -790,16 +981,12 @@
                 scrollbar-width: none;
             }
             body:not(.force-desktop).phone-framed .app-shell::-webkit-scrollbar { display: none; }
-            body:not(.force-desktop).phone-framed .content-wrap { padding-bottom: 18px; }
+            body:not(.force-desktop).phone-framed .content-wrap { padding-bottom: 122px; }
             body:not(.force-desktop).phone-framed .bottom-nav {
-                position: relative;
-                bottom: auto;
-                left: auto;
-                right: auto;
-                flex-shrink: 0;
-                z-index: 20;
-                padding-bottom: 6px !important;
+                position: fixed; left: 0; right: 0; bottom: 0;
+                transform: none; padding-bottom: 10px; z-index: 30;
             }
+            body:not(.force-desktop).phone-framed .tri-restore-pill { bottom: 10px; }
 
             /* iPhone Style (Concentric Titanium Rim + Uniform Black Bezel) */
             body:not(.force-desktop).frame-iphone #phone-bezel {
@@ -852,8 +1039,9 @@
         html.dark body.force-phone.phone-framed header { background-color: #09090b !important; }
         body.force-phone.phone-framed .app-shell { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         body.force-phone.phone-framed .app-shell::-webkit-scrollbar { display: none; }
-        body.force-phone.phone-framed .content-wrap { padding-bottom: 18px; }
-        body.force-phone.phone-framed .bottom-nav { position: relative; bottom: auto; left: auto; right: auto; flex-shrink: 0; z-index: 20; padding-bottom: 6px !important; }
+        body.force-phone.phone-framed .content-wrap { padding-bottom: 122px; }
+        body.force-phone.phone-framed .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; transform: none; padding-bottom: 10px; z-index: 30; }
+        body.force-phone.phone-framed .tri-restore-pill { bottom: 10px; }
         body.force-phone.frame-iphone #phone-bezel {
             padding: 2.5px; border-radius: 44px;
             background: linear-gradient(145deg, #71717a 0%, #3f3f46 40%, #52525b 75%, #27272a 100%);
@@ -971,6 +1159,9 @@
                 <button onclick="app.switchTab('focus')" id="header-focus-pill" title="Active Focus Session" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/40 text-blue-600 dark:text-blue-400 text-[11px] font-mono font-black">
                     <span id="header-focus-dot" class="w-1.5 h-1.5 rounded-full bg-blue-500 goal-beacon"></span>
                     <span id="header-focus-time">25:00</span>
+                </button>
+                <button type="button" onclick="app.togglePrimeYtPip()" id="header-yt-btn" title="Show / Hide YouTube Video" class="hidden w-8 h-8 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-500 hover:bg-rose-500/25 items-center justify-center transition-colors shrink-0">
+                    <i class="fab fa-youtube text-xs"></i>
                 </button>
                 <button onclick="app.openGoalsModal(true)" id="header-goals-btn" title="Long-Term Goals" class="relative w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 dark:text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors">
                     <i class="fas fa-bullseye text-xs"></i>
@@ -1458,14 +1649,14 @@
         <section id="view-focus" class="hidden space-y-4">
             <!-- Mode Switcher -->
             <div class="grid grid-cols-3 gap-1 bg-slate-200/70 dark:bg-zinc-900 p-1 rounded-2xl border border-slate-200 dark:border-zinc-800 max-w-md">
-                <button onclick="app.setFocusMode('pomodoro')" id="fc-mode-pomodoro" class="py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i class="fas fa-fire-alt text-[10px]"></i><span>Pomodoro</span>
+                <button onclick="app.setFocusMode('pomodoro')" id="fc-mode-pomodoro" class="py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                    <i class="fas fa-fire-alt text-[10px] shrink-0"></i><span>Pomodoro</span>
                 </button>
-                <button onclick="app.setFocusMode('timer')" id="fc-mode-timer" class="py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i class="fas fa-hourglass-half text-[10px]"></i><span>Timer</span>
+                <button onclick="app.setFocusMode('timer')" id="fc-mode-timer" class="py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                    <i class="fas fa-hourglass-half text-[10px] shrink-0"></i><span>Timer</span>
                 </button>
-                <button onclick="app.setFocusMode('stopwatch')" id="fc-mode-stopwatch" class="py-2 px-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <i class="fas fa-stopwatch text-[10px]"></i><span>Stopwatch</span>
+                <button onclick="app.setFocusMode('stopwatch')" id="fc-mode-stopwatch" class="py-2 px-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wider transition-all flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+                    <i class="fas fa-stopwatch text-[10px] shrink-0"></i><span>Stopwatch</span>
                 </button>
             </div>
 
@@ -1488,8 +1679,8 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" id="fc-prime-yt-btn" onclick="app.showPrimeYtPip()" class="hidden px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[9.5px] font-black uppercase">Video</button>
-                                <button type="button" onclick="app.openPrimeModal(false)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase">Music</button>
+                                <button type="button" id="fc-prime-yt-btn" onclick="app.togglePrimeYtPip()" class="hidden px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[9.5px] font-black uppercase">Video</button>
+                                <button type="button" onclick="app.openPrimeModal(false)" title="Music Settings" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-violet-200"><i class="fas fa-cog text-[11px]"></i></button>
                             </div>
                         </div>
 
@@ -1532,23 +1723,27 @@
                             </div>
                         </div>
 
-                        <!-- Primary Controls -->
-                        <div class="flex items-center justify-center gap-2.5 w-full pt-1">
-                            <button type="button" id="fc-btn-reset" onclick="app.resetFocus()" title="Reset" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 flex items-center justify-center shrink-0">
-                                <i class="fas fa-redo text-xs"></i>
-                            </button>
-                            <button type="button" id="fc-btn-main" onclick="app.toggleFocusRun()" class="flex-1 max-w-[200px] h-11 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25">
-                                <i class="fas fa-play text-xs"></i><span>Start Focus</span>
-                            </button>
-                            <button type="button" id="fc-btn-finish" onclick="app.finishFocusManual()" title="End Session" class="hidden px-3.5 h-11 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-[11px] uppercase tracking-wider items-center justify-center gap-1.5 shrink-0">
-                                <i class="fas fa-stop text-[10px]"></i><span>End</span>
-                            </button>
-                            <button type="button" id="fc-btn-bgmusic" onclick="app.openPrimeModal(false)" title="Background Music" class="hidden w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 items-center justify-center shrink-0">
-                                <i class="fas fa-music text-xs"></i>
-                            </button>
-                            <button type="button" id="fc-btn-expand" onclick="app.openStrictOverlay()" title="Lock-In Fullscreen" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 flex items-center justify-center shrink-0">
-                                <i class="fas fa-expand text-xs"></i>
-                            </button>
+                        <!-- Primary Controls (2-Row Zero-Overflow Dock) -->
+                        <div class="w-full max-w-[300px] space-y-2 pt-1">
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" id="fc-btn-main" onclick="app.toggleFocusRun()" class="flex-1 min-w-0 h-11 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25">
+                                    <i class="fas fa-play text-xs"></i><span>Start</span>
+                                </button>
+                                <button type="button" id="fc-btn-finish" onclick="app.finishFocusManual()" title="End Session" class="hidden px-5 h-11 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0">
+                                    <i class="fas fa-stop text-[10px]"></i><span>End</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" id="fc-btn-reset" onclick="app.resetFocus()" title="Reset" class="flex-1 h-9 px-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-slate-300 text-[10.5px] font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-redo text-[10px]"></i><span>Reset</span>
+                                </button>
+                                <button type="button" id="fc-btn-bgmusic" onclick="app.openPrimeModal(false)" title="Background Music" class="hidden flex-1 h-9 px-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-slate-300 text-[10.5px] font-bold items-center justify-center gap-1.5">
+                                    <i class="fas fa-music text-[10px]"></i><span>Music</span>
+                                </button>
+                                <button type="button" id="fc-btn-expand" onclick="app.openStrictOverlay()" title="Lock-In Fullscreen" class="flex-1 h-9 px-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-slate-300 text-[10.5px] font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-expand text-[10px]"></i><span>Lock-In</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1758,28 +1953,74 @@
     </main>
     </div>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-zinc-950 border-t border-slate-200 dark:border-zinc-800 pb-[env(safe-area-inset-bottom)]">
-        <div class="max-w-md mx-auto flex justify-around py-2">
-            <button onclick="app.switchTab('stats')" id="nav-stats" class="flex flex-col items-center gap-1 px-2.5 py-1 text-blue-600 dark:text-blue-400">
-                <i class="fas fa-chart-pie text-base"></i><span class="text-[10px] font-bold uppercase">Stats</span>
-            </button>
-            <button onclick="app.switchTab('focus')" id="nav-focus" class="flex flex-col items-center gap-1 px-2 py-1 text-slate-400 dark:text-zinc-500">
-                <i class="fas fa-stopwatch text-base"></i><span class="text-[10px] font-bold uppercase">Focus</span>
-            </button>
-            <button onclick="app.switchTab('finance')" id="nav-finance" class="flex flex-col items-center gap-1 px-2 py-1 text-slate-400 dark:text-zinc-500">
-                <i class="fas fa-wallet text-base"></i><span class="text-[10px] font-bold uppercase">Money</span>
-            </button>
-            <button onclick="app.switchTab('log')" id="nav-log" class="flex flex-col items-center gap-1 px-2.5 py-1 text-slate-400 dark:text-zinc-500">
-                <i class="fas fa-feather-alt text-base"></i><span class="text-[10px] font-bold uppercase">Log</span>
-            </button>
-            <button onclick="app.switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center gap-1 px-2.5 py-1 text-slate-400 dark:text-zinc-500">
-                <i class="far fa-calendar-alt text-base"></i><span class="text-[10px] font-bold uppercase">Schedule</span>
-            </button>
-            <button onclick="app.switchTab('plan')" id="nav-plan" class="flex flex-col items-center gap-1 px-2.5 py-1 text-slate-400 dark:text-zinc-500">
-                <i class="fas fa-check-double text-base"></i><span class="text-[10px] font-bold uppercase">Plan</span>
-            </button>
+    <!-- Bottom Triangular Navigation -->
+    <nav id="tri-nav" data-tri-tab="prod" class="bottom-nav tri-nav-dock" aria-label="Primary Navigation">
+        <div class="tri-nav-row">
+            <!-- Left Wing: Stats & Log -->
+            <div class="tri-wing tri-wing-left">
+                <button type="button" onclick="app.switchTab('stats')" id="nav-stats" class="tri-wing-btn tri-active">
+                    <i class="fas fa-chart-pie"></i><span>Stats</span>
+                </button>
+                <button type="button" onclick="app.switchTab('log')" id="nav-log" class="tri-wing-btn">
+                    <i class="fas fa-feather-alt"></i><span>Log</span>
+                </button>
+            </div>
+
+            <!-- Center Triangle: Productivity (Top) · Finance (Bottom-Left) · Focus (Bottom-Right) -->
+            <div class="tri-core">
+                <svg class="tri-shell-svg" viewBox="0 0 156 106" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <clipPath id="tri-clip">
+                            <path d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
+                        </clipPath>
+                        <linearGradient id="tri-grad-prod" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#2563eb"/>
+                        </linearGradient>
+                        <linearGradient id="tri-grad-finance" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#34d399"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                        <linearGradient id="tri-grad-focus" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#c084fc"/>
+                            <stop offset="100%" stop-color="#7c3aed"/>
+                        </linearGradient>
+                    </defs>
+                    <path class="tri-shell-bg" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
+                    <g clip-path="url(#tri-clip)">
+                        <path id="tri-seg-prod" class="tri-seg tri-seg-active" d="M 78 56 L 0 43.7 L 0 0 L 156 0 L 156 43.7 Z"/>
+                        <path id="tri-seg-finance" class="tri-seg" d="M 78 56 L 78 106 L 0 106 L 0 43.7 Z"/>
+                        <path id="tri-seg-focus" class="tri-seg" d="M 78 56 L 156 43.7 L 156 106 L 78 106 Z"/>
+                        <path class="tri-dividers" d="M 78 56 L 26 47.8 M 78 56 L 130 47.8 M 78 56 L 78 103"/>
+                    </g>
+                    <path class="tri-shell-border" d="M 78 3 Q 97 3 107 19 L 147 72 Q 155 84 148 94 Q 142 103 128 103 L 28 103 Q 14 103 8 94 Q 1 84 9 72 L 49 19 Q 59 3 78 3 Z"/>
+                </svg>
+                <button type="button" onclick="app.openProdTab()" id="nav-productivity" class="tri-node tri-apex tri-active" title="Productivity Tabs">
+                    <i class="fas fa-layer-group"></i><span>Productivity</span>
+                </button>
+                <button type="button" onclick="app.switchTab('finance')" id="nav-finance" class="tri-node tri-bl" title="Finance & Money">
+                    <i class="fas fa-wallet"></i><span>Finance</span>
+                </button>
+                <button type="button" onclick="app.switchTab('focus')" id="nav-focus" class="tri-node tri-br" title="Focus">
+                    <i class="fas fa-stopwatch"></i><span>Focus</span>
+                </button>
+            </div>
+
+            <!-- Right Wing: Schedule & Plan -->
+            <div class="tri-wing tri-wing-right">
+                <button type="button" onclick="app.switchTab('schedule')" id="nav-schedule" class="tri-wing-btn">
+                    <i class="far fa-calendar-alt"></i><span>Schedule</span>
+                </button>
+                <button type="button" onclick="app.switchTab('plan')" id="nav-plan" class="tri-wing-btn">
+                    <i class="fas fa-check-double"></i><span>Plan</span>
+                </button>
+            </div>
         </div>
+        <button type="button" id="tri-restore-pill" onclick="app.expandTriNav()" class="tri-restore-pill" title="Open Navigation">
+            <span class="tri-restore-dot"></span>
+            <span id="tri-restore-label">Stats</span>
+            <i class="fas fa-chevron-up text-[8px] opacity-70"></i>
+        </button>
     </nav>
 
     </div>
@@ -1788,14 +2029,14 @@
     <!-- MODAL: LOG DAY DETAIL POPUP (FROM CIRCULAR HEATMAP) -->
     <div id="log-detail-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('log-detail-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-4">
-            <div class="flex justify-between items-start border-b border-slate-100 dark:border-zinc-800 pb-3">
-                <div>
-                    <h3 id="ld-date-title" class="font-black text-base font-mono">--</h3>
-                    <p id="ld-date-sub" class="text-[10px] uppercase tracking-widest text-slate-400">--</p>
+            <div class="flex justify-between items-start gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                <div class="min-w-0">
+                    <h3 id="ld-date-title" class="font-black text-base font-mono truncate">--</h3>
+                    <p id="ld-date-sub" class="text-[10px] uppercase tracking-widest text-slate-400 truncate">--</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button id="ld-edit-btn" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Edit in Journal</button>
-                    <button onclick="app.closeModal('log-detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="ld-edit-btn" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold whitespace-nowrap">Edit</button>
+                    <button onclick="app.closeModal('log-detail-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 flex items-center justify-center shrink-0"><i class="fas fa-times text-xs"></i></button>
                 </div>
             </div>
             <div id="ld-body" class="space-y-4"></div>
@@ -2262,31 +2503,32 @@
             <div id="fso-prime-bar" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-200 mt-4 max-w-[90vw]">
                 <i class="fas fa-music text-[10px] text-violet-400 shrink-0"></i>
                 <span id="fso-prime-status" class="text-[10.5px] font-mono font-bold truncate">Playing</span>
-                <button type="button" id="fso-prime-yt-btn" onclick="app.showPrimeYtPip()" class="hidden px-2 py-0.5 rounded-full bg-rose-500/25 hover:bg-rose-500/35 text-rose-200 text-[9.5px] font-black uppercase shrink-0">Video</button>
-                <button type="button" onclick="app.openPrimeModal(false)" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[9.5px] font-bold uppercase shrink-0">Music</button>
+                <button type="button" id="fso-prime-yt-btn" onclick="app.togglePrimeYtPip()" class="hidden px-2 py-0.5 rounded-full bg-rose-500/25 hover:bg-rose-500/35 text-rose-200 text-[9.5px] font-black uppercase shrink-0">Video</button>
+                <button type="button" onclick="app.openPrimeModal(false)" title="Music Settings" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0"><i class="fas fa-cog text-[10px]"></i></button>
             </div>
             <p id="fso-hint" class="text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500 mt-4">Stay on screen · Leaving counts as a slip</p>
         </div>
 
-        <div class="w-full max-w-sm flex items-center justify-center gap-2.5">
-            <button type="button" id="fso-sound-btn" onclick="app.openPrimeModal(false)" class="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 flex items-center justify-center shrink-0" title="Background Music">
-                <i class="fas fa-music text-sm"></i>
-            </button>
-            <button type="button" id="fso-toggle-btn" onclick="app.toggleFocusRun()" class="flex-1 h-12 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2">
-                <i class="fas fa-pause text-xs"></i><span>Pause</span>
-            </button>
-            <button type="button" id="fso-break-btn" onclick="app.startFocusBreak()" class="px-3.5 h-12 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0" title="Take a Break">
-                <i class="fas fa-mug-hot text-xs"></i><span>Break</span>
-            </button>
-            <button type="button" id="fso-prime-music-btn" onclick="app.openPrimeModal(false)" class="hidden px-3.5 h-12 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-200 font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0" title="Switch Priming Music">
-                <i class="fas fa-music text-xs"></i><span>Music</span>
-            </button>
-            <button type="button" id="fso-end-break-btn" onclick="app.endFocusBreak(false)" class="hidden flex-1 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest items-center justify-center gap-2">
-                <i class="fas fa-play text-xs"></i><span>Resume Focus</span>
-            </button>
-            <button type="button" id="fso-finish-btn" onclick="app.finishFocusManual()" class="hidden px-3.5 h-12 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0" title="End Session">
-                <i class="fas fa-stop text-[10px]"></i><span>End</span>
-            </button>
+        <div class="w-full max-w-xs space-y-2">
+            <div class="flex items-center justify-center gap-2">
+                <button type="button" id="fso-toggle-btn" onclick="app.toggleFocusRun()" class="flex-1 min-w-0 h-12 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="fas fa-pause text-xs"></i><span>Pause</span>
+                </button>
+                <button type="button" id="fso-end-break-btn" onclick="app.endFocusBreak(false)" class="hidden flex-1 min-w-0 h-12 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider items-center justify-center gap-2">
+                    <i class="fas fa-play text-xs"></i><span>Resume Focus</span>
+                </button>
+                <button type="button" id="fso-finish-btn" onclick="app.finishFocusManual()" class="hidden px-5 h-12 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0" title="End Session">
+                    <i class="fas fa-stop text-[10px]"></i><span>End</span>
+                </button>
+            </div>
+            <div id="fso-sub-controls" class="flex items-center justify-center gap-2">
+                <button type="button" id="fso-sound-btn" onclick="app.openPrimeModal(false)" class="flex-1 h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5" title="Background Music">
+                    <i class="fas fa-music text-xs"></i><span>Music</span>
+                </button>
+                <button type="button" id="fso-break-btn" onclick="app.startFocusBreak()" class="flex-1 h-10 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5" title="Take a Break">
+                    <i class="fas fa-mug-hot text-xs"></i><span>Break</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2614,7 +2856,7 @@
                     <button type="button" onclick="app.setPrimeDuration(15)" id="pm-dur-15" class="py-2 rounded-xl text-xs font-mono font-bold border transition-colors">15m</button>
                     <button type="button" onclick="app.setPrimeDuration(20)" id="pm-dur-20" class="py-2 rounded-xl text-xs font-mono font-bold border transition-colors">20m</button>
                     <button type="button" onclick="app.setPrimeDuration(30)" id="pm-dur-30" class="py-2 rounded-xl text-xs font-mono font-bold border transition-colors">30m</button>
-                    <input type="number" id="pm-dur-custom" min="1" max="120" value="15" oninput="app.setPrimeDuration(this.value)" title="Custom minutes" class="py-2 px-1 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-black text-center outline-none">
+                    <input type="number" id="pm-dur-custom" min="1" max="120" value="15" onchange="app.setPrimeDuration(this.value)" title="Custom minutes" class="py-2 px-1 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-mono font-black text-center outline-none">
                 </div>
             </div>
 
@@ -2671,10 +2913,10 @@
     <!-- PERSISTENT IN-APP AUDIO ENGINE (2-WAY SYNCED) -->
     <audio id="prime-audio-el" preload="none" class="hidden"></audio>
 
-    <!-- IN-APP YOUTUBE POPUP (MINIMIZES COMPLETELY OUT OF SIGHT WHILE AUDIO KEEPS PLAYING) -->
+    <!-- IN-APP YOUTUBE POPUP (DRAGGABLE · MINIMIZES CLEANLY WHILE AUDIO KEEPS PLAYING) -->
     <div id="prime-yt-pip" class="hidden bg-zinc-950 border border-zinc-800 text-white">
-        <div class="flex items-center justify-between px-3 py-2 bg-zinc-900 border-b border-zinc-800 text-[10.5px] font-mono">
-            <span class="flex items-center gap-1.5 font-bold text-rose-400 truncate"><i class="fab fa-youtube"></i><span id="pyt-title">YouTube Player</span></span>
+        <div id="prime-yt-handle" class="flex items-center justify-between px-3 py-2 bg-zinc-900 border-b border-zinc-800 text-[10.5px] font-mono">
+            <span class="flex items-center gap-1.5 font-bold text-rose-400 truncate"><i class="fas fa-grip-vertical text-zinc-500 text-[10px]"></i><i class="fab fa-youtube"></i><span id="pyt-title">YouTube · Drag</span></span>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="app.minimizePrimeYtPip()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[9.5px] font-bold uppercase text-slate-200">Hide</button>
                 <button type="button" onclick="app.stopPrimeYtPip()" title="Stop YouTube" class="w-6 h-6 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 flex items-center justify-center"><i class="fas fa-times text-[10px]"></i></button>
@@ -2739,6 +2981,7 @@
             goalsUpdatedAt: 0,
             pendingGoalDeletes: [],
             editingGoalId: null,
+            goalsEditorOpen: false,
             finance: null,
             pendingFinanceDeletes: [],
             financeCursor: new Date(),
@@ -2988,6 +3231,7 @@
                 app.initFocus();
                 app.initFinance();
                 app.initCustomTimePickers();
+                app.initTriNavImmersion();
                 app.switchTab('stats');
                 if (typeof window._finishSplash === 'function') window._finishSplash();
 
@@ -3013,6 +3257,7 @@
                             app.renderGoalBanner();
                             if (app.currentTab === 'stats') app.renderStats();
                             if (app.currentTab === 'focus') app.renderFocus();
+                            if (app.currentTab === 'finance') app.renderFinance();
                             if (app.currentTab === 'plan') app.setPlanSubTab(app.planSubTab);
                             if (app.currentTab === 'log' && !app.journalDirty) app.setLogSubTab(app.logSubTab);
                             if (app.currentTab === 'schedule') app.renderSchedule();
@@ -3054,12 +3299,15 @@
                     const fso = document.getElementById('focus-strict-overlay');
                     if (fso && fso.classList.contains('open')) app.closeStrictOverlay();
                 });
-                window.addEventListener('resize', () => {
+                const onViewportChange = () => {
                     if (typeof app.syncHeaderHeightVar === 'function') app.syncHeaderHeightVar();
-                });
-                window.addEventListener('orientationchange', () => {
-                    setTimeout(() => { if (typeof app.syncHeaderHeightVar === 'function') app.syncHeaderHeightVar(); }, 150);
-                });
+                    const pip = document.getElementById('prime-yt-pip');
+                    if (pip && !pip.classList.contains('hidden') && !pip.classList.contains('yt-minimized') && app.prime && app.prime.ytPos) {
+                        app.showPrimeYtPip();
+                    }
+                };
+                window.addEventListener('resize', onViewportChange);
+                window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 150));
             },
 
             save: (skipAutoSync = false) => {
@@ -3149,11 +3397,15 @@
                 subEl.innerText = titles[tab];
                 if (prevTab !== tab) app.animateEl(subEl, 'anim-sub-pop');
 
+                const prodTabs = ['stats', 'log', 'schedule', 'plan'];
+                const isProd = prodTabs.includes(tab);
+                if (isProd) app.lastProdTab = tab;
+
                 ['stats', 'focus', 'finance', 'plan', 'log', 'schedule'].forEach(t => {
                     const viewEl = document.getElementById('view-' + t);
                     if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
                     const nav = document.getElementById('nav-' + t);
-                    if (nav) nav.className = `flex flex-col items-center gap-1 px-2 py-1 ${t === tab ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-zinc-500'}`;
+                    if (nav) nav.classList.toggle('tri-active', t === tab);
                     if (t === tab && prevTab !== tab) {
                         app.animateEl(viewEl, dir > 0 ? 'anim-glide-right' : 'anim-glide-left');
                         app.animateEl(nav, 'anim-nav-pop');
@@ -3164,6 +3416,27 @@
                     }
                 });
 
+                app._triLockUntil = Date.now() + 350;
+                const triNav = document.getElementById('tri-nav');
+                if (triNav) {
+                    triNav.classList.toggle('tri-open', isProd);
+                    triNav.dataset.triTab = isProd ? 'prod' : tab;
+                }
+                const pillLbl = document.getElementById('tri-restore-label');
+                const tabNames = { stats: 'Stats', log: 'Log', schedule: 'Schedule', plan: 'Plan', finance: 'Finance', focus: 'Focus' };
+                if (pillLbl) pillLbl.innerText = tabNames[tab] || 'Menu';
+                const prodBtn = document.getElementById('nav-productivity');
+                if (prodBtn) {
+                    prodBtn.classList.toggle('tri-active', isProd);
+                    if (isProd && !prodTabs.includes(prevTab)) app.animateEl(prodBtn, 'anim-nav-pop');
+                }
+                const segProd = document.getElementById('tri-seg-prod');
+                const segFin = document.getElementById('tri-seg-finance');
+                const segFoc = document.getElementById('tri-seg-focus');
+                if (segProd) segProd.classList.toggle('tri-seg-active', isProd);
+                if (segFin) segFin.classList.toggle('tri-seg-active', tab === 'finance');
+                if (segFoc) segFoc.classList.toggle('tri-seg-active', tab === 'focus');
+
                 if (tab === 'stats') app.renderStats();
                 if (tab === 'focus') app.renderFocus();
                 if (tab === 'finance') app.renderFinance();
@@ -3171,6 +3444,71 @@
                 if (tab === 'log') app.setLogSubTab(app.logSubTab);
                 if (tab === 'schedule') app.renderSchedule();
                 app.updateFocusClockUI();
+            },
+
+            lastProdTab: 'stats',
+            _triLockUntil: 0,
+
+            minimizeTriNav: () => {
+                if (Date.now() < app._triLockUntil) return;
+                const nav = document.getElementById('tri-nav');
+                if (nav && !nav.classList.contains('tri-minimized')) {
+                    nav.classList.add('tri-minimized');
+                }
+            },
+
+            expandTriNav: () => {
+                app._triLockUntil = Date.now() + 280;
+                const nav = document.getElementById('tri-nav');
+                if (nav) nav.classList.remove('tri-minimized');
+            },
+
+            initTriNavImmersion: () => {
+                if (app._triImmersionBound) return;
+                app._triImmersionBound = true;
+
+                document.addEventListener('pointerdown', (e) => {
+                    const nav = document.getElementById('tri-nav');
+                    if (!nav || nav.classList.contains('tri-minimized')) return;
+                    if (nav.contains(e.target)) return;
+                    app.minimizeTriNav();
+                }, { passive: true });
+
+                const onScrollLike = (e) => {
+                    const nav = document.getElementById('tri-nav');
+                    if (!nav || nav.classList.contains('tri-minimized')) return;
+                    if (e.target && e.target.closest && e.target.closest('#tri-nav')) return;
+                    app.minimizeTriNav();
+                };
+                window.addEventListener('scroll', onScrollLike, { capture: true, passive: true });
+                window.addEventListener('wheel', onScrollLike, { passive: true });
+
+                const pill = document.getElementById('tri-restore-pill');
+                if (pill) {
+                    let sy = 0;
+                    pill.addEventListener('touchstart', (e) => {
+                        if (e.touches.length === 1) sy = e.touches[0].clientY;
+                    }, { passive: true });
+                    pill.addEventListener('touchend', (e) => {
+                        if (e.changedTouches.length && (sy - e.changedTouches[0].clientY) > 10) {
+                            app.expandTriNav();
+                        }
+                    }, { passive: true });
+                }
+            },
+
+            openProdTab: () => {
+                const prodTabs = ['stats', 'log', 'schedule', 'plan'];
+                if (!prodTabs.includes(app.currentTab)) {
+                    app.switchTab(app.lastProdTab || 'stats');
+                } else {
+                    app._triLockUntil = Date.now() + 550;
+                    const nav = document.getElementById('tri-nav');
+                    if (nav) nav.classList.add('tri-open');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    const shell = document.querySelector('.app-shell');
+                    if (shell) shell.scrollTo({ top: 0, behavior: 'smooth' });
+                }
             },
 
             setPlanSubTab: () => {
@@ -7013,6 +7351,7 @@
                 breakResumeAfter: false,
                 onPrime: false,
                 primePaused: false,
+                primeWaitingMedia: false,
                 primeTargetMs: 15 * 60000,
                 primeStartedAt: 0,
                 primeAccumulatedMs: 0,
@@ -7054,16 +7393,17 @@
                         Object.assign(f, saved, { tickTimer: null, wakeLock: null, audioCtx: null, audioNodes: null, audioGain: null, leftAt: 0 });
                     }
                 } catch (e) {}
+                f.onPrime = false;
+                f.primePaused = false;
+                f.primeWaitingMedia = false;
+                f.primeStartedAt = 0;
+                f.primeAccumulatedMs = 0;
+                f.pomoPhase = 'focus';
                 if (typeof app.initPrimeAudio === 'function') app.initPrimeAudio();
                 f.targetMs = app.getFocusTargetMs();
                 if (f.running || f.onBreak) {
                     app.startFocusTicker();
                     app.tickFocus();
-                    if (f.running && f.sound && f.sound !== 'off') {
-                        window.addEventListener('pointerdown', () => {
-                            if (app.focus.running && app.focus.sound !== 'off' && !app.focus.audioNodes) app.startFocusAudio();
-                        }, { once: true });
-                    }
                 }
                 app.updateFocusClockUI();
             },
@@ -7136,9 +7476,6 @@
 
             getFocusActiveLabel: () => {
                 const f = app.focus;
-                if (f.mode === 'pomodoro' && f.pomoPhase !== 'focus') {
-                    return f.pomoPhase === 'long' ? 'Long Break · Recharge' : 'Short Break · Step Away';
-                }
                 if (f.taskId) {
                     if (f.taskId.startsWith('prio_')) {
                         const idx = parseInt(f.taskId.split('_')[1], 10);
@@ -7156,6 +7493,14 @@
             setFocusMode: async (mode) => {
                 const f = app.focus;
                 if (f.mode === mode) return;
+                if (f.onPrime) {
+                    f.mode = mode;
+                    if (mode === 'pomodoro') f.pomoPhase = 'focus';
+                    f.targetMs = app.getFocusTargetMs();
+                    app.saveFocusState();
+                    app.renderFocus();
+                    return;
+                }
                 if ((f.running || f.paused || f.onBreak) && (app.getFocusElapsedMs() > 1000 || f.onBreak)) {
                     if (!(await app.askConfirm('Switch timer mode and reset the active session?', 'Reset & Switch'))) return;
                 }
@@ -7289,7 +7634,6 @@
                 app.focus[key] = val;
                 app.saveFocusState();
                 app.updateFocusClockUI();
-                if (typeof app.updateFocusPrimeCard === 'function') app.updateFocusPrimeCard();
             },
 
             requestFocusWakeLock: async () => {
@@ -7482,7 +7826,6 @@
                     f.segments = [];
                     f.distractions = 0;
                     f.leftAt = 0;
-                    app.stopFocusAudio();
                 }
                 app.releaseFocusWakeLock();
                 document.title = '21 — Strict Life & Habit Tracker';
@@ -7539,8 +7882,7 @@
                 app.saveFocusState();
                 app.renderFocus();
 
-                const isBreak = f.mode === 'pomodoro' && f.pomoPhase !== 'focus';
-                if (f.strictMode && !isBreak) app.openStrictOverlay();
+                if (f.strictMode && !f.onBreak) app.openStrictOverlay();
             },
 
             resetFocus: async () => {
@@ -7806,17 +8148,18 @@
                     progress = f.targetMs > 0 ? Math.min(1, elapsed / f.targetMs) : 0;
                 }
 
-                const pCat = (app.prime && app.prime.catalog[app.prime.cat]) || { short: 'Study' };
+                const catMap = { study: 'STUDY', practice: 'PRACTICE', revision: 'REVISION', exercise: 'WORKOUT', other: 'DEEP WORK' };
+                const primeTag = catMap[f.category] || 'FOCUS';
                 const strokeCol = isPrime ? '#8b5cf6' : isBreak ? '#10b981' : f.mode === 'stopwatch' ? '#8b5cf6' : '#3b82f6';
                 const statusTxt = isPrime
-                    ? (f.primePaused ? `PRIMING · PAUSED` : `PRIMING · ${pCat.short.toUpperCase()}`)
+                    ? (f.primeWaitingMedia ? 'LOADING MEDIA...' : f.primePaused ? 'PRIMING · PAUSED' : `PRIMING · ${primeTag}`)
                     : isBreak
                         ? 'ON BREAK'
                         : f.mode === 'pomodoro'
                             ? `FOCUS · ROUND ${f.pomoRound}/4`
                             : f.mode === 'timer' ? 'DEEP TIMER' : 'STOPWATCH';
                 const activeLbl = isPrime
-                    ? `♪ ${app.getPrimeActiveTrackName()}`
+                    ? (app.prime.source ? `♪ ${app.getPrimeActiveTrackName()}` : 'Silent Priming')
                     : isBreak ? 'Recharge · Step away from work' : app.getFocusActiveLabel();
 
                 const ring = document.getElementById('fc-ring-progress');
@@ -7870,16 +8213,18 @@
                 if (fcYtBtn) fcYtBtn.classList.toggle('hidden', !showYtChip);
                 const fsoYtBtn = document.getElementById('fso-prime-yt-btn');
                 if (fsoYtBtn) fsoYtBtn.classList.toggle('hidden', !showYtChip);
+                if (typeof app.updateYtAccessUI === 'function') app.updateYtAccessUI();
 
                 const workActive = !isPrime && !isBreak && (f.running || f.paused);
                 const fcBgBtn = document.getElementById('fc-btn-bgmusic');
                 if (fcBgBtn) {
-                    fcBgBtn.className = `${workActive ? 'flex' : 'hidden'} w-11 h-11 rounded-2xl border items-center justify-center shrink-0 ${app.prime.bgActive ? 'bg-violet-500/20 border-violet-500/40 text-violet-300' : 'bg-white/10 hover:bg-white/15 border-white/10 text-slate-300'}`;
+                    fcBgBtn.className = `${workActive ? 'flex' : 'hidden'} flex-1 h-9 px-2.5 rounded-xl border text-[10.5px] font-bold items-center justify-center gap-1.5 ${app.prime.bgActive ? 'bg-violet-500/20 border-violet-500/40 text-violet-300' : 'bg-white/[0.07] hover:bg-white/[0.13] border-white/10 text-slate-300'}`;
                 }
+                const fsoSub = document.getElementById('fso-sub-controls');
+                if (fsoSub) { fsoSub.classList.toggle('hidden', isBreak); fsoSub.classList.toggle('flex', !isBreak); }
                 const fsoMusicBtn = document.getElementById('fso-sound-btn');
                 if (fsoMusicBtn) {
-                    fsoMusicBtn.classList.toggle('hidden', isBreak);
-                    fsoMusicBtn.className = `${isBreak ? 'hidden' : 'flex'} w-12 h-12 rounded-2xl border items-center justify-center shrink-0 ${(isPrime || app.prime.bgActive) ? 'bg-violet-500/20 border-violet-500/40 text-violet-300' : 'bg-white/10 hover:bg-white/15 border-white/10 text-slate-200'}`;
+                    fsoMusicBtn.className = `${isBreak ? 'hidden' : 'flex'} flex-1 h-10 px-3 rounded-xl border font-bold text-[11px] uppercase tracking-wider items-center justify-center gap-1.5 ${(isPrime || app.prime.bgActive) ? 'bg-violet-500/20 border-violet-500/40 text-violet-300' : 'bg-white/10 hover:bg-white/15 border-white/10 text-slate-200'}`;
                 }
                 const hintEl = document.getElementById('fso-hint');
                 if (hintEl) {
@@ -7890,11 +8235,9 @@
 
                 const fsoToggle = document.getElementById('fso-toggle-btn');
                 const fsoBreakBtn = document.getElementById('fso-break-btn');
-                const fsoPMusicBtn = document.getElementById('fso-prime-music-btn');
                 const fsoEndBreak = document.getElementById('fso-end-break-btn');
                 if (fsoToggle) { fsoToggle.classList.toggle('hidden', isBreak); fsoToggle.classList.toggle('flex', !isBreak); }
                 if (fsoBreakBtn) { fsoBreakBtn.classList.toggle('hidden', isBreak || isPrime); fsoBreakBtn.classList.toggle('flex', !isBreak && !isPrime); }
-                if (fsoPMusicBtn) { fsoPMusicBtn.classList.toggle('hidden', !isPrime); fsoPMusicBtn.classList.toggle('flex', isPrime); }
                 if (fsoEndBreak) {
                     fsoEndBreak.classList.toggle('hidden', !isBreak);
                     fsoEndBreak.classList.toggle('flex', isBreak);
@@ -7923,13 +8266,13 @@
                 const isActive = Boolean(f.running || f.paused || isBreak || isPrime);
                 const finBtn = document.getElementById('fc-btn-finish');
                 if (finBtn) {
-                    finBtn.className = `${isActive ? 'flex' : 'hidden'} px-3.5 h-11 rounded-2xl text-white font-black text-[11px] uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}`;
+                    finBtn.className = `${isActive ? 'flex' : 'hidden'} px-5 h-11 rounded-2xl text-white font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}`;
                     finBtn.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
                     finBtn.title = isPrime ? 'Skip Priming & Start Work Now' : 'End Session';
                 }
                 const fsoFin = document.getElementById('fso-finish-btn');
                 if (fsoFin) {
-                    fsoFin.className = `${isActive ? 'flex' : 'hidden'} px-3.5 h-12 rounded-2xl border font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-200'}`;
+                    fsoFin.className = `${isActive ? 'flex' : 'hidden'} px-5 h-12 rounded-2xl border font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-200'}`;
                     fsoFin.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
                 }
 
@@ -8073,10 +8416,11 @@
                     brkBanner.classList.toggle('inline-flex', Boolean(f.onBreak));
                 }
 
+                const isSessionActive = Boolean(f.running || f.paused || f.onBreak || f.onPrime);
                 const pomoPre = document.getElementById('fc-pomo-presets');
                 const timerPre = document.getElementById('fc-timer-presets');
-                const showPomoPre = !f.onPrime && f.mode === 'pomodoro';
-                const showTimerPre = !f.onPrime && f.mode === 'timer';
+                const showPomoPre = !isSessionActive && f.mode === 'pomodoro';
+                const showTimerPre = !isSessionActive && f.mode === 'timer';
                 if (pomoPre) { pomoPre.classList.toggle('hidden', !showPomoPre); pomoPre.classList.toggle('flex', showPomoPre); }
                 if (timerPre) { timerPre.classList.toggle('hidden', !showTimerPre); timerPre.classList.toggle('flex', showTimerPre); }
 
@@ -8103,8 +8447,8 @@
                     : f.onBreak
                         ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                         : f.running ? 'bg-amber-500 hover:bg-amber-600 text-zinc-950' : 'bg-blue-600 hover:bg-blue-500 text-white';
-                if (mainBtn) { mainBtn.innerHTML = btnHtml; mainBtn.className = `flex-1 max-w-[200px] h-11 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg ${btnCol}`; }
-                if (fsoBtn) { fsoBtn.innerHTML = btnHtml; fsoBtn.className = `flex-1 h-12 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 ${btnCol}`; }
+                if (mainBtn) { mainBtn.innerHTML = btnHtml; mainBtn.className = `flex-1 min-w-0 h-11 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg ${btnCol}`; }
+                if (fsoBtn) { fsoBtn.innerHTML = btnHtml; fsoBtn.className = `flex-1 min-w-0 h-12 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 ${btnCol}`; }
 
                 const catEl = document.getElementById('fc-cat-select');
                 if (catEl) catEl.value = f.category;
@@ -8114,7 +8458,6 @@
                 if (alEl) alEl.checked = Boolean(f.autoLog);
                 const prEl = document.getElementById('fc-prime-toggle');
                 if (prEl) prEl.checked = f.primePrompt !== false;
-                if (typeof app.updateFocusPrimeCard === 'function') app.updateFocusPrimeCard();
 
                 // Populate Today's Tasks & Priorities dropdown
                 const tSel = document.getElementById('fc-task-select');
@@ -9215,8 +9558,10 @@
                 aud.addEventListener('waiting', () => app.setPrimeStatus('Buffering...'));
                 aud.addEventListener('playing', () => {
                     app.prime.bgManualPaused = false;
+                    const wasWaiting = Boolean(app.focus.primeWaitingMedia);
+                    app.focus.primeWaitingMedia = false;
                     app.setPrimeStatus(app.prime.source === 'local' ? 'Playing Local' : 'Playing Online');
-                    if (app.focus.onPrime && app.focus.primePaused && !app.prime._syncLock) {
+                    if (app.focus.onPrime && app.focus.primePaused && (wasWaiting || !app.prime._syncLock)) {
                         app.resumePrimeSession(true);
                     }
                     app.renderPrimeModal();
@@ -9421,9 +9766,12 @@
 
                 if (yt) {
                     p.source = 'youtube';
-                    app.prepareYouTubePlayer(yt.vidId, yt.listId, autoStartIfActive && (app.focus.onPrime || p._modalMode === 'bg'));
+                    p.ytVidId = yt.vidId;
+                    p.ytListId = yt.listId;
                 } else if (/^https?:\/\//i.test(raw)) {
                     p.source = 'url';
+                    p.ytVidId = '';
+                    p.ytListId = '';
                     app.stopPrimeYtPip(false);
                 } else {
                     alert('Enter a valid YouTube link or direct audio URL (https://...).');
@@ -9433,11 +9781,11 @@
                 if (autoStartIfActive && p._modalMode === 'bg') {
                     p.bgActive = true;
                     p.bgManualPaused = false;
-                    if (p.source !== 'youtube') app.playPrimeMedia();
+                    app.playPrimeMedia();
                     app.updateFocusClockUI();
                 } else if (autoStartIfActive && app.focus.onPrime) {
                     if (app.focus.primePaused) app.resumePrimeSession(false);
-                    else if (p.source !== 'youtube') app.playPrimeMedia();
+                    else app.playPrimeMedia();
                     app.updateFocusClockUI();
                 }
                 app.renderPrimeModal();
@@ -9520,43 +9868,46 @@
 
                 // Active Work Background Music Mode
                 if (p._modalMode === 'bg') {
+                    app.closeModal('prime-music-modal');
                     if (p.source) {
                         p.bgActive = true;
                         p.bgManualPaused = false;
                         app.playPrimeMedia();
-                        if (p.source === 'youtube') app.minimizePrimeYtPip();
                     }
-                    app.closeModal('prime-music-modal');
                     app.updateFocusClockUI();
                     return;
                 }
 
-                // Already Priming -> just return to clock
+                // Already Priming -> return to clock & play newly selected source if changed
                 if (f.onPrime) {
                     app.closeModal('prime-music-modal');
                     if (f.primePaused) app.resumePrimeSession(false);
+                    else if (p.source) app.playPrimeMedia();
                     return;
                 }
 
-                // Launch Fresh Priming Session in the normal clocked Focus UI
+                // Launch Fresh Priming Session (holds timer at full duration until media actually starts playing)
                 app.closeModal('prime-music-modal');
                 app.stopFocusEngine(true);
                 p.bgActive = false;
+                p.bgManualPaused = false;
+                const waitForMedia = Boolean(p.source);
                 f.onPrime = true;
-                f.primePaused = false;
+                f.primeWaitingMedia = waitForMedia;
+                f.primePaused = waitForMedia;
                 f.primeTargetMs = p.durMin * 60000;
                 f.primeAccumulatedMs = 0;
-                f.primeStartedAt = Date.now();
+                f.primeStartedAt = waitForMedia ? 0 : Date.now();
                 app.startFocusTicker();
                 app.requestFocusWakeLock();
-                if (p.source) {
-                    app.playPrimeMedia();
-                    if (p.source === 'youtube') app.minimizePrimeYtPip();
+                if (waitForMedia) {
+                    app.setPrimeStatus(p.source === 'youtube' ? 'Loading video...' : 'Loading audio...');
                 } else {
                     app.setPrimeStatus('Silent Prime');
                 }
                 app.renderFocus();
                 if (f.strictMode) app.openStrictOverlay();
+                if (waitForMedia) app.playPrimeMedia();
             },
 
             pausePrimeSession: (fromMedia = false) => {
@@ -9573,6 +9924,7 @@
             resumePrimeSession: (fromMedia = false) => {
                 const f = app.focus;
                 if (!f.onPrime || !f.primePaused) return;
+                f.primeWaitingMedia = false;
                 f.primePaused = false;
                 f.primeStartedAt = Date.now();
                 app.startFocusTicker();
@@ -9594,6 +9946,7 @@
                 app.prime.bgManualPaused = false;
                 f.onPrime = false;
                 f.primePaused = false;
+                f.primeWaitingMedia = false;
                 f.primeStartedAt = 0;
                 f.primeAccumulatedMs = 0;
                 if (f.tickTimer) { clearInterval(f.tickTimer); f.tickTimer = null; }
@@ -9612,11 +9965,19 @@
                 if (p.source === 'youtube') {
                     if (aud) { try { aud.pause(); } catch (e) {} }
                     app.setPrimeStatus('YouTube Playing');
-                    if (p.ytPlayer && p.ytReady && typeof p.ytPlayer.playVideo === 'function') {
-                        try { p.ytPlayer.playVideo(); } catch (e) {}
-                    } else if (p.onlineUrl) {
-                        const yt = app.parseYouTubeLink(p.onlineUrl);
-                        if (yt) app.prepareYouTubePlayer(yt.vidId, yt.listId, true);
+                    const yt = app.parseYouTubeLink(p.onlineUrl || '');
+                    const vidId = p.ytVidId || (yt && yt.vidId) || '';
+                    const listId = p.ytListId || (yt && yt.listId) || '';
+                    const sameTrack = p.ytLoadedKey === `${vidId}|${listId}`;
+                    if (p.ytPlayer && p.ytReady && sameTrack && typeof p.ytPlayer.playVideo === 'function') {
+                        try {
+                            p.ytPlayer.playVideo();
+                            if (p.ytPlayer.getPlayerState && p.ytPlayer.getPlayerState() === 1 && app.focus.onPrime && app.focus.primeWaitingMedia) {
+                                app.resumePrimeSession(true);
+                            }
+                        } catch (e) {}
+                    } else if (vidId || listId) {
+                        app.prepareYouTubePlayer(vidId, listId, true);
                     }
                     return;
                 }
@@ -9660,11 +10021,71 @@
                 app.stopPrimeYtPip(false);
             },
 
-            // --- CLEAN IN-APP YOUTUBE POPUP (INVISIBLE WHEN MINIMIZED · ZERO AWKWARD BAR) ---
+            // --- DRAGGABLE IN-APP YOUTUBE POPUP (ACCESSIBLE FROM ANY TAB) ---
+            bindPrimeYtDrag: () => {
+                const pip = document.getElementById('prime-yt-pip');
+                const handle = document.getElementById('prime-yt-handle');
+                if (!pip || !handle || handle.dataset.dragBound) return;
+                handle.dataset.dragBound = '1';
+
+                let dragging = false, offX = 0, offY = 0;
+
+                handle.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button')) return;
+                    const rect = pip.getBoundingClientRect();
+                    pip.style.left = rect.left + 'px';
+                    pip.style.top = rect.top + 'px';
+                    pip.style.transform = 'none';
+                    offX = e.clientX - rect.left;
+                    offY = e.clientY - rect.top;
+                    dragging = true;
+                    pip.classList.add('yt-dragging');
+                    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+                });
+
+                handle.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    const maxX = Math.max(6, window.innerWidth - pip.offsetWidth - 6);
+                    const maxY = Math.max(6, window.innerHeight - pip.offsetHeight - 6);
+                    const nx = Math.max(6, Math.min(maxX, e.clientX - offX));
+                    const ny = Math.max(6, Math.min(maxY, e.clientY - offY));
+                    pip.style.left = nx + 'px';
+                    pip.style.top = ny + 'px';
+                    app.prime.ytPos = { x: nx, y: ny };
+                });
+
+                const endDrag = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    pip.classList.remove('yt-dragging');
+                };
+                handle.addEventListener('pointerup', endDrag);
+                handle.addEventListener('pointercancel', endDrag);
+            },
+
+            updateYtAccessUI: () => {
+                const btn = document.getElementById('header-yt-btn');
+                const pip = document.getElementById('prime-yt-pip');
+                if (!btn) return;
+                const hasActiveYt = app.prime.source === 'youtube' && (app.focus.onPrime || app.prime.bgActive);
+                const isVisible = Boolean(pip && !pip.classList.contains('hidden') && !pip.classList.contains('yt-minimized'));
+                btn.className = `${hasActiveYt ? 'flex' : 'hidden'} w-8 h-8 rounded-full border items-center justify-center transition-colors shrink-0 ${isVisible ? 'bg-rose-600 border-rose-500 text-white shadow-sm' : 'bg-rose-500/15 border-rose-500/40 text-rose-500 hover:bg-rose-500/25'}`;
+                btn.title = isVisible ? 'Hide YouTube Video' : 'Show YouTube Video';
+            },
+
             showPrimeYtPip: () => {
                 const pip = document.getElementById('prime-yt-pip');
                 if (!pip) return;
+                app.bindPrimeYtDrag();
                 pip.classList.remove('hidden', 'yt-minimized');
+                if (app.prime.ytPos) {
+                    const maxX = Math.max(6, window.innerWidth - pip.offsetWidth - 6);
+                    const maxY = Math.max(6, window.innerHeight - pip.offsetHeight - 6);
+                    pip.style.left = Math.max(6, Math.min(maxX, app.prime.ytPos.x)) + 'px';
+                    pip.style.top = Math.max(6, Math.min(maxY, app.prime.ytPos.y)) + 'px';
+                    pip.style.transform = 'none';
+                }
+                app.updateYtAccessUI();
             },
 
             minimizePrimeYtPip: () => {
@@ -9672,13 +10093,22 @@
                 if (!pip) return;
                 pip.classList.remove('hidden');
                 pip.classList.add('yt-minimized');
+                app.updateYtAccessUI();
+            },
+
+            togglePrimeYtPip: () => {
+                const pip = document.getElementById('prime-yt-pip');
+                if (!pip) return;
+                const isVisible = !pip.classList.contains('hidden') && !pip.classList.contains('yt-minimized');
+                if (isVisible) app.minimizePrimeYtPip();
+                else app.showPrimeYtPip();
             },
 
             stopPrimeYtPip: (clearSource = true) => {
                 const pip = document.getElementById('prime-yt-pip');
                 if (pip) {
                     pip.classList.add('hidden');
-                    pip.classList.remove('yt-minimized');
+                    pip.classList.remove('yt-minimized', 'yt-dragging');
                 }
                 if (app.prime.ytPlayer && app.prime.ytReady && typeof app.prime.ytPlayer.stopVideo === 'function') {
                     try { app.prime.ytPlayer.stopVideo(); } catch (e) {}
@@ -9689,6 +10119,7 @@
                     app.updateFocusClockUI();
                     app.renderPrimeModal();
                 }
+                app.updateYtAccessUI();
             },
 
             ensureYouTubeAPI: (cb) => {
@@ -9710,19 +10141,22 @@
                 const p = app.prime;
                 const aud = document.getElementById('prime-audio-el');
                 if (aud) { try { aud.pause(); } catch (e) {} }
-                // Keep mounted off-screen so audio plays smoothly without sitting awkwardly over UI
-                app.minimizePrimeYtPip();
+                p.ytWantPlay = Boolean(autoPlay);
+                p.ytLoadedKey = `${vidId}|${listId}`;
+                // Show popup on initial load so mobile browsers allow playback; tap Hide anytime to tuck out of sight
+                app.showPrimeYtPip();
 
                 app.ensureYouTubeAPI(() => {
-                    const playerVars = { autoplay: autoPlay ? 1 : 0, playsinline: 1, rel: 0, modestbranding: 1 };
+                    const playerVars = { autoplay: p.ytWantPlay ? 1 : 0, playsinline: 1, rel: 0, modestbranding: 1 };
                     if (listId) { playerVars.listType = 'playlist'; playerVars.list = listId; }
 
                     if (p.ytPlayer && p.ytReady) {
                         if (listId && !vidId) p.ytPlayer.loadPlaylist({ list: listId, listType: 'playlist' });
                         else p.ytPlayer.loadVideoById(vidId);
-                        if (!autoPlay) p.ytPlayer.pauseVideo();
+                        if (!p.ytWantPlay) p.ytPlayer.pauseVideo();
                         app.syncPrimeVolume();
-                    } else {
+                    } else if (!p.ytCreating) {
+                        p.ytCreating = true;
                         p.ytPlayer = new YT.Player('prime-yt-player', {
                             width: '100%',
                             height: '100%',
@@ -9731,17 +10165,27 @@
                             events: {
                                 onReady: (ev) => {
                                     p.ytReady = true;
+                                    p.ytCreating = false;
                                     app.syncPrimeVolume();
-                                    if (autoPlay && (app.focus.onPrime || p.bgActive)) ev.target.playVideo();
+                                    if (p.ytWantPlay && (app.focus.onPrime || p.bgActive)) ev.target.playVideo();
                                     else ev.target.pauseVideo();
                                 },
                                 onStateChange: (ev) => {
-                                    if (p._syncLock) return;
                                     if (app.focus.onPrime) {
-                                        if (ev.data === 2 && !app.focus.primePaused) app.pausePrimeSession(true);
-                                        else if (ev.data === 1 && app.focus.primePaused) app.resumePrimeSession(true);
-                                        else if (ev.data === 0 && !app.focus.primePaused) ev.target.playVideo();
+                                        if (ev.data === 1) {
+                                            const wasWaiting = Boolean(app.focus.primeWaitingMedia);
+                                            app.focus.primeWaitingMedia = false;
+                                            app.setPrimeStatus('YouTube Playing');
+                                            if (app.focus.primePaused && (wasWaiting || !p._syncLock)) app.resumePrimeSession(true);
+                                        } else if (ev.data === 3 && app.focus.primeWaitingMedia) {
+                                            app.setPrimeStatus('Buffering video...');
+                                        } else if (ev.data === 2 && !p._syncLock && !app.focus.primeWaitingMedia && !app.focus.primePaused) {
+                                            app.pausePrimeSession(true);
+                                        } else if (ev.data === 0 && !app.focus.primePaused) {
+                                            ev.target.playVideo();
+                                        }
                                     } else if (p.bgActive) {
+                                        if (p._syncLock) return;
                                         if (ev.data === 2) { p.bgManualPaused = true; app.setPrimeStatus('Paused'); app.renderPrimeModal(); }
                                         else if (ev.data === 1) { p.bgManualPaused = false; app.setPrimeStatus('YouTube Playing'); app.renderPrimeModal(); }
                                         else if (ev.data === 0 && !p.bgManualPaused) ev.target.playVideo();
