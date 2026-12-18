@@ -348,6 +348,18 @@
         #focus-strict-overlay.on-break {
             background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.18), transparent 56%), #09090b;
         }
+        #focus-strict-overlay.on-prime {
+            background: radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.22), transparent 56%), #09090b;
+        }
+        #prime-yt-pip {
+            position: fixed; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom));
+            width: min(280px, calc(100vw - 28px)); z-index: 108;
+            border-radius: 18px; overflow: hidden;
+            box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.72);
+        }
+        @media (min-width: 1024px) {
+            body:not(.force-phone) #prime-yt-pip { bottom: 20px; right: 20px; }
+        }
 
         /* Finance Bento Layout & Custom Time Picker */
         #finance-grid { display: flex; flex-direction: column; gap: 12px; }
@@ -1462,6 +1474,18 @@
                             <i class="fas fa-mug-hot text-[10px]"></i><span>Break Active · Tap to Maximize</span>
                         </button>
 
+                        <!-- Active Priming Music Strip (Shown while Priming is running in the Focus Clock) -->
+                        <div id="fc-prime-bar" class="hidden w-full items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-violet-500/15 border border-violet-500/35 text-violet-200">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <span class="w-2 h-2 rounded-full bg-violet-400 goal-beacon shrink-0"></span>
+                                <div class="min-w-0">
+                                    <div id="fc-prime-now-title" class="text-[11px] font-bold truncate">Peaceful Piano</div>
+                                    <div id="fc-prime-now-status" class="text-[9px] font-mono uppercase text-violet-300/80">Playing · Auto-starts work next</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="app.openPrimeModal(false)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase shrink-0">Music</button>
+                        </div>
+
                         <!-- Circular Progress Dial -->
                         <div class="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
                             <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
@@ -2258,6 +2282,11 @@
                 <button type="button" onclick="app.setBreakDuration(15)" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-[10px] font-mono font-bold text-emerald-300">15m</button>
                 <button type="button" onclick="app.extendFocusBreak(5)" class="px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-300">+5m</button>
             </div>
+            <div id="fso-prime-bar" class="hidden items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-200 mt-4 max-w-[90vw]">
+                <i class="fas fa-music text-[10px] text-violet-400 shrink-0"></i>
+                <span id="fso-prime-status" class="text-[10.5px] font-mono font-bold truncate">Playing</span>
+                <button type="button" onclick="app.openPrimeModal(false)" class="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[9.5px] font-bold uppercase shrink-0">Change</button>
+            </div>
             <p id="fso-hint" class="text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500 mt-4">Stay on screen · Leaving counts as a slip</p>
         </div>
 
@@ -2270,6 +2299,9 @@
             </button>
             <button type="button" id="fso-break-btn" onclick="app.startFocusBreak()" class="px-3.5 h-12 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0" title="Take a Break">
                 <i class="fas fa-mug-hot text-xs"></i><span>Break</span>
+            </button>
+            <button type="button" id="fso-prime-music-btn" onclick="app.openPrimeModal(false)" class="hidden px-3.5 h-12 rounded-2xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-200 font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0" title="Switch Priming Music">
+                <i class="fas fa-music text-xs"></i><span>Music</span>
             </button>
             <button type="button" id="fso-end-break-btn" onclick="app.endFocusBreak(false)" class="hidden flex-1 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest items-center justify-center gap-2">
                 <i class="fas fa-play text-xs"></i><span>Resume Focus</span>
@@ -2577,30 +2609,23 @@
             <!-- Use-Case Category Tabs -->
             <div id="pm-cat-tabs" class="flex gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200 dark:border-zinc-800 overflow-x-auto scroller text-[10px] font-bold"></div>
 
-            <!-- Priming Countdown Bar (10m · 15m · 20m · 30m) -->
+            <!-- Priming Duration & Selected Track Strip -->
             <div class="p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 text-white border border-slate-800 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-[9px] font-mono uppercase tracking-widest text-slate-400">Priming Timer</div>
-                        <div id="pm-timer-display" class="text-2xl font-black font-mono tabular-nums leading-tight mt-0.5">15:00</div>
+                    <div class="min-w-0">
+                        <div class="text-[9px] font-mono uppercase tracking-widest text-slate-400">Selected Music</div>
+                        <div id="pm-selected-name" class="text-xs font-black truncate mt-0.5 text-violet-300">--</div>
                     </div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="app.setPrimeDuration(10)" id="pm-dur-10" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">10m</button>
                         <button type="button" onclick="app.setPrimeDuration(15)" id="pm-dur-15" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">15m</button>
                         <button type="button" onclick="app.setPrimeDuration(20)" id="pm-dur-20" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">20m</button>
                         <button type="button" onclick="app.setPrimeDuration(30)" id="pm-dur-30" class="px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors">30m</button>
                     </div>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div id="pm-timer-bar" class="h-full rounded-full bg-violet-500 transition-all duration-300" style="width:0%"></div>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                    <button type="button" id="pm-synth-btn" onclick="app.togglePrimeSynth()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[10.5px] font-bold flex items-center gap-1.5">
-                        <i class="fas fa-play text-[9px]"></i><span>Play Offline Track</span>
-                    </button>
-                    <button type="button" id="pm-timer-btn" onclick="app.togglePrimeCountdown()" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10.5px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fas fa-stopwatch text-[10px]"></i><span>Start Prime</span>
-                    </button>
+                <div class="flex items-center justify-between gap-2 pt-0.5 text-[10px] font-mono text-slate-400">
+                    <span id="pm-next-work-hint" class="truncate">Auto-starts focus session when done</span>
+                    <button type="button" onclick="app.selectPrimeSynth()" id="pm-synth-btn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[9.5px] font-bold text-slate-200 shrink-0">Offline Synth</button>
                 </div>
             </div>
 
@@ -2626,17 +2651,31 @@
                     <input type="text" id="pm-yt-input" enterkeyhint="done" placeholder="Paste YouTube video or playlist link..." class="flex-1 min-w-0 p-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-[11px] outline-none">
                     <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-zinc-950 text-[10.5px] font-bold shrink-0">Load</button>
                 </form>
-                <div id="pm-yt-embed-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-black aspect-video"></div>
-                <div id="pm-local-audio-wrap" class="hidden space-y-1">
-                    <div id="pm-local-audio-name" class="text-[10px] font-mono text-slate-400 truncate"></div>
-                    <audio id="pm-local-audio" controls class="w-full h-8"></audio>
-                </div>
+                <div id="pm-local-status" class="hidden text-[10px] font-mono text-emerald-600 dark:text-emerald-400 truncate"></div>
             </div>
 
             <!-- Action Dock -->
             <div class="flex items-center gap-2 pt-0.5">
-                <button type="button" id="pm-skip-btn" onclick="app.finishPrimeAndStartWork()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider">Skip · Start Work Now</button>
+                <button type="button" id="pm-skip-btn" onclick="app.finishPrimeAndStartWork()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs uppercase tracking-wider shrink-0">Skip</button>
+                <button type="button" id="pm-start-btn" onclick="app.startPrimeSession()" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"><i class="fas fa-play text-[10px]"></i><span>Start Priming</span></button>
             </div>
+        </div>
+    </div>
+
+    <!-- PERSISTENT IN-APP PRIMING AUDIO ENGINE (2-WAY SYNCED) -->
+    <audio id="prime-audio-el" preload="none" class="hidden"></audio>
+
+    <!-- IN-APP FLOATING YOUTUBE PLAYER POPUP (ONLY SHOWN WHEN YOUTUBE LINK IS ACTIVE) -->
+    <div id="prime-yt-pip" class="hidden bg-zinc-950 border border-zinc-800 text-white">
+        <div class="flex items-center justify-between px-3 py-1.5 bg-zinc-900 border-b border-zinc-800 text-[10px] font-mono">
+            <span class="flex items-center gap-1.5 font-bold text-rose-400 truncate"><i class="fab fa-youtube"></i><span id="pyt-title">YouTube · Synced</span></span>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="app.togglePrimeYtCollapse()" id="pyt-min-btn" title="Collapse/Expand" class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fas fa-chevron-down text-[9px]"></i></button>
+                <button type="button" onclick="app.closePrimeYtPip()" title="Switch Back to Stream" class="w-6 h-6 rounded-md bg-white/10 hover:bg-rose-500/30 flex items-center justify-center"><i class="fas fa-times text-[9px]"></i></button>
+            </div>
+        </div>
+        <div id="prime-yt-frame-wrap" class="aspect-video w-full bg-black">
+            <div id="prime-yt-player"></div>
         </div>
     </div>
 
@@ -6961,6 +7000,11 @@
                 breakTargetMs: 5 * 60000,
                 breakStartedAt: 0,
                 breakResumeAfter: false,
+                onPrime: false,
+                primePaused: false,
+                primeTargetMs: 15 * 60000,
+                primeStartedAt: 0,
+                primeAccumulatedMs: 0,
                 sessionStartedAt: 0,
                 curFocusBeginWall: 0,
                 curFocusStartAt: 0,
@@ -6999,6 +7043,7 @@
                         Object.assign(f, saved, { tickTimer: null, wakeLock: null, audioCtx: null, audioNodes: null, audioGain: null, leftAt: 0 });
                     }
                 } catch (e) {}
+                if (typeof app.initPrimeAudio === 'function') app.initPrimeAudio();
                 f.targetMs = app.getFocusTargetMs();
                 if (f.running || f.onBreak) {
                     app.startFocusTicker();
@@ -7377,6 +7422,7 @@
                 if (app.focus.audioGain && app.focus.audioCtx) {
                     app.focus.audioGain.gain.setValueAtTime(app.focus.volume, app.focus.audioCtx.currentTime);
                 }
+                if (typeof app.syncPrimeVolume === 'function') app.syncPrimeVolume();
                 app.saveFocusState();
             },
 
@@ -7412,6 +7458,11 @@
                     f.onBreak = false;
                     f.breakStartedAt = 0;
                     f.breakResumeAfter = false;
+                    f.onPrime = false;
+                    f.primePaused = false;
+                    f.primeStartedAt = 0;
+                    f.primeAccumulatedMs = 0;
+                    if (typeof app.stopPrimeMedia === 'function') app.stopPrimeMedia();
                     f.sessionStartedAt = 0;
                     f.curFocusBeginWall = 0;
                     f.curFocusStartAt = 0;
@@ -7427,6 +7478,10 @@
 
             toggleFocusRun: (skipPrime = false) => {
                 const f = app.focus;
+                if (f.onPrime) {
+                    app.togglePrimePause();
+                    return;
+                }
                 if (f.onBreak) {
                     app.endFocusBreak(false);
                     return;
@@ -7478,6 +7533,13 @@
 
             resetFocus: async () => {
                 const f = app.focus;
+                if (f.onPrime) {
+                    if (app.getPrimeElapsedMs() >= 10000 && !(await app.askConfirm('Cancel active priming session?', 'Cancel Priming'))) return;
+                    app.stopFocusEngine(true);
+                    app.closeStrictOverlay();
+                    app.renderFocus();
+                    return;
+                }
                 if ((f.running || f.paused || f.onBreak) && app.getFocusElapsedMs() >= 60000) {
                     if (!(await app.askConfirm('Discard this active focus session without logging it?', 'Discard'))) return;
                 }
@@ -7489,6 +7551,14 @@
 
             tickFocus: () => {
                 const f = app.focus;
+                if (f.onPrime) {
+                    if (!f.primePaused && app.getPrimeRemainingMs() <= 0) {
+                        app.completePrimeAndStartWork(true);
+                        return;
+                    }
+                    app.updateFocusClockUI();
+                    return;
+                }
                 if (f.onBreak) {
                     if (app.getBreakRemainingMs() <= 0) {
                         app.endFocusBreak(true);
@@ -7610,6 +7680,10 @@
 
             finishFocusManual: async () => {
                 const f = app.focus;
+                if (f.onPrime) {
+                    app.completePrimeAndStartWork(false);
+                    return;
+                }
                 const elapsed = app.getFocusElapsedMs();
                 if (f.onBreak && elapsed === 0) {
                     app.endFocusBreak(false);
@@ -7671,7 +7745,7 @@
 
             onFocusVisibilityChange: (isHidden) => {
                 const f = app.focus;
-                const isFocusWork = f.running && !f.onBreak;
+                const isFocusWork = f.running && !f.onBreak && !f.onPrime;
                 if (isHidden) {
                     if (isFocusWork && f.strictMode) f.leftAt = Date.now();
                 } else {
@@ -7681,7 +7755,7 @@
                         app.saveFocusState();
                     }
                     f.leftAt = 0;
-                    if (f.running || f.onBreak) {
+                    if (f.running || f.onBreak || (f.onPrime && !f.primePaused)) {
                         app.requestFocusWakeLock();
                         app.tickFocus();
                     }
@@ -7701,14 +7775,18 @@
 
             updateFocusClockUI: () => {
                 const f = app.focus;
-                const isBreak = Boolean(f.onBreak);
+                const isPrime = Boolean(f.onPrime);
+                const isBreak = Boolean(f.onBreak) && !isPrime;
                 const elapsed = app.getFocusElapsedMs();
                 const breakRem = isBreak ? app.getBreakRemainingMs() : 0;
-                const displayMs = isBreak ? breakRem : (f.mode === 'stopwatch' ? elapsed : Math.max(0, f.targetMs - elapsed));
+                const primeRem = isPrime ? app.getPrimeRemainingMs() : 0;
+                const displayMs = isPrime ? primeRem : isBreak ? breakRem : (f.mode === 'stopwatch' ? elapsed : Math.max(0, f.targetMs - elapsed));
                 const timeStr = app.formatFocusTime(displayMs);
 
                 let progress = 0;
-                if (isBreak) {
+                if (isPrime) {
+                    progress = f.primeTargetMs > 0 ? Math.min(1, (f.primeTargetMs - primeRem) / f.primeTargetMs) : 0;
+                } else if (isBreak) {
                     progress = f.breakTargetMs > 0 ? Math.min(1, (f.breakTargetMs - breakRem) / f.breakTargetMs) : 0;
                 } else if (f.mode === 'stopwatch') {
                     progress = ((elapsed / 1000) % 60) / 60;
@@ -7716,13 +7794,18 @@
                     progress = f.targetMs > 0 ? Math.min(1, elapsed / f.targetMs) : 0;
                 }
 
-                const strokeCol = isBreak ? '#10b981' : f.mode === 'stopwatch' ? '#8b5cf6' : '#3b82f6';
-                const statusTxt = isBreak
-                    ? 'ON BREAK'
-                    : f.mode === 'pomodoro'
-                        ? `FOCUS · ROUND ${f.pomoRound}/4`
-                        : f.mode === 'timer' ? 'DEEP TIMER' : 'STOPWATCH';
-                const activeLbl = isBreak ? 'Recharge · Step away from work' : app.getFocusActiveLabel();
+                const pCat = (app.prime && app.prime.catalog[app.prime.cat]) || { short: 'Study' };
+                const strokeCol = isPrime ? '#8b5cf6' : isBreak ? '#10b981' : f.mode === 'stopwatch' ? '#8b5cf6' : '#3b82f6';
+                const statusTxt = isPrime
+                    ? (f.primePaused ? `PRIMING · PAUSED` : `PRIMING · ${pCat.short.toUpperCase()}`)
+                    : isBreak
+                        ? 'ON BREAK'
+                        : f.mode === 'pomodoro'
+                            ? `FOCUS · ROUND ${f.pomoRound}/4`
+                            : f.mode === 'timer' ? 'DEEP TIMER' : 'STOPWATCH';
+                const activeLbl = isPrime
+                    ? `♪ ${app.getPrimeActiveTrackName()}`
+                    : isBreak ? 'Recharge · Step away from work' : app.getFocusActiveLabel();
 
                 const ring = document.getElementById('fc-ring-progress');
                 if (ring) {
@@ -7757,19 +7840,32 @@
                     fsoSlips.innerText = `${f.distractions} ${f.distractions === 1 ? 'slip' : 'slips'}`;
                 }
 
-                // Toggle Break vs Focus UI inside Maximized Overlay
+                // Toggle Priming / Break / Focus UI inside Maximized Overlay & Main Card
                 const fsoEl = document.getElementById('focus-strict-overlay');
-                if (fsoEl) fsoEl.classList.toggle('on-break', isBreak);
+                if (fsoEl) {
+                    fsoEl.classList.toggle('on-break', isBreak);
+                    fsoEl.classList.toggle('on-prime', isPrime);
+                }
                 const bpEl = document.getElementById('fso-break-pills');
                 if (bpEl) { bpEl.classList.toggle('hidden', !isBreak); bpEl.classList.toggle('flex', isBreak); }
+                const fsoPBar = document.getElementById('fso-prime-bar');
+                if (fsoPBar) { fsoPBar.classList.toggle('hidden', !isPrime); fsoPBar.classList.toggle('inline-flex', isPrime); }
+                const fcPBar = document.getElementById('fc-prime-bar');
+                if (fcPBar) { fcPBar.classList.toggle('hidden', !isPrime); fcPBar.classList.toggle('flex', isPrime); }
                 const hintEl = document.getElementById('fso-hint');
-                if (hintEl) hintEl.innerText = isBreak ? 'Break active · Leaving will not count as a slip' : 'Stay on screen · Leaving counts as a slip';
+                if (hintEl) {
+                    hintEl.innerText = isPrime
+                        ? `Priming · ${f.mode.toUpperCase()} starts automatically when done`
+                        : isBreak ? 'Break active · Leaving will not count as a slip' : 'Stay on screen · Leaving counts as a slip';
+                }
 
                 const fsoToggle = document.getElementById('fso-toggle-btn');
                 const fsoBreakBtn = document.getElementById('fso-break-btn');
+                const fsoPMusicBtn = document.getElementById('fso-prime-music-btn');
                 const fsoEndBreak = document.getElementById('fso-end-break-btn');
                 if (fsoToggle) { fsoToggle.classList.toggle('hidden', isBreak); fsoToggle.classList.toggle('flex', !isBreak); }
-                if (fsoBreakBtn) { fsoBreakBtn.classList.toggle('hidden', isBreak); fsoBreakBtn.classList.toggle('flex', !isBreak); }
+                if (fsoBreakBtn) { fsoBreakBtn.classList.toggle('hidden', isBreak || isPrime); fsoBreakBtn.classList.toggle('flex', !isBreak && !isPrime); }
+                if (fsoPMusicBtn) { fsoPMusicBtn.classList.toggle('hidden', !isPrime); fsoPMusicBtn.classList.toggle('flex', isPrime); }
                 if (fsoEndBreak) {
                     fsoEndBreak.classList.toggle('hidden', !isBreak);
                     fsoEndBreak.classList.toggle('flex', isBreak);
@@ -7778,25 +7874,37 @@
                         : '<i class="fas fa-check text-xs"></i><span>End Break</span>';
                 }
 
-                // Header live timer pill (emerald on break, blue on focus)
+                // Header live timer pill (violet on prime, emerald on break, blue on focus)
                 const pill = document.getElementById('header-focus-pill');
                 const pillTime = document.getElementById('header-focus-time');
-                const showPill = (f.running || f.paused || isBreak) && app.currentTab !== 'focus';
+                const showPill = (f.running || f.paused || isBreak || isPrime) && app.currentTab !== 'focus';
                 const pillDot = document.getElementById('header-focus-dot');
-                if (pillDot) pillDot.className = `w-1.5 h-1.5 rounded-full goal-beacon ${isBreak ? 'bg-emerald-500' : 'bg-blue-500'}`;
+                if (pillDot) pillDot.className = `w-1.5 h-1.5 rounded-full goal-beacon ${isPrime ? 'bg-violet-500' : isBreak ? 'bg-emerald-500' : 'bg-blue-500'}`;
                 if (pill) {
-                    pill.className = `${showPill ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-black ${isBreak ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400' : 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400'}`;
+                    const pCls = isPrime
+                        ? 'bg-violet-500/15 border-violet-500/40 text-violet-600 dark:text-violet-400'
+                        : isBreak
+                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400';
+                    pill.className = `${showPill ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-black ${pCls}`;
                 }
-                if (pillTime) pillTime.innerText = isBreak ? `BRK ${timeStr}` : timeStr;
+                if (pillTime) pillTime.innerText = isPrime ? `PRIME ${timeStr}` : isBreak ? `BRK ${timeStr}` : timeStr;
 
-                // Always show End Session button whenever a session is running, paused, or on break
-                const isActive = Boolean(f.running || f.paused || isBreak);
+                // Action button: "Start Work" during Priming, "End" during active Focus/Break
+                const isActive = Boolean(f.running || f.paused || isBreak || isPrime);
                 const finBtn = document.getElementById('fc-btn-finish');
-                if (finBtn) { finBtn.classList.toggle('hidden', !isActive); finBtn.classList.toggle('flex', isActive); }
+                if (finBtn) {
+                    finBtn.className = `${isActive ? 'flex' : 'hidden'} px-3.5 h-11 rounded-2xl text-white font-black text-[11px] uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}`;
+                    finBtn.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
+                    finBtn.title = isPrime ? 'Skip Priming & Start Work Now' : 'End Session';
+                }
                 const fsoFin = document.getElementById('fso-finish-btn');
-                if (fsoFin) { fsoFin.classList.toggle('hidden', !isActive); fsoFin.classList.toggle('flex', isActive); }
+                if (fsoFin) {
+                    fsoFin.className = `${isActive ? 'flex' : 'hidden'} px-3.5 h-12 rounded-2xl border font-black text-xs uppercase tracking-wider items-center justify-center gap-1.5 shrink-0 ${isPrime ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-200'}`;
+                    fsoFin.innerHTML = isPrime ? '<i class="fas fa-forward text-[10px]"></i><span>Work</span>' : '<i class="fas fa-stop text-[10px]"></i><span>End</span>';
+                }
 
-                if (f.running || isBreak) document.title = `${timeStr} · ${statusTxt} — 21`;
+                if (f.running || isBreak || (isPrime && !f.primePaused)) document.title = `${timeStr} · ${statusTxt} — 21`;
             },
 
             renderFocusHistory: () => {
@@ -7938,8 +8046,10 @@
 
                 const pomoPre = document.getElementById('fc-pomo-presets');
                 const timerPre = document.getElementById('fc-timer-presets');
-                if (pomoPre) { pomoPre.classList.toggle('hidden', f.mode !== 'pomodoro'); pomoPre.classList.toggle('flex', f.mode === 'pomodoro'); }
-                if (timerPre) { timerPre.classList.toggle('hidden', f.mode !== 'timer'); timerPre.classList.toggle('flex', f.mode === 'timer'); }
+                const showPomoPre = !f.onPrime && f.mode === 'pomodoro';
+                const showTimerPre = !f.onPrime && f.mode === 'timer';
+                if (pomoPre) { pomoPre.classList.toggle('hidden', !showPomoPre); pomoPre.classList.toggle('flex', showPomoPre); }
+                if (timerPre) { timerPre.classList.toggle('hidden', !showTimerPre); timerPre.classList.toggle('flex', showTimerPre); }
 
                 const pfEl = document.getElementById('fc-pomo-f');
                 const pbEl = document.getElementById('fc-pomo-b');
@@ -7950,16 +8060,20 @@
 
                 const mainBtn = document.getElementById('fc-btn-main');
                 const fsoBtn = document.getElementById('fso-toggle-btn');
-                const btnHtml = f.onBreak
-                    ? '<i class="fas fa-play text-xs"></i><span>End Break</span>'
-                    : f.running
-                        ? '<i class="fas fa-pause text-xs"></i><span>Pause</span>'
-                        : f.paused
-                            ? '<i class="fas fa-play text-xs"></i><span>Resume</span>'
-                            : '<i class="fas fa-play text-xs"></i><span>Start</span>';
-                const btnCol = f.onBreak
-                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                    : f.running ? 'bg-amber-500 hover:bg-amber-600 text-zinc-950' : 'bg-blue-600 hover:bg-blue-500 text-white';
+                const btnHtml = f.onPrime
+                    ? (f.primePaused ? '<i class="fas fa-play text-xs"></i><span>Resume</span>' : '<i class="fas fa-pause text-xs"></i><span>Pause</span>')
+                    : f.onBreak
+                        ? '<i class="fas fa-play text-xs"></i><span>End Break</span>'
+                        : f.running
+                            ? '<i class="fas fa-pause text-xs"></i><span>Pause</span>'
+                            : f.paused
+                                ? '<i class="fas fa-play text-xs"></i><span>Resume</span>'
+                                : '<i class="fas fa-play text-xs"></i><span>Start</span>';
+                const btnCol = f.onPrime
+                    ? (f.primePaused ? 'bg-violet-600 hover:bg-violet-500 text-white' : 'bg-amber-500 hover:bg-amber-600 text-zinc-950')
+                    : f.onBreak
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                        : f.running ? 'bg-amber-500 hover:bg-amber-600 text-zinc-950' : 'bg-blue-600 hover:bg-blue-500 text-white';
                 if (mainBtn) { mainBtn.innerHTML = btnHtml; mainBtn.className = `flex-1 max-w-[200px] h-11 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg ${btnCol}`; }
                 if (fsoBtn) { fsoBtn.innerHTML = btnHtml; fsoBtn.className = `flex-1 h-12 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 ${btnCol}`; }
 
@@ -9048,19 +9162,26 @@
                 app.renderFinance();
             },
 
-            // --- PRE-WORK PRODUCTIVITY MUSIC LIBRARY & PRIMING ENGINE ---
+            // --- PRE-WORK PRODUCTIVITY MUSIC ENGINE (DIRECT STREAMS · LOCAL MP3 · YOUTUBE API · 2-WAY SYNC) ---
             prime: {
                 cat: 'study',
                 durMin: 15,
-                running: false,
-                startedAt: 0,
-                targetMs: 15 * 60000,
-                timer: null,
-                pendingWorkStart: false,
+                source: 'stream', // 'stream' | 'local' | 'youtube' | 'synth'
+                trackIdx: 0,
+                localName: '',
+                localBlobUrl: null,
+                ytUrl: '',
+                ytPlayer: null,
+                ytReady: false,
+                ytApiLoading: false,
+                ytPendingVideo: null,
+                ytCollapsed: false,
                 synthPlaying: false,
                 synthTimer: null,
                 synthStep: 0,
-                localBlobUrl: null,
+                statusText: 'Ready',
+                _syncLock: false,
+                _streamTriedFallback: false,
                 customYt: (() => {
                     try { return JSON.parse(localStorage.getItem('strict_prime_custom_yt')) || {}; } catch (e) { return {}; }
                 })(),
@@ -9071,13 +9192,12 @@
                         icon: 'fa-book',
                         color: '#3b82f6',
                         bpm: '60–70 BPM · Zero Lyrics',
-                        why: 'Calm, structured instrumentals lower cortisol and prime verbal working memory before learning new concepts.',
+                        why: 'Calm classical & piano streams lower stress and prime working memory before learning new concepts.',
                         defaultMin: 15,
                         tracks: [
-                            { title: 'Sonata for Two Pianos in D Major, K. 448', artist: 'W.A. Mozart', tag: 'Spatial & Cognitive Prime', query: 'Mozart Sonata for Two Pianos in D Major K 448' },
-                            { title: 'Goldberg Variations (1981 Recording)', artist: 'J.S. Bach · Glenn Gould', tag: 'Structured Baroque Focus', query: 'Bach Goldberg Variations Glenn Gould 1981' },
-                            { title: 'Nuvole Bianche / Divenire', artist: 'Ludovico Einaudi', tag: 'Minimalist Piano Clarity', query: 'Ludovico Einaudi Nuvole Bianche Divenire' },
-                            { title: 'On the Nature of Daylight', artist: 'Max Richter', tag: 'Calm Analytical Immersion', query: 'Max Richter On the Nature of Daylight' }
+                            { title: 'Peaceful Piano', artist: 'YourClassical · Ad-Free Live', tag: 'Solo Piano Clarity', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3', fallback: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.aac' },
+                            { title: 'Chamber & Baroque', artist: 'YourClassical · Bach & Mozart', tag: 'Structured Focus', url: 'https://chambermusic.stream.publicradio.org/chambermusic.mp3', fallback: 'https://chambermusic.stream.publicradio.org/chambermusic.aac' },
+                            { title: 'Classical Guitar', artist: 'YourClassical · Acoustic', tag: 'Warm Instrumental', url: 'https://favorites.stream.publicradio.org/guitar.mp3', fallback: 'https://favorites.stream.publicradio.org/guitar.aac' }
                         ]
                     },
                     practice: {
@@ -9085,14 +9205,13 @@
                         short: 'Practice',
                         icon: 'fa-pencil-ruler',
                         color: '#8b5cf6',
-                        bpm: '95–115 BPM · Rhythmic Drive',
-                        why: 'Steady, pulsing instrumental scores elevate mental tempo and momentum before math, coding, or timed drills.',
+                        bpm: '95–120 BPM · Rhythmic Drive',
+                        why: 'Steady electronic & instrumental hip-hop rhythms build momentum before math, coding, or timed drills.',
                         defaultMin: 15,
                         tracks: [
-                            { title: 'Cornfield Chase / Stay (Interstellar OST)', artist: 'Hans Zimmer', tag: 'High-Momentum Problem Solving', query: 'Hans Zimmer Interstellar Cornfield Chase Stay' },
-                            { title: 'Hand Covers Bruise / In Motion', artist: 'Trent Reznor & Atticus Ross', tag: 'Deep Analytical Tempo', query: 'The Social Network Soundtrack In Motion Hand Covers Bruise' },
-                            { title: 'Son of Flynn / End of Line (TRON OST)', artist: 'Daft Punk', tag: 'Electronic Execution Pulse', query: 'Daft Punk TRON Legacy Son of Flynn End of Line' },
-                            { title: 'Minecraft Volume Alpha / Beta (Instrumental)', artist: 'C418', tag: 'Zero-Friction Flow State', query: 'C418 Minecraft Volume Alpha full instrumental' }
+                            { title: 'DEF CON Focus', artist: 'SomaFM · Instrumental Electronic', tag: 'High-Tempo Drive', url: 'https://ice1.somafm.com/defcon-128-mp3', fallback: 'https://ice2.somafm.com/defcon-128-mp3' },
+                            { title: 'Fluid Beats', artist: 'SomaFM · Instrumental Hip-Hop', tag: 'Lo-Fi Execution', url: 'https://ice1.somafm.com/fluid-128-mp3', fallback: 'https://ice2.somafm.com/fluid-128-mp3' },
+                            { title: 'Groove Salad', artist: 'SomaFM · Downtempo Flow', tag: 'Smooth Problem Solving', url: 'https://ice1.somafm.com/groovesalad-256-mp3', fallback: 'https://ice2.somafm.com/groovesalad-128-aac' }
                         ]
                     },
                     revision: {
@@ -9100,14 +9219,13 @@
                         short: 'Revision',
                         icon: 'fa-sync-alt',
                         color: '#f59e0b',
-                        bpm: '65–80 BPM · Low Cognitive Load',
-                        why: 'Spacious ambient and soft lo-fi textures reduce fatigue so active recall and memory consolidation stay sharp.',
+                        bpm: '60–75 BPM · Low Load',
+                        why: 'Spacious beatless ambient & soft classical streams prevent fatigue during active recall and review.',
                         defaultMin: 10,
                         tracks: [
-                            { title: 'Ambient 1: Music for Airports', artist: 'Brian Eno', tag: 'Zero-Fatigue Memory Recall', query: 'Brian Eno Ambient 1 Music for Airports' },
-                            { title: 'Says / Spaces', artist: 'Nils Frahm', tag: 'Warm Analog Concentration', query: 'Nils Frahm Says' },
-                            { title: 'Near Light / Living Room Songs', artist: 'Ólafur Arnalds', tag: 'Calm Chamber Review', query: 'Olafur Arnalds Near Light' },
-                            { title: 'Aruarian Dance (Instrumental)', artist: 'Nujabes', tag: 'Steady Lo-Fi Recall Loop', query: 'Nujabes Aruarian Dance instrumental' }
+                            { title: 'Classical Relax', artist: 'YourClassical · Calm Strings', tag: 'Zero-Fatigue Recall', url: 'https://relax.stream.publicradio.org/relax.mp3', fallback: 'https://relax.stream.publicradio.org/relax.aac' },
+                            { title: 'Drone Zone', artist: 'SomaFM · Beatless Ambient', tag: 'Pure Concentration', url: 'https://ice1.somafm.com/dronezone-128-mp3', fallback: 'https://ice2.somafm.com/dronezone-128-mp3' },
+                            { title: 'Deep Space One', artist: 'SomaFM · Space Ambient', tag: 'Quiet Memory Flow', url: 'https://ice1.somafm.com/deepspaceone-128-mp3', fallback: 'https://ice2.somafm.com/deepspaceone-128-mp3' }
                         ]
                     },
                     exercise: {
@@ -9115,14 +9233,13 @@
                         short: 'Exercise',
                         icon: 'fa-dumbbell',
                         color: '#f97316',
-                        bpm: '125–145 BPM · High Arousal',
-                        why: 'Fast percussive rhythms raise heart-rate readiness and reduce perceived exertion before physical training.',
+                        bpm: '125–145 BPM · High Energy',
+                        why: 'Upbeat house, trance, and bass streams elevate heart-rate readiness and lower perceived effort before training.',
                         defaultMin: 10,
                         tracks: [
-                            { title: 'Molossus / Why So Serious? (Dark Knight)', artist: 'Hans Zimmer', tag: 'High-Tension Physical Drive', query: 'Hans Zimmer Dark Knight Molossus' },
-                            { title: 'Close Eyes (Instrumental Phonk)', artist: 'DVRST', tag: '130+ BPM Training Tempo', query: 'DVRST Close Eyes' },
-                            { title: 'Gonna Fly Now (Rocky Theme)', artist: 'Bill Conti', tag: 'Classic Warm-Up Energy', query: 'Bill Conti Gonna Fly Now Rocky Theme' },
-                            { title: 'BFG Division (Instrumental)', artist: 'Mick Gordon', tag: 'Max-Intensity Adrenaline', query: 'Mick Gordon BFG Division' }
+                            { title: 'The Trip', artist: 'SomaFM · Progressive Trance', tag: '130+ BPM Energy', url: 'https://ice1.somafm.com/thetrip-128-mp3', fallback: 'https://ice2.somafm.com/thetrip-128-mp3' },
+                            { title: 'Dub Step Beyond', artist: 'SomaFM · Heavy Bass', tag: 'Max Intensity', url: 'https://ice1.somafm.com/dubstep-256-mp3', fallback: 'https://ice2.somafm.com/dubstep-128-mp3' },
+                            { title: 'Beat Blender', artist: 'SomaFM · Deep House', tag: 'Steady Cardio Pace', url: 'https://ice1.somafm.com/beatblender-128-mp3', fallback: 'https://ice2.somafm.com/beatblender-128-mp3' }
                         ]
                     },
                     other: {
@@ -9131,15 +9248,99 @@
                         icon: 'fa-brain',
                         color: '#10b981',
                         bpm: '75–95 BPM · Sustained Flow',
-                        why: 'Evolving instrumental post-rock and minimalist piano anchor attention for long writing, planning, or strategy blocks.',
+                        why: 'Mid-tempo ambient electronica and modern jazz anchor attention for long planning, writing, or strategy blocks.',
                         defaultMin: 20,
                         tracks: [
-                            { title: 'Awake / Dive (Instrumental)', artist: 'Tycho', tag: 'Clean Creative Flow', query: 'Tycho Awake full album' },
-                            { title: 'Your Hand in Mine', artist: 'Explosions in the Sky', tag: 'Deep Momentum Crescendo', query: 'Explosions in the Sky Your Hand in Mine' },
-                            { title: 'Merry Christmas Mr. Lawrence (Piano)', artist: 'Ryuichi Sakamoto', tag: 'Solo Piano Focus', query: 'Ryuichi Sakamoto Merry Christmas Mr Lawrence piano' },
-                            { title: 'Immunity (Instrumental)', artist: 'Jon Hopkins', tag: 'Hypnotic Deep Work', query: 'Jon Hopkins Immunity' }
+                            { title: 'Space Station', artist: 'SomaFM · Ambient Electronica', tag: 'Sustained Focus', url: 'https://ice1.somafm.com/spacestation-128-aac', fallback: 'https://ice2.somafm.com/spacestation-128-aac' },
+                            { title: 'Sonic Universe', artist: 'SomaFM · Modern Jazz', tag: 'Creative Clarity', url: 'https://ice1.somafm.com/sonicuniverse-192-mp3', fallback: 'https://ice2.somafm.com/sonicuniverse-192-mp3' },
+                            { title: 'Mission Control', artist: 'SomaFM · Ambient + NASA', tag: 'Deep Lock-In', url: 'https://ice1.somafm.com/missioncontrol-128-mp3', fallback: 'https://ice2.somafm.com/missioncontrol-128-mp3' }
                         ]
                     }
+                }
+            },
+
+            initPrimeAudio: () => {
+                const aud = document.getElementById('prime-audio-el');
+                if (!aud || aud.dataset.bound) return;
+                aud.dataset.bound = '1';
+                aud.volume = Math.max(0.05, Math.min(1, parseFloat(app.focus.volume) || 0.35));
+
+                aud.addEventListener('waiting', () => app.setPrimeStatus('Buffering...'));
+                aud.addEventListener('playing', () => {
+                    app.setPrimeStatus(app.prime.source === 'local' ? 'Playing Local Audio' : 'Live Stream Playing');
+                    if (app.focus.onPrime && app.focus.primePaused && !app.prime._syncLock) {
+                        app.resumePrimeSession(true);
+                    }
+                });
+                aud.addEventListener('pause', () => {
+                    if (app.focus.onPrime && !app.focus.primePaused && !app.prime._syncLock && !aud.ended) {
+                        app.pausePrimeSession(true);
+                    }
+                });
+                aud.addEventListener('error', () => {
+                    const p = app.prime;
+                    if (!app.focus.onPrime || p.source !== 'stream') return;
+                    const tr = app.getPrimeSelectedStream();
+                    if (tr && tr.fallback && !p._streamTriedFallback) {
+                        p._streamTriedFallback = true;
+                        app.setPrimeStatus('Switching mirror...');
+                        aud.src = tr.fallback;
+                        aud.play().catch(() => app.fallbackPrimeToSynth());
+                    } else {
+                        app.fallbackPrimeToSynth();
+                    }
+                });
+            },
+
+            fallbackPrimeToSynth: () => {
+                app.prime.source = 'synth';
+                app.setPrimeStatus('Offline Synth (No Stream)');
+                if (app.focus.onPrime && !app.focus.primePaused) app.startPrimeSynth();
+                app.updateFocusClockUI();
+            },
+
+            setPrimeStatus: (txt) => {
+                app.prime.statusText = txt;
+                const s1 = document.getElementById('fc-prime-now-status');
+                const s2 = document.getElementById('fso-prime-status');
+                const t1 = document.getElementById('fc-prime-now-title');
+                if (t1) t1.innerText = app.getPrimeActiveTrackName();
+                if (s1) s1.innerText = `${txt} · Auto-starts ${app.focus.mode} next`;
+                if (s2) s2.innerText = `${app.getPrimeActiveTrackName()} · ${txt}`;
+            },
+
+            getPrimeSelectedStream: () => {
+                const info = app.prime.catalog[app.prime.cat] || app.prime.catalog.study;
+                return info.tracks[app.prime.trackIdx] || info.tracks[0];
+            },
+
+            getPrimeActiveTrackName: () => {
+                const p = app.prime;
+                if (p.source === 'local' && p.localName) return p.localName;
+                if (p.source === 'youtube') return 'YouTube In-App Track';
+                if (p.source === 'synth') return `${(p.catalog[p.cat] || p.catalog.study).label} (Offline)`;
+                const tr = app.getPrimeSelectedStream();
+                return tr ? tr.title : 'Focus Stream';
+            },
+
+            getPrimeElapsedMs: () => {
+                const f = app.focus;
+                if (!f.onPrime) return 0;
+                return (f.primeAccumulatedMs || 0) + (!f.primePaused && f.primeStartedAt ? Math.max(0, Date.now() - f.primeStartedAt) : 0);
+            },
+
+            getPrimeRemainingMs: () => {
+                const f = app.focus;
+                if (!f.onPrime) return 0;
+                return Math.max(0, (f.primeTargetMs || 0) - app.getPrimeElapsedMs());
+            },
+
+            syncPrimeVolume: () => {
+                const vol = Math.max(0.05, Math.min(1, parseFloat(app.focus.volume) || 0.35));
+                const aud = document.getElementById('prime-audio-el');
+                if (aud) aud.volume = vol;
+                if (app.prime.ytPlayer && typeof app.prime.ytPlayer.setVolume === 'function') {
+                    try { app.prime.ytPlayer.setVolume(Math.round(vol * 100)); } catch (e) {}
                 }
             },
 
@@ -9147,58 +9348,83 @@
                 const cat = app.focus.category || 'study';
                 const info = app.prime.catalog[cat] || app.prime.catalog.study;
                 const el = document.getElementById('fc-prime-cat-label');
-                if (el) el.innerText = `${info.label} · ${info.defaultMin}m warm-up`;
+                if (el) el.innerText = `${info.label} · ${info.defaultMin}m live stream`;
             },
 
             openPrimeModal: (fromStart = false) => {
                 const p = app.prime;
-                p.pendingWorkStart = Boolean(fromStart);
                 const cat = app.focus.category || 'study';
-                p.cat = p.catalog[cat] ? cat : 'study';
-                if (!p.running) {
+                if (!app.focus.onPrime) {
+                    p.cat = p.catalog[cat] ? cat : 'study';
+                    p.trackIdx = 0;
                     p.durMin = p.catalog[p.cat].defaultMin || 15;
-                    p.targetMs = p.durMin * 60000;
+                    if (p.source !== 'local' && p.source !== 'youtube') p.source = 'stream';
                 }
                 const pt = document.getElementById('pm-prompt-tag');
-                if (pt) pt.classList.toggle('hidden', !p.pendingWorkStart);
+                if (pt) pt.classList.toggle('hidden', !fromStart);
                 const skipBtn = document.getElementById('pm-skip-btn');
-                if (skipBtn) {
-                    skipBtn.innerText = p.pendingWorkStart ? 'Skip · Start Work Now' : 'Done · Close Library';
+                if (skipBtn) skipBtn.innerText = app.focus.onPrime ? 'Start Work' : (fromStart ? 'Skip · Work' : 'Close');
+                const startBtn = document.getElementById('pm-start-btn');
+                if (startBtn) {
+                    startBtn.innerHTML = app.focus.onPrime
+                        ? '<i class="fas fa-check text-[10px]"></i><span>Back to Timer</span>'
+                        : `<i class="fas fa-play text-[10px]"></i><span>Start ${p.durMin}m Priming</span>`;
                 }
                 app.renderPrimeModal();
                 document.getElementById('prime-music-modal').classList.add('open');
             },
 
             closePrimeModal: () => {
-                app.stopPrimeEngine();
-                app.prime.pendingWorkStart = false;
                 app.closeModal('prime-music-modal');
             },
 
             setPrimeCategory: (cat) => {
                 const p = app.prime;
                 if (!p.catalog[cat]) return;
-                const wasSynth = p.synthPlaying;
                 p.cat = cat;
-                if (!p.running) {
-                    p.durMin = p.catalog[cat].defaultMin || 15;
-                    p.targetMs = p.durMin * 60000;
+                p.trackIdx = 0;
+                if (p.source === 'stream' || p.source === 'synth') {
+                    if (app.focus.onPrime && !app.focus.primePaused) app.playPrimeMedia();
                 }
-                if (wasSynth) {
-                    app.stopPrimeSynth();
-                    app.startPrimeSynth();
-                }
-                const ytWrap = document.getElementById('pm-yt-embed-wrap');
-                if (ytWrap) { ytWrap.innerHTML = ''; ytWrap.classList.add('hidden'); }
+                if (!app.focus.onPrime) p.durMin = p.catalog[cat].defaultMin || 15;
                 app.renderPrimeModal();
             },
 
             setPrimeDuration: (mins) => {
                 const p = app.prime;
                 p.durMin = Math.max(10, Math.min(30, parseInt(mins, 10) || 15));
-                p.targetMs = p.durMin * 60000;
-                if (p.running) p.startedAt = Date.now();
-                app.updatePrimeTimerUI();
+                if (app.focus.onPrime) {
+                    app.focus.primeTargetMs = p.durMin * 60000;
+                    app.focus.primeAccumulatedMs = 0;
+                    if (!app.focus.primePaused) app.focus.primeStartedAt = Date.now();
+                    app.updateFocusClockUI();
+                }
+                app.renderPrimeModal();
+            },
+
+            selectPrimeStream: (idx) => {
+                const p = app.prime;
+                p.source = 'stream';
+                p.trackIdx = idx;
+                p._streamTriedFallback = false;
+                app.hidePrimeYtPip();
+                if (app.focus.onPrime) {
+                    if (app.focus.primePaused) app.resumePrimeSession(false);
+                    else app.playPrimeMedia();
+                    app.updateFocusClockUI();
+                }
+                app.renderPrimeModal();
+            },
+
+            selectPrimeSynth: () => {
+                app.prime.source = 'synth';
+                app.hidePrimeYtPip();
+                if (app.focus.onPrime) {
+                    if (app.focus.primePaused) app.resumePrimeSession(false);
+                    else app.playPrimeMedia();
+                    app.updateFocusClockUI();
+                }
+                app.renderPrimeModal();
             },
 
             renderPrimeModal: () => {
@@ -9206,19 +9432,33 @@
                 const info = p.catalog[p.cat] || p.catalog.study;
 
                 const badge = document.getElementById('pm-badge');
-                if (badge) {
-                    badge.innerText = info.label;
-                    badge.style.background = `${info.color}22`;
-                    badge.style.color = info.color;
-                }
+                if (badge) { badge.innerText = info.label; badge.style.background = `${info.color}22`; badge.style.color = info.color; }
                 const title = document.getElementById('pm-title');
-                if (title) title.innerText = p.pendingWorkStart ? `Prime Before ${info.short}` : info.label;
+                if (title) title.innerText = app.focus.onPrime ? `Priming · ${info.label}` : `Prime Before ${info.short}`;
                 const sub = document.getElementById('pm-subtitle');
                 if (sub) sub.innerText = info.why;
                 const head = document.getElementById('pm-list-heading');
-                if (head) head.innerText = `Curated ${info.label}`;
+                if (head) head.innerText = `Direct Online ${info.label}`;
                 const bpm = document.getElementById('pm-bpm-tag');
                 if (bpm) bpm.innerText = info.bpm;
+
+                const selName = document.getElementById('pm-selected-name');
+                if (selName) selName.innerText = `♪ ${app.getPrimeActiveTrackName()}`;
+                const hint = document.getElementById('pm-next-work-hint');
+                if (hint) hint.innerText = `Auto-starts ${app.focus.mode.toUpperCase()} when done`;
+
+                [10, 15, 20, 30].forEach(m => {
+                    const btn = document.getElementById('pm-dur-' + m);
+                    if (btn) btn.className = `px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors ${p.durMin === m ? 'bg-violet-600 text-white' : 'bg-white/10 text-slate-300 hover:bg-white/15'}`;
+                });
+
+                const sBtn = document.getElementById('pm-synth-btn');
+                if (sBtn) sBtn.className = `px-2.5 py-1 rounded-lg border text-[9.5px] font-bold shrink-0 ${p.source === 'synth' ? 'bg-violet-600 border-violet-500 text-white' : 'bg-white/10 border-white/10 text-slate-200 hover:bg-white/15'}`;
+
+                const startBtn = document.getElementById('pm-start-btn');
+                if (startBtn && !app.focus.onPrime) {
+                    startBtn.innerHTML = `<i class="fas fa-play text-[10px]"></i><span>Start ${p.durMin}m Priming</span>`;
+                }
 
                 const tabs = document.getElementById('pm-cat-tabs');
                 if (tabs) {
@@ -9231,130 +9471,320 @@
 
                 const list = document.getElementById('pm-tracks-list');
                 if (list) {
-                    list.innerHTML = info.tracks.map(tr => {
-                        const q = encodeURIComponent(tr.query);
-                        const ytUrl = `https://www.youtube.com/results?search_query=${q}`;
-                        const ytmUrl = `https://music.youtube.com/search?q=${q}`;
+                    list.innerHTML = info.tracks.map((tr, idx) => {
+                        const active = p.source === 'stream' && p.trackIdx === idx;
                         return `
-                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${escapeHTML(tr.title)}</div>
-                                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400">
-                                    <span class="truncate">${escapeHTML(tr.artist)}</span>
-                                    <span class="px-1.5 py-0.2 rounded font-mono text-[8.5px] font-bold" style="background:${info.color}1a; color:${info.color};">${escapeHTML(tr.tag)}</span>
+                        <button type="button" onclick="app.selectPrimeStream(${idx})" class="w-full text-left p-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2.5 ${active ? 'bg-violet-50/80 dark:bg-violet-950/30 border-violet-400 dark:border-violet-600' : 'bg-slate-50 dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 hover:border-violet-400'}">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-violet-600 text-white' : 'bg-slate-200/80 dark:bg-zinc-800 text-slate-500'}">
+                                    <i class="fas ${active ? 'fa-volume-up' : 'fa-play'} text-[10px]"></i>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold truncate">${escapeHTML(tr.title)}</div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400">
+                                        <span class="truncate">${escapeHTML(tr.artist)}</span>
+                                        <span class="px-1.5 py-0.2 rounded font-mono text-[8.5px] font-bold" style="background:${info.color}1a; color:${info.color};">${escapeHTML(tr.tag)}</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" onclick="app.ensurePrimeCountdownRunning()" title="Open on YouTube" class="px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-[9.5px] font-black uppercase flex items-center gap-1"><i class="fab fa-youtube text-[11px]"></i><span>YT</span></a>
-                                <a href="${ytmUrl}" target="_blank" rel="noopener noreferrer" onclick="app.ensurePrimeCountdownRunning()" title="Open on YouTube Music" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-[9.5px] font-black uppercase">Music</a>
-                            </div>
-                        </div>`;
+                            <span class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded shrink-0 ${active ? 'bg-violet-600 text-white' : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500'}">${active ? 'Active' : 'Play'}</span>
+                        </button>`;
                     }).join('');
                 }
 
                 const ytInput = document.getElementById('pm-yt-input');
                 if (ytInput) ytInput.value = p.customYt[p.cat] || '';
-                app.updatePrimeTimerUI();
+                const locSt = document.getElementById('pm-local-status');
+                if (locSt) {
+                    const showLoc = p.source === 'local' && p.localName;
+                    locSt.classList.toggle('hidden', !showLoc);
+                    if (showLoc) locSt.innerText = `Local track selected: ${p.localName}`;
+                }
             },
 
-            updatePrimeTimerUI: () => {
+            // --- START / PAUSE / RESUME / COMPLETE PRIMING IN THE NORMAL CLOCKED FOCUS UI ---
+            startPrimeSession: () => {
+                const f = app.focus;
                 const p = app.prime;
-                const remMs = p.running ? Math.max(0, p.targetMs - Math.max(0, Date.now() - p.startedAt)) : p.targetMs;
-                const pct = p.targetMs > 0 ? Math.min(100, ((p.targetMs - remMs) / p.targetMs) * 100) : 0;
-
-                const dEl = document.getElementById('pm-timer-display');
-                if (dEl) dEl.innerText = app.formatFocusTime(remMs);
-                const bEl = document.getElementById('pm-timer-bar');
-                if (bEl) bEl.style.width = `${pct.toFixed(1)}%`;
-
-                [10, 15, 20, 30].forEach(m => {
-                    const btn = document.getElementById('pm-dur-' + m);
-                    if (btn) btn.className = `px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition-colors ${p.durMin === m ? 'bg-violet-600 text-white' : 'bg-white/10 text-slate-300 hover:bg-white/15'}`;
-                });
-
-                const tBtn = document.getElementById('pm-timer-btn');
-                if (tBtn) {
-                    tBtn.innerHTML = p.running
-                        ? '<i class="fas fa-stop text-[9px]"></i><span>Stop Prime</span>'
-                        : '<i class="fas fa-stopwatch text-[10px]"></i><span>Start Prime</span>';
-                    tBtn.className = `px-3.5 py-1.5 rounded-xl text-white text-[10.5px] font-black uppercase tracking-wider flex items-center gap-1.5 ${p.running ? 'bg-rose-600 hover:bg-rose-500' : 'bg-violet-600 hover:bg-violet-500'}`;
-                }
-
-                const sBtn = document.getElementById('pm-synth-btn');
-                if (sBtn) {
-                    sBtn.innerHTML = p.synthPlaying
-                        ? '<i class="fas fa-pause text-[9px] text-emerald-400"></i><span>Pause Offline</span>'
-                        : '<i class="fas fa-play text-[9px]"></i><span>Play Offline Track</span>';
-                }
-
-                const skipBtn = document.getElementById('pm-skip-btn');
-                if (skipBtn && p.pendingWorkStart) {
-                    skipBtn.innerText = p.running ? 'Ready · Start Work Now' : 'Skip · Start Work Now';
-                }
-            },
-
-            ensurePrimeCountdownRunning: () => {
-                if (!app.prime.running) app.togglePrimeCountdown(false);
-            },
-
-            togglePrimeCountdown: (withOfflineSynth = true) => {
-                const p = app.prime;
-                if (p.running) {
-                    p.running = false;
-                    if (p.timer) { clearInterval(p.timer); p.timer = null; }
-                    app.stopPrimeSynth();
-                    app.updatePrimeTimerUI();
+                app.closeModal('prime-music-modal');
+                if (f.onPrime) {
+                    if (f.primePaused) app.resumePrimeSession(false);
                     return;
                 }
-                p.targetMs = p.durMin * 60000;
-                p.startedAt = Date.now();
-                p.running = true;
-                if (withOfflineSynth && !p.synthPlaying) {
-                    const ytWrap = document.getElementById('pm-yt-embed-wrap');
-                    const aud = document.getElementById('pm-local-audio');
-                    const hasExternalInApp = (ytWrap && !ytWrap.classList.contains('hidden')) || (aud && !aud.paused);
-                    if (!hasExternalInApp) app.startPrimeSynth();
-                }
-                if (p.timer) clearInterval(p.timer);
-                p.timer = setInterval(() => {
-                    const rem = Math.max(0, p.targetMs - Math.max(0, Date.now() - p.startedAt));
-                    app.updatePrimeTimerUI();
-                    if (rem <= 0) {
-                        app.playFocusChime('done');
-                        const shouldStart = p.pendingWorkStart;
-                        app.stopPrimeEngine();
-                        app.closeModal('prime-music-modal');
-                        if (shouldStart) {
-                            p.pendingWorkStart = false;
-                            app.toggleFocusRun(true);
-                        } else {
-                            alert('Priming complete. Your brain is warmed up — time to lock in!');
-                        }
-                    }
-                }, 500);
-                app.updatePrimeTimerUI();
+                app.stopFocusEngine(true);
+                f.onPrime = true;
+                f.primePaused = false;
+                f.primeTargetMs = p.durMin * 60000;
+                f.primeAccumulatedMs = 0;
+                f.primeStartedAt = Date.now();
+                app.startFocusTicker();
+                app.requestFocusWakeLock();
+                app.playPrimeMedia();
+                app.renderFocus();
+                if (f.strictMode) app.openStrictOverlay();
+            },
+
+            pausePrimeSession: (fromMedia = false) => {
+                const f = app.focus;
+                if (!f.onPrime || f.primePaused) return;
+                f.primeAccumulatedMs = app.getPrimeElapsedMs();
+                f.primeStartedAt = 0;
+                f.primePaused = true;
+                app.setPrimeStatus('Paused');
+                if (!fromMedia) app.pausePrimeMedia();
+                app.renderFocus();
+            },
+
+            resumePrimeSession: (fromMedia = false) => {
+                const f = app.focus;
+                if (!f.onPrime || !f.primePaused) return;
+                f.primePaused = false;
+                f.primeStartedAt = Date.now();
+                app.startFocusTicker();
+                app.requestFocusWakeLock();
+                if (!fromMedia) app.playPrimeMedia();
+                app.renderFocus();
+            },
+
+            togglePrimePause: () => {
+                if (!app.focus.onPrime) return;
+                if (app.focus.primePaused) app.resumePrimeSession(false);
+                else app.pausePrimeSession(false);
+            },
+
+            completePrimeAndStartWork: (autoFinished = false) => {
+                const f = app.focus;
+                app.stopPrimeMedia();
+                f.onPrime = false;
+                f.primePaused = false;
+                f.primeStartedAt = 0;
+                f.primeAccumulatedMs = 0;
+                if (f.tickTimer) { clearInterval(f.tickTimer); f.tickTimer = null; }
+                if (autoFinished) app.playFocusChime('done');
+                // Automatically launch the user's selected Focus session (Pomodoro / Timer / Stopwatch)
+                app.toggleFocusRun(true);
             },
 
             finishPrimeAndStartWork: () => {
-                const shouldStart = app.prime.pendingWorkStart;
-                app.stopPrimeEngine();
-                app.prime.pendingWorkStart = false;
+                const wasPrompt = !document.getElementById('pm-prompt-tag')?.classList.contains('hidden');
                 app.closeModal('prime-music-modal');
-                if (shouldStart) app.toggleFocusRun(true);
+                if (app.focus.onPrime) {
+                    app.completePrimeAndStartWork(false);
+                } else if (wasPrompt) {
+                    app.toggleFocusRun(true);
+                }
             },
 
-            stopPrimeEngine: () => {
+            // --- UNIFIED MEDIA PLAY / PAUSE / STOP (2-WAY SYNC LOCKED) ---
+            playPrimeMedia: () => {
                 const p = app.prime;
-                p.running = false;
-                if (p.timer) { clearInterval(p.timer); p.timer = null; }
+                const aud = document.getElementById('prime-audio-el');
+                p._syncLock = true;
+                setTimeout(() => { p._syncLock = false; }, 350);
+
                 app.stopPrimeSynth();
-                const ytWrap = document.getElementById('pm-yt-embed-wrap');
-                if (ytWrap) { ytWrap.innerHTML = ''; ytWrap.classList.add('hidden'); }
-                const aud = document.getElementById('pm-local-audio');
-                if (aud) { try { aud.pause(); } catch (e) {} }
+
+                if (p.source === 'youtube') {
+                    if (aud) { try { aud.pause(); } catch (e) {} }
+                    app.showPrimeYtPip();
+                    app.setPrimeStatus('YouTube Playing');
+                    if (p.ytPlayer && p.ytReady && typeof p.ytPlayer.playVideo === 'function') {
+                        try { p.ytPlayer.playVideo(); } catch (e) {}
+                    }
+                    return;
+                }
+
+                app.hidePrimeYtPip();
+
+                if (p.source === 'synth') {
+                    if (aud) { try { aud.pause(); } catch (e) {} }
+                    app.startPrimeSynth();
+                    app.setPrimeStatus('Offline Synth');
+                    return;
+                }
+
+                if (aud) {
+                    app.initPrimeAudio();
+                    app.syncPrimeVolume();
+                    if (p.source === 'local' && p.localBlobUrl) {
+                        aud.loop = true;
+                        if (aud.src !== p.localBlobUrl) aud.src = p.localBlobUrl;
+                        app.setPrimeStatus('Playing Local Audio');
+                    } else {
+                        const tr = app.getPrimeSelectedStream();
+                        aud.loop = false;
+                        if (tr && aud.src !== tr.url && aud.src !== tr.fallback) {
+                            p._streamTriedFallback = false;
+                            aud.src = tr.url;
+                        }
+                        app.setPrimeStatus('Connecting...');
+                    }
+                    aud.play().catch(() => {
+                        if (p.source === 'stream') app.fallbackPrimeToSynth();
+                    });
+                }
             },
 
-            // Offline Polyphonic Musical Priming Synthesizer (Distinct Musical Style per Use Case)
+            pausePrimeMedia: () => {
+                const p = app.prime;
+                p._syncLock = true;
+                setTimeout(() => { p._syncLock = false; }, 350);
+                app.stopPrimeSynth();
+                const aud = document.getElementById('prime-audio-el');
+                if (aud) { try { aud.pause(); } catch (e) {} }
+                if (p.ytPlayer && p.ytReady && typeof p.ytPlayer.pauseVideo === 'function') {
+                    try { p.ytPlayer.pauseVideo(); } catch (e) {}
+                }
+            },
+
+            stopPrimeMedia: () => {
+                const p = app.prime;
+                p._syncLock = true;
+                setTimeout(() => { p._syncLock = false; }, 350);
+                app.stopPrimeSynth();
+                const aud = document.getElementById('prime-audio-el');
+                if (aud) {
+                    try { aud.pause(); aud.removeAttribute('src'); aud.load(); } catch (e) {}
+                }
+                if (p.ytPlayer && p.ytReady && typeof p.ytPlayer.stopVideo === 'function') {
+                    try { p.ytPlayer.stopVideo(); } catch (e) {}
+                }
+                app.hidePrimeYtPip();
+            },
+
+            // --- YOUTUBE IFRAME API IN-APP POPUP (2-WAY PLAY/PAUSE SYNC) ---
+            showPrimeYtPip: () => {
+                const pip = document.getElementById('prime-yt-pip');
+                if (pip) pip.classList.remove('hidden');
+            },
+
+            hidePrimeYtPip: () => {
+                const pip = document.getElementById('prime-yt-pip');
+                if (pip) pip.classList.add('hidden');
+                if (app.prime.ytPlayer && app.prime.ytReady && typeof app.prime.ytPlayer.pauseVideo === 'function') {
+                    try { app.prime.ytPlayer.pauseVideo(); } catch (e) {}
+                }
+            },
+
+            togglePrimeYtCollapse: () => {
+                app.prime.ytCollapsed = !app.prime.ytCollapsed;
+                const fw = document.getElementById('prime-yt-frame-wrap');
+                const btn = document.getElementById('pyt-min-btn');
+                if (fw) fw.classList.toggle('hidden', app.prime.ytCollapsed);
+                if (btn) btn.innerHTML = app.prime.ytCollapsed ? '<i class="fas fa-chevron-up text-[9px]"></i>' : '<i class="fas fa-chevron-down text-[9px]"></i>';
+            },
+
+            closePrimeYtPip: () => {
+                app.hidePrimeYtPip();
+                app.prime.source = 'stream';
+                if (app.focus.onPrime && !app.focus.primePaused) app.playPrimeMedia();
+                app.updateFocusClockUI();
+            },
+
+            ensureYouTubeAPI: (cb) => {
+                if (window.YT && window.YT.Player) { cb(); return; }
+                const prevReady = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = () => {
+                    if (typeof prevReady === 'function') prevReady();
+                    cb();
+                };
+                if (!app.prime.ytApiLoading) {
+                    app.prime.ytApiLoading = true;
+                    const s = document.createElement('script');
+                    s.src = 'https://www.youtube.com/iframe_api';
+                    document.head.appendChild(s);
+                }
+            },
+
+            loadPrimeYouTube: () => {
+                const inp = document.getElementById('pm-yt-input');
+                const raw = (inp ? inp.value : '').trim();
+                if (!raw) { alert('Paste a YouTube video or playlist link first.'); return; }
+
+                const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+                const vidMatch = raw.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
+                if (!vidMatch && !listMatch) {
+                    alert('Invalid YouTube link. Paste a video or playlist URL.');
+                    return;
+                }
+
+                const p = app.prime;
+                p.source = 'youtube';
+                p.ytUrl = raw;
+                p.customYt[p.cat] = raw;
+                try { localStorage.setItem('strict_prime_custom_yt', JSON.stringify(p.customYt)); } catch (e) {}
+
+                const vidId = vidMatch ? vidMatch[1] : '';
+                const listId = listMatch ? listMatch[1] : '';
+                const aud = document.getElementById('prime-audio-el');
+                if (aud) { try { aud.pause(); } catch (e) {} }
+                app.stopPrimeSynth();
+                app.showPrimeYtPip();
+                p.ytCollapsed = false;
+                const fw = document.getElementById('prime-yt-frame-wrap');
+                if (fw) fw.classList.remove('hidden');
+
+                app.ensureYouTubeAPI(() => {
+                    const playerVars = { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 };
+                    if (listId) { playerVars.listType = 'playlist'; playerVars.list = listId; }
+
+                    if (p.ytPlayer && p.ytReady) {
+                        if (listId && !vidId) p.ytPlayer.loadPlaylist({ list: listId, listType: 'playlist' });
+                        else p.ytPlayer.loadVideoById(vidId);
+                        app.syncPrimeVolume();
+                    } else {
+                        p.ytPlayer = new YT.Player('prime-yt-player', {
+                            width: '100%',
+                            height: '100%',
+                            videoId: vidId || undefined,
+                            playerVars,
+                            events: {
+                                onReady: (ev) => {
+                                    p.ytReady = true;
+                                    app.syncPrimeVolume();
+                                    if (app.focus.onPrime && !app.focus.primePaused) ev.target.playVideo();
+                                },
+                                onStateChange: (ev) => {
+                                    if (p._syncLock || !app.focus.onPrime) return;
+                                    if (ev.data === 2 && !app.focus.primePaused) app.pausePrimeSession(true);
+                                    else if (ev.data === 1 && app.focus.primePaused) app.resumePrimeSession(true);
+                                    else if (ev.data === 0 && !app.focus.primePaused) ev.target.playVideo();
+                                },
+                                onError: () => {
+                                    alert('This YouTube video blocks external embedding. Switching to the direct online stream instead.');
+                                    app.closePrimeYtPip();
+                                }
+                            }
+                        });
+                    }
+                });
+
+                app.renderPrimeModal();
+                if (!app.focus.onPrime) app.startPrimeSession();
+                else app.closeModal('prime-music-modal');
+            },
+
+            loadPrimeLocalAudio: (input) => {
+                const file = input && input.files && input.files[0];
+                if (!file) return;
+                if (app.prime.localBlobUrl) {
+                    try { URL.revokeObjectURL(app.prime.localBlobUrl); } catch (e) {}
+                }
+                app.prime.localBlobUrl = URL.createObjectURL(file);
+                app.prime.localName = file.name.replace(/\.[^/.]+$/, '');
+                app.prime.source = 'local';
+                app.hidePrimeYtPip();
+                input.value = '';
+                app.renderPrimeModal();
+                if (app.focus.onPrime) {
+                    if (app.focus.primePaused) app.resumePrimeSession(false);
+                    else app.playPrimeMedia();
+                    app.updateFocusClockUI();
+                    app.closeModal('prime-music-modal');
+                }
+            },
+
+            // Offline Polyphonic Musical Priming Synthesizer (Automatic Fallback)
             startPrimeSynth: () => {
                 const p = app.prime;
                 app.stopPrimeSynth();
@@ -9414,76 +9844,14 @@
 
                 playStep();
                 p.synthTimer = setInterval(playStep, pat.stepMs);
-                app.updatePrimeTimerUI();
             },
 
             stopPrimeSynth: () => {
-                const p = app.prime;
-                p.synthPlaying = false;
-                if (p.synthTimer) { clearInterval(p.synthTimer); p.synthTimer = null; }
-                app.updatePrimeTimerUI();
+                app.prime.synthPlaying = false;
+                if (app.prime.synthTimer) { clearInterval(app.prime.synthTimer); app.prime.synthTimer = null; }
             },
-
-            togglePrimeSynth: () => {
-                if (app.prime.synthPlaying) app.stopPrimeSynth();
-                else app.startPrimeSynth();
-            },
-
-            loadPrimeYouTube: () => {
-                const inp = document.getElementById('pm-yt-input');
-                const raw = (inp ? inp.value : '').trim();
-                const wrap = document.getElementById('pm-yt-embed-wrap');
-                if (!raw) {
-                    if (wrap) { wrap.innerHTML = ''; wrap.classList.add('hidden'); }
-                    return;
-                }
-
-                let embedUrl = '';
-                const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-                const vidMatch = raw.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([a-zA-Z0-9_-]{11})/);
-                if (vidMatch) {
-                    embedUrl = `https://www.youtube-nocookie.com/embed/${vidMatch[1]}?autoplay=1${listMatch ? `&list=${listMatch[1]}` : ''}`;
-                } else if (listMatch) {
-                    embedUrl = `https://www.youtube-nocookie.com/embed/videoseries?list=${listMatch[1]}&autoplay=1`;
-                } else {
-                    alert('Paste a valid YouTube video or playlist link.');
-                    return;
-                }
-
-                app.stopPrimeSynth();
-                app.prime.customYt[app.prime.cat] = raw;
-                try { localStorage.setItem('strict_prime_custom_yt', JSON.stringify(app.prime.customYt)); } catch (e) {}
-
-                if (wrap) {
-                    wrap.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-                    wrap.classList.remove('hidden');
-                }
-                app.ensurePrimeCountdownRunning();
-            },
-
-            loadPrimeLocalAudio: (input) => {
-                const file = input && input.files && input.files[0];
-                if (!file) return;
-                app.stopPrimeSynth();
-                if (app.prime.localBlobUrl) {
-                    try { URL.revokeObjectURL(app.prime.localBlobUrl); } catch (e) {}
-                }
-                app.prime.localBlobUrl = URL.createObjectURL(file);
-                const wrap = document.getElementById('pm-local-audio-wrap');
-                const nameEl = document.getElementById('pm-local-audio-name');
-                const aud = document.getElementById('pm-local-audio');
-                if (nameEl) nameEl.innerText = file.name;
-                if (wrap) wrap.classList.remove('hidden');
-                if (aud) {
-                    aud.src = app.prime.localBlobUrl;
-                    aud.play().catch(() => {});
-                }
-                input.value = '';
-                app.ensurePrimeCountdownRunning();
-            },
-
-            // --- SETTINGS & DATA ---
-            openSettings: () => {
+        // --- SETTINGS & DATA ---
+           openSettings: () => {
                 app.applyLayoutMode(app.layoutMode);
                 app.applyPhoneFrame(app.phoneFrame, app.phoneFrameBg);
 
