@@ -4465,7 +4465,7 @@
     <div id="settings-modal" class="modal-overlay" onclick="if(event.target===this) app.closeModal('settings-modal')">
         <div class="modal-box bg-white dark:bg-zinc-900 p-5 border-t md:border border-slate-200 dark:border-zinc-800 space-y-3">
             <div class="flex justify-between items-center mb-2">
-                <h3 class="font-bold text-base flex items-center gap-2"><span>Settings & Data</span><span id="settings-app-ver" class="text-[10px] font-mono font-normal text-slate-400">v1.3.3-web</span></h3>
+                <h3 class="font-bold text-base flex items-center gap-2"><span>Settings & Data</span><span id="settings-app-ver" class="text-[10px] font-mono font-normal text-slate-400">v1.3.5-web</span></h3>
                 <button onclick="app.closeModal('settings-modal')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500"><i class="fas fa-times text-xs"></i></button>
             </div>
 
@@ -5964,7 +5964,7 @@
                 } catch (e) {}
             },
 
-            APP_BUILD_VERSION: '1.3.3',
+            APP_BUILD_VERSION: '1.3.5',
             _otaChecking: false,
             welcomeActive: false,
             tourActive: false,
@@ -8071,7 +8071,8 @@
                 }
 
                 // 2. Biometrics & Output
-                const sleepHrs = app.getSleepHoursForDate(dateStr);
+                const sleepInfo = app.getSleepInfoForDate(dateStr);
+                const sleepHrs = sleepInfo ? sleepInfo.hours : null;
                 const bioHtml = `
                     <div class="grid grid-cols-3 gap-2">
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
@@ -8089,6 +8090,7 @@
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
                             <div class="text-[9px] font-bold uppercase text-slate-400">Sleep</div>
                             <div class="text-sm font-black font-mono mt-0.5">${sleepHrs !== null ? sleepHrs + 'h' : '--'}</div>
+                            ${sleepInfo ? `<div class="text-[8.5px] font-mono text-slate-400 leading-tight mt-0.5">${app.formatTime12(sleepInfo.sleep)} → ${app.formatTime12(sleepInfo.wake)}</div>` : ''}
                         </div>
                         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-center">
                             <div class="text-[9px] font-bold uppercase text-slate-400">Exercise</div>
@@ -8682,8 +8684,21 @@
 
             purgeFromTrash: async (id) => {
                 if (!(await app.askConfirm('Delete permanently? This cannot be undone.', 'Delete'))) return;
-                app.trash = app.trash.filter(x => x.id !== id);
-                if (!app.pendingPurges.includes(id)) app.pendingPurges.push(id);
+                const item = (app.trash || []).find(x => x && x.id === id);
+                app.trash = app.trash.filter(x => x && x.id !== id);
+                const exists = (app.pendingPurges || []).some(p => (typeof p === 'string' ? p : p && p.id) === id);
+                if (!exists) {
+                    app.pendingPurges.push(item ? {
+                        id: item.id,
+                        itemType: item.itemType || 'task',
+                        gcalId: item.gcalId || null,
+                        gcalOccKey: item.gcalOccKey || '',
+                        gtaskId: item.gtaskId || null,
+                        title: item.title || '',
+                        deadline: item.deadline || '',
+                        startTime: item.startTime || ''
+                    } : id);
+                }
                 app.save();
                 app.openRecycleBin();
             },
@@ -8691,7 +8706,22 @@
             emptyTrash: async () => {
                 if (app.trash.length === 0) return;
                 if (!(await app.askConfirm(`Permanently delete all ${app.trash.length} items in Recycle Bin?`, 'Empty Bin'))) return;
-                app.trash.forEach(t => { if (!app.pendingPurges.includes(t.id)) app.pendingPurges.push(t.id); });
+                app.trash.forEach(t => {
+                    if (!t || !t.id) return;
+                    const exists = (app.pendingPurges || []).some(p => (typeof p === 'string' ? p : p && p.id) === t.id);
+                    if (!exists) {
+                        app.pendingPurges.push({
+                            id: t.id,
+                            itemType: t.itemType || 'task',
+                            gcalId: t.gcalId || null,
+                            gcalOccKey: t.gcalOccKey || '',
+                            gtaskId: t.gtaskId || null,
+                            title: t.title || '',
+                            deadline: t.deadline || '',
+                            startTime: t.startTime || ''
+                        });
+                    }
+                });
                 app.trash = [];
                 app.save();
                 app.openRecycleBin();
@@ -12242,26 +12272,90 @@
             },
 
             // --- STATS & AUDIT ---
+            parseTimeMinutes: (t) => {
+                if (!t || typeof t !== 'string') return null;
+                const m = t.trim().match(/^(\d{1,2}):(\d{2})$/);
+                if (!m) return null;
+                const hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+                if (isNaN(hh) || isNaN(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+                return hh * 60 + mm;
+            },
+
+            formatTime12: (t) => {
+                const mins = app.parseTimeMinutes(t);
+                if (mins === null) return t || '--';
+                const h24 = Math.floor(mins / 60);
+                const mm = mins % 60;
+                const ap = h24 >= 12 ? 'PM' : 'AM';
+                const h12 = (h24 % 12) || 12;
+                return `${h12}:${String(mm).padStart(2, '0')} ${ap}`;
+            },
+
+            formatSleepDur: (mins) => {
+                if (mins === null || mins === undefined || isNaN(mins) || mins <= 0) return '--';
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                if (h === 0) return `${m}m`;
+                return m === 0 ? `${h}h` : `${h}h ${m}m`;
+            },
+
+            calcSleepDuration: (sleep, wake) => {
+                const sMin = app.parseTimeMinutes(sleep);
+                const wMin = app.parseTimeMinutes(wake);
+                if (sMin === null || wMin === null) return null;
+                let dur = wMin - sMin;
+                if (dur <= 0) dur += 1440;
+                if (dur > 18 * 60) return null;
+                return { mins: dur, hours: parseFloat((dur / 60).toFixed(1)) };
+            },
+
             calcSleepHours: (sleep, wake) => {
-                if (!sleep || !wake) return null;
-                const [sH, sM] = sleep.split(':').map(Number);
-                const [wH, wM] = wake.split(':').map(Number);
-                let dur = (wH + wM / 60) - (sH + sM / 60);
-                if (dur < 0) dur += 24;
-                return Math.min(18, parseFloat(dur.toFixed(1)));
+                const res = app.calcSleepDuration(sleep, wake);
+                return res ? res.hours : null;
+            },
+
+            getSleepInfoForDate: (dateStr, _depth = 0) => {
+                const todayLog = app.logs[dateStr];
+                if (!todayLog || !todayLog.wake) return null;
+                const wMin = app.parseTimeMinutes(todayLog.wake);
+                if (wMin === null) return null;
+
+                const prevDate = app.addDaysISO(dateStr, -1);
+                const prevLog = app.logs[prevDate];
+
+                // 1. Prefer yesterday's bedtime -> today's wake-up (unless yesterday already consumed it as a same-day pre-wake sleep)
+                if (prevLog && prevLog.sleep && app.parseTimeMinutes(prevLog.sleep) !== null) {
+                    let prevConsumed = false;
+                    if (_depth < 14 && prevLog.wake) {
+                        const prevInfo = app.getSleepInfoForDate(prevDate, _depth + 1);
+                        if (prevInfo && prevInfo.source === 'same-day-am') prevConsumed = true;
+                    }
+                    if (!prevConsumed) {
+                        const d = app.calcSleepDuration(prevLog.sleep, todayLog.wake);
+                        if (d) {
+                            return { hours: d.hours, mins: d.mins, sleep: prevLog.sleep, wake: todayLog.wake, sleepDate: prevDate, source: 'prev-day' };
+                        }
+                    }
+                }
+
+                // 2. Fallback to same-day bedtime -> same-day wake-up (handles after-midnight calendar-date logging, Day 1, or skipped previous day)
+                if (todayLog.sleep) {
+                    const sMin = app.parseTimeMinutes(todayLog.sleep);
+                    if (sMin !== null) {
+                        const d = app.calcSleepDuration(todayLog.sleep, todayLog.wake);
+                        if (d) {
+                            const src = (sMin < wMin && sMin < 12 * 60) ? 'same-day-am' : 'same-day-pm';
+                            return { hours: d.hours, mins: d.mins, sleep: todayLog.sleep, wake: todayLog.wake, sleepDate: dateStr, source: src };
+                        }
+                    }
+                }
+
+                return null;
             },
 
             getSleepHoursForDate: (dateStr) => {
-                const todayLog = app.logs[dateStr];
-                if (!todayLog || !todayLog.wake) return null;
-                if (todayLog.sleep && todayLog.sleep < todayLog.wake) {
-                    return app.calcSleepHours(todayLog.sleep, todayLog.wake);
-                }
-                const prevLog = app.logs[app.addDaysISO(dateStr, -1)];
-                if (prevLog && prevLog.sleep) {
-                    return app.calcSleepHours(prevLog.sleep, todayLog.wake);
-                }
-                return null;
+                const info = app.getSleepInfoForDate(dateStr);
+                return info ? info.hours : null;
             },
 
             renderStats: () => {
@@ -13720,7 +13814,8 @@
                     days14.push(app.formatISO(d));
                 }
 
-                const sleepArr = days14.map(d => app.getSleepHoursForDate(d));
+                const sleepInfoArr = days14.map(d => app.getSleepInfoForDate(d));
+                const sleepArr = sleepInfoArr.map(info => info ? info.hours : null);
                 const studyArr = days14.map(d => (app.logs[d] && app.logs[d].study) ? (parseFloat(app.logs[d].study) || 0) : 0);
                 const practiceArr = days14.map(d => (app.logs[d] && app.logs[d].practice) ? (parseFloat(app.logs[d].practice) || 0) : 0);
                 const revisionArr = days14.map(d => (app.logs[d] && app.logs[d].revision) ? (parseFloat(app.logs[d].revision) || 0) : 0);
@@ -13782,16 +13877,56 @@
                 const mode = app.detailedChartFilter;
                 let chartCfg = null;
 
+                const fmtShortDay = (iso) => {
+                    const [yy, mm, dd] = String(iso || '').split('-').map(Number);
+                    if (!yy) return iso;
+                    return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                };
+                const fmtMiniDay = (iso) => {
+                    const [yy, mm, dd] = String(iso || '').split('-').map(Number);
+                    if (!yy) return iso;
+                    return new Date(yy, mm - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                };
+                const formatSleepTooltipLines = (idx) => {
+                    const info = sleepInfoArr[idx];
+                    const dateIso = days14[idx];
+                    if (info) {
+                        const exact = app.formatSleepDur(info.mins);
+                        const durTxt = (info.mins % 60 === 0) ? exact : `${exact} (${info.hours}h)`;
+                        const sleepTag = info.sleepDate && info.sleepDate !== dateIso
+                            ? `${app.formatTime12(info.sleep)} (${fmtMiniDay(info.sleepDate)})`
+                            : app.formatTime12(info.sleep);
+                        return [
+                            `Sleep: ${durTxt}`,
+                            `  Sleep time: ${sleepTag}`,
+                            `  Wake up: ${app.formatTime12(info.wake)}`
+                        ];
+                    }
+                    const dLog = app.logs[dateIso] || {};
+                    const pDate = app.addDaysISO(dateIso, -1);
+                    const pLog = app.logs[pDate] || {};
+                    const rawSleep = dLog.sleep || pLog.sleep || '';
+                    const rawWake = dLog.wake || '';
+                    if (rawSleep || rawWake) {
+                        return [
+                            'Sleep: --',
+                            `  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`,
+                            `  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`
+                        ];
+                    }
+                    return 'Sleep: Not logged';
+                };
+
                 if (mode === 'sleep') {
-                    if (subEl) subEl.innerText = 'Recovery Curve vs 7.5h Target';
+                    if (subEl) subEl.innerText = 'Recovery Curve vs 7.5h Target · Touch any day';
                     const ptColors = sleepArr.map(v => v === null ? 'transparent' : v >= 7 ? '#10b981' : v >= 6 ? '#f59e0b' : '#f43f5e');
                     chartCfg = {
                         type: 'line',
                         data: {
                             labels: labels14,
                             datasets: [
-                                { label: 'Sleep (h)', data: sleepArr, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.4, spanGaps: true, pointRadius: 4, pointBackgroundColor: ptColors, pointBorderColor: ptColors },
-                                { label: 'Optimal (7.5h)', data: Array(14).fill(7.5), borderColor: 'rgba(148,163,184,0.6)', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false }
+                                { label: 'Sleep (h)', data: sleepArr, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.4, spanGaps: true, pointRadius: 4.5, pointHoverRadius: 7, pointHitRadius: 20, pointBackgroundColor: ptColors, pointBorderColor: ptColors },
+                                { label: 'Optimal (7.5h)', data: Array(14).fill(7.5), borderColor: 'rgba(148,163,184,0.6)', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, pointHitRadius: 12, fill: false }
                             ]
                         },
                         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 10, grid: { color: gridCol } }, x: { grid: { display: false } } } }
@@ -13878,7 +14013,7 @@
                                 { label: 'Study', data: studyArr, backgroundColor: 'rgba(59,130,246,0.8)', stack: 'effort', borderRadius: 3, yAxisID: 'y' },
                                 { label: 'Practice', data: practiceArr, backgroundColor: 'rgba(139,92,246,0.8)', stack: 'effort', borderRadius: 3, yAxisID: 'y' },
                                 { label: 'Revision', data: revisionArr, backgroundColor: 'rgba(245,158,11,0.85)', stack: 'effort', borderRadius: 3, yAxisID: 'y' },
-                                { type: 'line', label: 'Sleep (h)', data: sleepArr, borderColor: '#10b981', borderWidth: 2, tension: 0.35, spanGaps: true, pointRadius: 2.5, yAxisID: 'y1' }
+                                { type: 'line', label: 'Sleep (h)', data: sleepArr, borderColor: '#10b981', borderWidth: 2, tension: 0.35, spanGaps: true, pointRadius: 3.5, pointHoverRadius: 6, pointHitRadius: 18, yAxisID: 'y1' }
                             ]
                         },
                         options: {
@@ -13893,9 +14028,65 @@
                     };
                 }
 
-                const chartTextCol = document.documentElement.classList.contains('dark') ? '#a1a1aa' : '#64748b';
+                const isDarkChart = document.documentElement.classList.contains('dark');
+                const chartTextCol = isDarkChart ? '#a1a1aa' : '#64748b';
                 chartCfg.options = chartCfg.options || {};
                 chartCfg.options.color = chartTextCol;
+                if (mode !== 'exercise' && mode !== 'diet') {
+                    chartCfg.options.events = ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'];
+                    chartCfg.options.interaction = { mode: 'index', intersect: false };
+                    chartCfg.options.plugins = Object.assign({}, chartCfg.options.plugins || {}, {
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: isDarkChart ? 'rgba(9, 13, 22, 0.96)' : 'rgba(15, 23, 42, 0.94)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: 'rgba(56, 189, 248, 0.35)',
+                            borderWidth: 1,
+                            padding: 10,
+                            cornerRadius: 10,
+                            displayColors: true,
+                            filter: (item) => {
+                                if (mode === 'sleep' && item.datasetIndex === 1) {
+                                    return sleepInfoArr[item.dataIndex] === null;
+                                }
+                                return true;
+                            },
+                            callbacks: {
+                                title: (items) => {
+                                    if (!items || !items.length) return '';
+                                    const idx = items[0].dataIndex;
+                                    return days14[idx] ? fmtShortDay(days14[idx]) : (items[0].label || '');
+                                },
+                                label: (ctx) => {
+                                    if (ctx.dataset && ctx.dataset.label === 'Sleep (h)') {
+                                        return formatSleepTooltipLines(ctx.dataIndex);
+                                    }
+                                    if (mode === 'sleep' && ctx.datasetIndex === 1) {
+                                        return formatSleepTooltipLines(ctx.dataIndex);
+                                    }
+                                    const val = ctx.parsed && ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.raw;
+                                    return `${ctx.dataset.label}: ${val !== null && val !== undefined ? val + 'h' : '--'}`;
+                                },
+                                afterBody: (items) => {
+                                    if (mode !== 'all' || !items || !items.length) return [];
+                                    const idx = items[0].dataIndex;
+                                    if (sleepInfoArr[idx]) return [];
+                                    const dLog = app.logs[days14[idx]] || {};
+                                    const pLog = app.logs[app.addDaysISO(days14[idx], -1)] || {};
+                                    const rawSleep = dLog.sleep || pLog.sleep || '';
+                                    const rawWake = dLog.wake || '';
+                                    if (!rawSleep && !rawWake) return [];
+                                    return [
+                                        `Sleep: --`,
+                                        `  Sleep time: ${rawSleep ? app.formatTime12(rawSleep) : 'Not logged'}`,
+                                        `  Wake up: ${rawWake ? app.formatTime12(rawWake) : 'Not logged'}`
+                                    ];
+                                }
+                            }
+                        }
+                    });
+                }
                 if (chartCfg.options.scales) {
                     Object.values(chartCfg.options.scales).forEach(ax => {
                         ax.ticks = Object.assign({ color: chartTextCol }, ax.ticks || {});
@@ -14077,7 +14268,15 @@
                         clearTimeout(to);
                     }
                     const data = await res.json();
-                    if (!data.ok) throw new Error(data.error || 'Sync rejected');
+                    if (!data.ok) {
+                        if (data.retryable && (app._syncRetryCount || 0) < 2) {
+                            app._syncRetryCount = (app._syncRetryCount || 0) + 1;
+                            setTimeout(() => app.syncGCal(silent, quickPush), 2200);
+                            return;
+                        }
+                        throw new Error(data.error || 'Sync rejected');
+                    }
+                    app._syncRetryCount = 0;
 
                     if (Number(data.syncProtocol) >= 2) {
                         app.syncProtocolVer = Number(data.syncProtocol);
@@ -14093,10 +14292,13 @@
                             (data.tasks || []).forEach(st => {
                                 if (!st || !st.id || delIds.has(st.id)) return;
                                 const lt = taskMap.get(st.id);
-                                if (!lt || (st.updatedAt || 0) >= (lt.updatedAt || 0)) {
+                                // In a Delta v2 response, server only sends items with serverUpdatedAt > since.
+                                // If local item is clean (!lt.dirty), ALWAYS accept server state (immune to phone clock skew)!
+                                if (!lt || !lt.dirty || (st.updatedAt || 0) >= (lt.updatedAt || 0)) {
                                     taskMap.set(st.id, { ...st, dirty: false });
                                 } else {
                                     if (!lt.gcalId && st.gcalId) lt.gcalId = st.gcalId;
+                                    if (!lt.gcalOccKey && st.gcalOccKey) lt.gcalOccKey = st.gcalOccKey;
                                     if (!lt.gtaskId && st.gtaskId) lt.gtaskId = st.gtaskId;
                                     lt.dirty = false;
                                 }
@@ -14300,6 +14502,9 @@
                         }
                         if (app.currentTab === 'focus') app.renderFocus();
                         if (app.currentTab === 'finance') app.renderFinance();
+                        app.updateHeaderMetrics();
+                        const rbMod = document.getElementById('recycle-bin-modal');
+                        if (rbMod && rbMod.classList.contains('open')) app.openRecycleBin();
 
                         if (app.syncProtocolVer >= 2 && app._idbAvailable) {
                             setTimeout(() => app.syncUnsyncedMedia().catch(() => {}), 300);
@@ -15085,7 +15290,7 @@
                 if (sec > 0) {
                     app.autoPollTimer = setInterval(() => {
                         if (document.visibilityState === 'visible' && navigator.onLine !== false && app.isGCalConnected() && !app.isSyncing) {
-                            app.syncGCal(true, true);
+                            app.syncGCal(true, false);
                         }
                     }, sec * 1000);
                 }
